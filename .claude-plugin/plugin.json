@@ -1,0 +1,10 @@
+{
+  "name": "bykai",
+  "version": "0.1.0",
+  "description": "Uprząż agentowa do budowania projektów od podstaw: burza mózgów, PRD, stos technologiczny, README/AGENTS.md, projekt bazy danych, specyfikacja, podział na zadania, analiza, plan i implementacja TDD z bramką DoD.",
+  "author": {
+    "name": "DanielW1"
+  },
+  "repository": "https://github.com/DanielW1/bykai",
+  "keywords": ["harness", "spec-driven", "tdd", "prd", "planning", "agents"]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "bykai",
+  "description": "Marketplace wtyczki bykai — uprzęży agentowej do budowania projektów od podstaw.",
+  "owner": {
+    "name": "DanielW1"
+  },
+  "plugins": [
+    {
+      "name": "bykai",
+      "source": "./",
+      "description": "Uprząż agentowa: od burzy mózgów i PRD, przez specyfikację i plan, po implementację TDD z bramką DoD."
+    }
+  ]
+}

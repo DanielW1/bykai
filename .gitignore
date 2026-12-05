@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+.bykai/
+.DS_Store

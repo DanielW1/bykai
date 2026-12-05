@@ -1,0 +1,17 @@
+{
+  "description": "bykai: izolacja agenta piszącego testy od implementacji (aktywna tylko, gdy istnieje .bykai/test-isolation.json)",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read|Grep|Bash|NotebookRead",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/test_isolation_guard.py\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
