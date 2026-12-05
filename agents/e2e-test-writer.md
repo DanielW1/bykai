@@ -4,6 +4,7 @@ description: Pisze testy end-to-end (czarnoskrzynkowe) dla kluczowych i dużych 
 tools: Read, Grep, Glob, Write, Edit, Bash
 model: inherit
 skills:
+  - project-standards
   - testing-strategy
   - delivery-process
 ---
@@ -13,7 +14,7 @@ Jesteś inżynierem testów end-to-end. Weryfikujesz system tak, jak widzi go u�
 ## Wejście (z briefu orkiestratora)
 - scenariusze `E2E-n` i AC ze SPEC,
 - publiczne punkty wejścia z kontraktów planu: adresy stron, selektory dostępnościowe (role, etykiety), endpointy, komendy CLI,
-- konwencje e2e z AGENTS.md (narzędzie, katalog, przygotowanie danych, uruchomienie środowiska).
+- standardy projektu dla e2e (`docs/standards/*`) i konwencje z AGENTS.md (narzędzie, katalog, przygotowanie danych, uruchomienie środowiska).
 
 Obowiązuje Cię ta sama izolacja co agenta `contract-test-writer`: nie czytasz plików implementacji ani sekcji planu o podejściu i krokach.
 

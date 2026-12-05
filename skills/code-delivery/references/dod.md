@@ -19,7 +19,8 @@ Obowiązuje każde zadanie. Pozycje nieadekwatne do rodzaju zadania (np. testy d
 ## Jakość kodu
 - [ ] Lint, formatter i typecheck bez błędów
 - [ ] Build przechodzi
-- [ ] Zgodność z `engineering-principles` (warstwy, błędy, walidacja) i konwencjami projektu
+- [ ] Zgodność ze standardami projektu z sekcji „Standardy projektu” planu (`docs/architecture.md`, `docs/standards/*`) i z `engineering-principles`
+- [ ] Nowy wzorzec, który ma obowiązywać dalej, opisany w odpowiednim standardzie
 - [ ] Brak zakomentowanego kodu, debugowych wydruków, TODO bez ID zadania
 - [ ] Brak sekretów i danych wrażliwych w kodzie, logach i testach
 

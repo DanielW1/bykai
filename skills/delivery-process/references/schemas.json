@@ -1,84 +1,490 @@
 {
   "$comment": "Definicje schematów artefaktów bykai. Używane przez scripts/validate_docs.py. Nazwy sekcji porównywane są bez numeracji i wielkości liter.",
   "brainstorm": {
-    "required_fields": ["type", "id", "title", "date", "status"],
-    "enums": {"status": ["draft", "concluded"]},
-    "patterns": {"id": "^BRAIN-\\d{8}-[a-z0-9-]+$", "date": "^\\d{4}-\\d{2}-\\d{2}$"},
-    "sections": ["Problem i kontekst", "Cele sesji", "Pomysły", "Ocena i porównanie", "Decyzje", "Odrzucone opcje", "Otwarte pytania", "Następne kroki"]
+    "required_fields": [
+      "type",
+      "id",
+      "title",
+      "date",
+      "status"
+    ],
+    "enums": {
+      "status": [
+        "draft",
+        "concluded"
+      ]
+    },
+    "patterns": {
+      "id": "^BRAIN-\\d{8}-[a-z0-9-]+$",
+      "date": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "sections": [
+      "Problem i kontekst",
+      "Cele sesji",
+      "Pomysły",
+      "Ocena i porównanie",
+      "Decyzje",
+      "Odrzucone opcje",
+      "Otwarte pytania",
+      "Następne kroki"
+    ]
   },
   "prd": {
-    "required_fields": ["type", "title", "version", "status", "owner"],
-    "enums": {"status": ["draft", "review", "approved"]},
-    "patterns": {"version": "^\\d+\\.\\d+\\.\\d+$"},
-    "sections": ["Podsumowanie", "Problem", "Cele i metryki sukcesu", "Użytkownicy i persony", "Zakres", "Historyjki użytkownika", "Wymagania niefunkcjonalne", "Ograniczenia i założenia", "Ryzyka", "Kamienie milowe", "Otwarte pytania"],
+    "required_fields": [
+      "type",
+      "title",
+      "version",
+      "status",
+      "owner"
+    ],
+    "enums": {
+      "status": [
+        "draft",
+        "review",
+        "approved"
+      ]
+    },
+    "patterns": {
+      "version": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "sections": [
+      "Podsumowanie",
+      "Problem",
+      "Cele i metryki sukcesu",
+      "Użytkownicy i persony",
+      "Zakres",
+      "Historyjki użytkownika",
+      "Wymagania niefunkcjonalne",
+      "Ograniczenia i założenia",
+      "Ryzyka",
+      "Kamienie milowe",
+      "Otwarte pytania"
+    ],
     "section_rules": [
-      {"section": "Cele i metryki sukcesu", "must_match": "G-\\d{2}", "message": "Brak celu z identyfikatorem G-NN"},
-      {"section": "Historyjki użytkownika", "must_match": "US-\\d{3}", "message": "Brak historyjki z identyfikatorem US-NNN"}
+      {
+        "section": "Cele i metryki sukcesu",
+        "must_match": "G-\\d{2}",
+        "message": "Brak celu z identyfikatorem G-NN"
+      },
+      {
+        "section": "Historyjki użytkownika",
+        "must_match": "US-\\d{3}",
+        "message": "Brak historyjki z identyfikatorem US-NNN"
+      }
     ]
   },
   "tech-stack": {
-    "required_fields": ["type", "title", "version", "status"],
-    "enums": {"status": ["draft", "review", "approved"]},
-    "patterns": {"version": "^\\d+\\.\\d+\\.\\d+$"},
-    "sections": ["Wymagania wpływające na wybór", "Kryteria oceny", "Analizowane opcje", "Rekomendowany stos", "Architektura wysokopoziomowa", "Narzędzia jakości", "Ryzyka i kompromisy", "Otwarte pytania"]
+    "required_fields": [
+      "type",
+      "title",
+      "version",
+      "status"
+    ],
+    "enums": {
+      "status": [
+        "draft",
+        "review",
+        "approved"
+      ]
+    },
+    "patterns": {
+      "version": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "sections": [
+      "Wymagania wpływające na wybór",
+      "Kryteria oceny",
+      "Analizowane opcje",
+      "Rekomendowany stos",
+      "Architektura wysokopoziomowa",
+      "Narzędzia jakości",
+      "Ryzyka i kompromisy",
+      "Otwarte pytania"
+    ]
   },
   "db-plan": {
-    "required_fields": ["type", "title", "version", "status", "engine"],
-    "enums": {"status": ["draft", "review", "approved"]},
-    "patterns": {"version": "^\\d+\\.\\d+\\.\\d+$"},
-    "sections": ["Kontekst i wymagania", "Encje", "Relacje", "Diagram ERD", "Reguły integralności", "Indeksy i wydajność", "Bezpieczeństwo i prywatność", "Strategia migracji", "Decyzje projektowe", "Otwarte pytania"]
+    "required_fields": [
+      "type",
+      "title",
+      "version",
+      "status",
+      "engine"
+    ],
+    "enums": {
+      "status": [
+        "draft",
+        "review",
+        "approved"
+      ]
+    },
+    "patterns": {
+      "version": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "sections": [
+      "Kontekst i wymagania",
+      "Encje",
+      "Relacje",
+      "Diagram ERD",
+      "Reguły integralności",
+      "Indeksy i wydajność",
+      "Bezpieczeństwo i prywatność",
+      "Strategia migracji",
+      "Decyzje projektowe",
+      "Otwarte pytania"
+    ]
   },
   "spec": {
-    "required_fields": ["type", "id", "title", "version", "status", "sources", "e2e"],
-    "enums": {"status": ["draft", "review", "approved", "superseded"], "e2e": ["required", "not-required"]},
-    "patterns": {"id": "^SPEC-\\d{3}$", "version": "^\\d+\\.\\d+\\.\\d+$"},
-    "sections": ["Kontekst i cel", "Źródła", "Zakres", "Słownik pojęć", "Aktorzy", "Wymagania funkcjonalne", "Reguły biznesowe", "Wymagania niefunkcjonalne", "Model danych (pojęciowy)", "Interfejsy i integracje", "Przypadki brzegowe i obsługa błędów", "Scenariusze end-to-end", "Założenia", "Otwarte pytania", "Macierz śledzenia", "Historia zmian"],
-    "section_rules": [
-      {"section": "Źródła", "must_match": "REQ-\\d{3}", "message": "Każde wymaganie musi mieć źródło REQ-NNN"},
-      {"section": "Wymagania funkcjonalne", "must_match": "### FR-\\d{3}", "message": "Brak wymagań funkcjonalnych w formacie '### FR-NNN: nazwa'"}
+    "required_fields": [
+      "type",
+      "id",
+      "title",
+      "version",
+      "status",
+      "sources",
+      "e2e"
     ],
-    "checks": ["fr_has_ac", "ac_has_gwt", "approved_without_open_questions"]
+    "enums": {
+      "status": [
+        "draft",
+        "review",
+        "approved",
+        "superseded"
+      ],
+      "e2e": [
+        "required",
+        "not-required"
+      ]
+    },
+    "patterns": {
+      "id": "^SPEC-\\d{3}$",
+      "version": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "sections": [
+      "Kontekst i cel",
+      "Źródła",
+      "Zakres",
+      "Słownik pojęć",
+      "Aktorzy",
+      "Wymagania funkcjonalne",
+      "Reguły biznesowe",
+      "Wymagania niefunkcjonalne",
+      "Model danych (pojęciowy)",
+      "Interfejsy i integracje",
+      "Przypadki brzegowe i obsługa błędów",
+      "Scenariusze end-to-end",
+      "Założenia",
+      "Otwarte pytania",
+      "Macierz śledzenia",
+      "Historia zmian"
+    ],
+    "section_rules": [
+      {
+        "section": "Źródła",
+        "must_match": "REQ-\\d{3}",
+        "message": "Każde wymaganie musi mieć źródło REQ-NNN"
+      },
+      {
+        "section": "Wymagania funkcjonalne",
+        "must_match": "### FR-\\d{3}",
+        "message": "Brak wymagań funkcjonalnych w formacie '### FR-NNN: nazwa'"
+      }
+    ],
+    "checks": [
+      "fr_has_ac",
+      "ac_has_gwt",
+      "approved_without_open_questions"
+    ]
   },
   "task": {
-    "required_fields": ["type", "id", "title", "spec", "requirements", "status", "kind", "size", "depends_on", "tdd", "e2e"],
-    "enums": {
-      "status": ["todo", "analyzed", "planned", "in-progress", "review", "done", "blocked"],
-      "kind": ["feature", "bugfix", "refactor", "chore", "docs", "spike", "infra"],
-      "size": ["S", "M", "L"],
-      "tdd": ["required", "recommended", "not-applicable"],
-      "e2e": ["required", "not-required"]
-    },
-    "patterns": {"id": "^TASK-\\d{3}$", "spec": "^SPEC-\\d{3}$"},
-    "list_patterns": {"requirements": "^(FR|NFR|BR)-\\d{3}$", "depends_on": "^TASK-\\d{3}$"},
-    "sections": ["Cel", "Zakres", "Kryteria akceptacji", "Zależności", "Uwagi"],
-    "section_rules": [
-      {"section": "Kryteria akceptacji", "must_match": "AC-\\d{3}\\.\\d+|NFR-\\d{3}|BR-\\d{3}", "message": "Zadanie musi wskazywać co najmniej jedno AC/NFR/BR ze specyfikacji", "unless": {"kind": ["chore", "docs", "spike", "infra"]}}
+    "required_fields": [
+      "type",
+      "id",
+      "title",
+      "spec",
+      "requirements",
+      "status",
+      "kind",
+      "size",
+      "depends_on",
+      "tdd",
+      "e2e"
     ],
-    "checks": ["size_l_warning"]
+    "enums": {
+      "status": [
+        "todo",
+        "analyzed",
+        "planned",
+        "in-progress",
+        "review",
+        "done",
+        "blocked"
+      ],
+      "kind": [
+        "feature",
+        "bugfix",
+        "refactor",
+        "chore",
+        "docs",
+        "spike",
+        "infra"
+      ],
+      "size": [
+        "S",
+        "M",
+        "L"
+      ],
+      "tdd": [
+        "required",
+        "recommended",
+        "not-applicable"
+      ],
+      "e2e": [
+        "required",
+        "not-required"
+      ]
+    },
+    "patterns": {
+      "id": "^TASK-\\d{3}$",
+      "spec": "^SPEC-\\d{3}$"
+    },
+    "list_patterns": {
+      "requirements": "^(FR|NFR|BR)-\\d{3}$",
+      "depends_on": "^TASK-\\d{3}$"
+    },
+    "sections": [
+      "Cel",
+      "Zakres",
+      "Kryteria akceptacji",
+      "Zależności",
+      "Uwagi"
+    ],
+    "section_rules": [
+      {
+        "section": "Kryteria akceptacji",
+        "must_match": "AC-\\d{3}\\.\\d+|NFR-\\d{3}|BR-\\d{3}",
+        "message": "Zadanie musi wskazywać co najmniej jedno AC/NFR/BR ze specyfikacji",
+        "unless": {
+          "kind": [
+            "chore",
+            "docs",
+            "spike",
+            "infra"
+          ]
+        }
+      }
+    ],
+    "checks": [
+      "size_l_warning"
+    ]
   },
   "analysis": {
-    "required_fields": ["type", "task", "spec", "status", "recommendation"],
-    "enums": {"status": ["draft", "done"], "recommendation": ["go", "go-with-conditions", "split", "blocked"]},
-    "patterns": {"task": "^TASK-\\d{3}$", "spec": "^SPEC-\\d{3}$"},
-    "sections": ["Zrozumienie zadania", "Kontekst w kodzie", "Istniejące wzorce i konwencje", "Zależności i wpływ", "Przypadki brzegowe", "Ryzyka", "Luki w specyfikacji i pytania", "Rekomendacja"]
+    "required_fields": [
+      "type",
+      "task",
+      "spec",
+      "status",
+      "recommendation"
+    ],
+    "enums": {
+      "status": [
+        "draft",
+        "done"
+      ],
+      "recommendation": [
+        "go",
+        "go-with-conditions",
+        "split",
+        "blocked"
+      ]
+    },
+    "patterns": {
+      "task": "^TASK-\\d{3}$",
+      "spec": "^SPEC-\\d{3}$"
+    },
+    "sections": [
+      "Zrozumienie zadania",
+      "Kontekst w kodzie",
+      "Istniejące wzorce i konwencje",
+      "Zależności i wpływ",
+      "Przypadki brzegowe",
+      "Ryzyka",
+      "Luki w specyfikacji i pytania",
+      "Rekomendacja"
+    ]
   },
   "plan": {
-    "required_fields": ["type", "task", "spec", "status", "tdd", "tdd_rationale", "e2e"],
-    "enums": {"status": ["draft", "approved"], "tdd": ["required", "recommended", "not-applicable"], "e2e": ["required", "not-required"]},
-    "patterns": {"task": "^TASK-\\d{3}$", "spec": "^SPEC-\\d{3}$"},
-    "sections": ["Cel i zakres", "Podejście", "Kontrakty", "Strategia testów", "Izolacja testów", "Kroki implementacji", "Pliki do zmiany", "Migracje i dane", "Ryzyka i wycofanie", "Definition of Done"],
-    "section_rules": [
-      {"section": "Strategia testów", "must_match": "AC-\\d{3}\\.\\d+|NFR-\\d{3}|BR-\\d{3}", "message": "Strategia testów musi mapować AC/BR/NFR na testy", "unless": {"tdd": ["not-applicable"]}},
-      {"section": "Kontrakty", "must_match": "### K-\\d+", "message": "Brak kontraktów w formacie '### K-N: nazwa'", "unless": {"tdd": ["not-applicable"]}},
-      {"section": "Definition of Done", "must_match": "- \\[[ xX]\\]", "message": "DoD musi być listą kontrolną '- [ ]'"}
+    "required_fields": [
+      "type",
+      "task",
+      "spec",
+      "status",
+      "tdd",
+      "tdd_rationale",
+      "e2e"
     ],
-    "checks": ["e2e_has_e2e_tests"]
+    "enums": {
+      "status": [
+        "draft",
+        "approved"
+      ],
+      "tdd": [
+        "required",
+        "recommended",
+        "not-applicable"
+      ],
+      "e2e": [
+        "required",
+        "not-required"
+      ]
+    },
+    "patterns": {
+      "task": "^TASK-\\d{3}$",
+      "spec": "^SPEC-\\d{3}$"
+    },
+    "sections": [
+      "Cel i zakres",
+      "Podejście",
+      "Standardy projektu",
+      "Kontrakty",
+      "Strategia testów",
+      "Izolacja testów",
+      "Kroki implementacji",
+      "Pliki do zmiany",
+      "Migracje i dane",
+      "Ryzyka i wycofanie",
+      "Definition of Done"
+    ],
+    "section_rules": [
+      {
+        "section": "Strategia testów",
+        "must_match": "AC-\\d{3}\\.\\d+|NFR-\\d{3}|BR-\\d{3}",
+        "message": "Strategia testów musi mapować AC/BR/NFR na testy",
+        "unless": {
+          "tdd": [
+            "not-applicable"
+          ]
+        }
+      },
+      {
+        "section": "Kontrakty",
+        "must_match": "### K-\\d+",
+        "message": "Brak kontraktów w formacie '### K-N: nazwa'",
+        "unless": {
+          "tdd": [
+            "not-applicable"
+          ]
+        }
+      },
+      {
+        "section": "Definition of Done",
+        "must_match": "- \\[[ xX]\\]",
+        "message": "DoD musi być listą kontrolną '- [ ]'"
+      },
+      {
+        "section": "Standardy projektu",
+        "must_match": "docs/|Brak standardów|zasady domyślne",
+        "message": "Wskaż obowiązujące dokumenty standardów (docs/architecture.md, docs/standards/*.md) albo napisz 'Brak standardów — obowiązują zasady domyślne bykai'"
+      }
+    ],
+    "checks": [
+      "e2e_has_e2e_tests"
+    ]
   },
   "dod-report": {
-    "required_fields": ["type", "task", "plan", "result", "date"],
-    "enums": {"result": ["passed", "failed"]},
-    "patterns": {"task": "^TASK-\\d{3}$", "date": "^\\d{4}-\\d{2}-\\d{2}$"},
-    "sections": ["Wynik", "Wyniki poleceń", "Pokrycie kryteriów akceptacji", "DoD ogólne", "DoD zadania", "Ustalenia z przeglądu kodu", "Wymagane działania"],
-    "checks": ["passed_has_no_unchecked"]
+    "required_fields": [
+      "type",
+      "task",
+      "plan",
+      "result",
+      "date"
+    ],
+    "enums": {
+      "result": [
+        "passed",
+        "failed"
+      ]
+    },
+    "patterns": {
+      "task": "^TASK-\\d{3}$",
+      "date": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "sections": [
+      "Wynik",
+      "Wyniki poleceń",
+      "Pokrycie kryteriów akceptacji",
+      "DoD ogólne",
+      "DoD zadania",
+      "Ustalenia z przeglądu kodu",
+      "Wymagane działania"
+    ],
+    "checks": [
+      "passed_has_no_unchecked"
+    ]
+  },
+  "architecture": {
+    "required_fields": [
+      "type",
+      "title",
+      "version",
+      "status",
+      "scope"
+    ],
+    "enums": {
+      "status": [
+        "draft",
+        "approved"
+      ]
+    },
+    "patterns": {
+      "version": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "sections": [
+      "Styl architektury",
+      "Moduły i granice",
+      "Warstwy i reguły zależności",
+      "Przepływy i integracje",
+      "Dane",
+      "Zagadnienia przekrojowe",
+      "Odstępstwa od zasad domyślnych",
+      "Decyzje"
+    ]
+  },
+  "standard": {
+    "required_fields": [
+      "type",
+      "id",
+      "title",
+      "version",
+      "status",
+      "technology",
+      "scope"
+    ],
+    "enums": {
+      "status": [
+        "draft",
+        "approved",
+        "deprecated"
+      ]
+    },
+    "patterns": {
+      "id": "^STD-[a-z0-9-]+$",
+      "version": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "list_patterns": {
+      "scope": "^\\S+$"
+    },
+    "sections": [
+      "Zakres i cel",
+      "Struktura katalogów",
+      "Nazewnictwo",
+      "Wzorce i przykłady",
+      "Obsługa błędów i walidacja",
+      "Testy",
+      "Narzędzia i komendy",
+      "Zakazy",
+      "Odstępstwa i plan zmian"
+    ],
+    "checks": [
+      "scope_not_empty"
+    ]
   }
 }

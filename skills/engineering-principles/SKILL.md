@@ -5,7 +5,7 @@ description: Zasady implementacji i architektury obowiązujące w projektach byk
 
 # Zasady implementacji i architektury
 
-Zasady domyślne. Jeśli AGENTS.md projektu lub ADR mówi inaczej — wygrywa projekt. Odstępstwo od zasady w nowym kodzie wymaga uzasadnienia w planie (sekcja „Podejście”) lub ADR.
+Zasady **domyślne i niezależne od technologii**. Konkretną architekturę i konwencje danej technologii definiuje projekt w `docs/architecture.md` i `docs/standards/*.md` (skill `project-standards`) — te dokumenty, ADR i AGENTS.md mają pierwszeństwo. Odstępstwo od zasady w nowym kodzie wymaga uzasadnienia w planie (sekcja „Podejście”) lub ADR.
 
 ## Architektura
 

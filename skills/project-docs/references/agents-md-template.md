@@ -22,25 +22,20 @@
 <katalogi z rolą; gdzie domena, gdzie adaptery, gdzie testy>
 ```
 
-## Architektura i zasady
+## Standardy projektu
 
-- Styl: <np. modularny monolit, heksagonalna — patrz docs/adr/ADR-00x>
-- Kierunek zależności: <...>
-- Publiczne API modułów: <gdzie>
-- Ogólne zasady: skill `bykai:engineering-principles`; odstępstwa projektu poniżej.
-- <odstępstwa / zasady specyficzne dla projektu>
+Przed planowaniem, testami i implementacją przeczytaj dokumenty pasujące zakresem do zmienianych ścieżek. Mają pierwszeństwo przed zasadami domyślnymi bykai.
 
-## Konwencje kodu
+| Dokument | Zakres | Dotyczy |
+|----------|--------|---------|
+| [Architektura](docs/architecture.md) | `**` | moduły, warstwy, reguły zależności |
+| [<Technologia>](docs/standards/<slug>.md) | `<glob>` | <...> |
 
-- <nazewnictwo plików, klas, funkcji>
-- <obsługa błędów — gdzie są klasy błędów>
-- <walidacja — jaka biblioteka>
-- <logowanie>
+Brak standardu dla obszaru → zasady domyślne (`bykai:engineering-principles`, `bykai:testing-strategy`) + wzorce z istniejącego kodu.
 
 ## Testy
 
-- Lokalizacja i nazewnictwo: <...>
-- Fixture'y / fabryki danych: <...>
+- Szczegóły w standardach testów (patrz wyżej); tu tylko skrót: <framework, lokalizacja>
 - Testy wskazują AC w nazwie/tagu: `[AC-001.2]` — patrz skill `bykai:testing-strategy`
 - E2E: <narzędzie, lokalizacja, jak przygotować dane>
 

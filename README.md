@@ -41,6 +41,7 @@ Wymagania: Claude Code oraz Python 3.9+ (walidator dokumentów i hook izolacji t
 | `/bykai:prd` | dokument wymagań produktowych | `docs/prd.md` |
 | `/bykai:stack` | analiza i rekomendacja stosu technologicznego | `docs/tech-stack.md`, `docs/adr/` |
 | `/bykai:docs-init` | README i AGENTS.md dla nowego projektu | `README.md`, `AGENTS.md`, `CLAUDE.md` |
+| `/bykai:standards [obszar]` | architektura i konwencje per technologia, definiowane w projekcie | `docs/architecture.md`, `docs/standards/*.md` |
 | `/bykai:analyze-codebase` | analiza istniejącego projektu + README/AGENTS.md | `docs/codebase/analysis.md`, `README.md`, `AGENTS.md` |
 | `/bykai:db-plan` | asystent planowania bazy danych | `docs/database/db-plan.md` |
 | `/bykai:db-schema` | schemat bazy i migracje | migracje, `docs/database/schema.md` |
@@ -57,7 +58,8 @@ Wymagania: Claude Code oraz Python 3.9+ (walidator dokumentów i hook izolacji t
 | Skill | Rola |
 |-------|------|
 | `delivery-process` | **zasady całego procesu**: fazy, artefakty, ID i śledzalność, statusy i bramki, schematy dokumentów, walidator |
-| `engineering-principles` | zasady implementacji i architektury |
+| `project-standards` | architektura i konwencje technologiczne definiowane **w projekcie** (zakresy, pierwszeństwo, odkrywanie przez agentów) |
+| `engineering-principles` | domyślne, niezależne od technologii zasady implementacji i architektury |
 | `testing-strategy` | kiedy TDD, testy ze specyfikacji i kontraktów, izolacja agenta testów, kiedy e2e |
 | `code-delivery` | gałęzie, commity, PR, przegląd kodu, Definition of Done |
 | `brainstorming`, `prd-authoring`, `tech-stack-analysis`, `project-docs`, `codebase-analysis`, `database-design` | faza odkrywania |
@@ -91,6 +93,7 @@ Wymagania: Claude Code oraz Python 3.9+ (walidator dokumentów i hook izolacji t
 - **TDD, gdy uzasadnione.** Obowiązkowe dla logiki biznesowej, publicznych API i poprawek błędów. Pomijane dla dokumentacji, konfiguracji i drobnych zmian, zawsze z uzasadnieniem w planie.
 - **E2E dla dużych i ważnych funkcji.** Wymagane dla ścieżek krytycznych, przepływów między modułami oraz obszarów pieniędzy, uprawnień i danych.
 - **DoD = ogólne DoD + DoD zadania.** Zadanie wymaga przechodzących testów (unit, e2e), lintu, typechecku i buildu, pokrycia wszystkich AC oraz spełnienia kluczowych wymagań implementacyjnych z planu. Raport sporządza `quality-gate`.
+- **Standardy na poziomie projektu.** bykai nie narzuca technologii. Architektura (`docs/architecture.md`) i konwencje per technologia (`docs/standards/*.md`, każdy z zakresem ścieżek) żyją w projekcie i mają pierwszeństwo przed zasadami domyślnymi. AGENTS.md je indeksuje, plan zadania wskazuje obowiązujące standardy, agenci dostają je w briefie, a `quality-gate` sprawdza zgodność.
 - **Bramki z udziałem człowieka.** PRD, SPEC i plan zatwierdza człowiek. Poziom autonomii ustawia się w AGENTS.md projektu.
 
 ## Schematy dokumentów

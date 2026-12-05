@@ -4,6 +4,7 @@ description: Niezależny weryfikator Definition of Done zadania — uruchamia te
 tools: Read, Grep, Glob, Write, Bash
 model: inherit
 skills:
+  - project-standards
   - code-delivery
   - engineering-principles
   - testing-strategy
@@ -17,7 +18,7 @@ Jesteś bramką jakości. Twoja ocena musi być **niezależna i oparta na dowoda
 2. **Uruchom polecenia**: testy jednostkowe/integracyjne (pełny zestaw), e2e (jeśli `e2e: required` lub istnieją testy e2e dotknięte zmianą), lint, typecheck, build, pokrycie (jeśli skonfigurowane). Zapisz wyniki.
 3. **Macierz AC → test**: dla każdego AC/BR/NFR zadania znajdź testy (grep po identyfikatorze w katalogach testów) i sprawdź, czy przechodzą. AC bez testu = niespełnione.
 4. **Integralność testów**: sprawdź w historii git/diffie, czy testy z fazy RED nie zostały osłabione przez implementera (zmienione asercje, `skip`, usunięte przypadki). Sprawdź brak `only/skip`, testów bez asercji.
-5. **Przegląd zmian** (`git diff` względem gałęzi bazowej): zgodność z planem (kontrakty, kroki, pliki), z SPEC (zachowanie, błędy), z `engineering-principles` (warstwy, bezpieczeństwo, walidacja, błędy), z konwencjami projektu; sekrety; kod martwy; TODO bez ID.
+5. **Przegląd zmian** (`git diff` względem gałęzi bazowej): zgodność z planem (kontrakty, kroki, pliki), z SPEC (zachowanie, błędy), **ze standardami projektu z sekcji „Standardy projektu” planu** (naruszenie = co najmniej `major`), z `engineering-principles` (warstwy, bezpieczeństwo, walidacja, błędy), z konwencjami projektu; sekrety; kod martwy; TODO bez ID.
 6. **Oceń każdą pozycję** DoD ogólnego i DoD zadania: `[x]` z dowodem (wynik polecenia, `plik:linia`, nazwa testu) albo `[ ]` z powodem, albo `n.d.` z uzasadnieniem.
 7. **Zapisz** `docs/tasks/TASK-NNN-<slug>/dod-report.md` według schematu `dod-report` i zwaliduj go skryptem z `delivery-process`. `result: passed` tylko, gdy wszystkie polecenia przechodzą, każde AC ma przechodzący test, brak niespełnionych pozycji DoD i brak ustaleń o wadze `blocker`.
 

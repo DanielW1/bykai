@@ -25,7 +25,7 @@ Przy `tdd: not-applicable` → przejdź do kroku 3 (implementacja) i 5 (DoD).
    - ścieżkę SPEC i listę AC/BR/NFR zadania,
    - ścieżkę `plan.md` z poleceniem czytania tylko sekcji: Kontrakty, Strategia testów, Izolacja testów,
    - ścieżki plików kontraktów/szkieletów,
-   - konwencje testów z AGENTS.md i lokalizację helperów/fixture'ów,
+   - standardy z sekcji „Standardy projektu” planu (zwłaszcza testowe) i lokalizację helperów/fixture'ów,
    - komendę uruchomienia testów.
    **Nie** przekazuj treści implementacji, podejścia ani kroków implementacyjnych.
 3. Po zakończeniu: usuń `.bykai/test-isolation.json`.
@@ -34,7 +34,7 @@ Przy `tdd: not-applicable` → przejdź do kroku 3 (implementacja) i 5 (DoD).
 6. Commit: `test(<zakres>): add contract tests for TASK-NNN [RED]`.
 
 ## 3. GREEN — implementacja (agent `implementer`)
-1. Wywołaj `implementer` z: ścieżką planu (całość), analizy, SPEC, listą testów do zazielenienia, komendami.
+1. Wywołaj `implementer` z: ścieżką planu (całość), analizy, SPEC, listą standardów z planu, listą testów do zazielenienia, komendami.
 2. Zasady dla implementera (zawarte w jego definicji): minimalny kod do przejścia testów, kroki planu po kolei, **zakaz modyfikacji testów** z fazy RED, zgodność z `engineering-principles`.
 3. Jeśli implementer zgłasza, że test jest błędny: oceń zgłoszenie względem SPEC i kontraktu.
    - test niezgodny ze SPEC/kontraktem → `contract-test-writer` poprawia test (znów z izolacją),
@@ -44,7 +44,7 @@ Przy `tdd: not-applicable` → przejdź do kroku 3 (implementacja) i 5 (DoD).
 
 ## 4. REFACTOR i E2E
 1. Refaktor (implementer) bez zmiany zachowania; testy zielone. Commit `refactor(...)`, jeśli były zmiany.
-2. Jeśli `e2e: required`: wywołaj `e2e-test-writer` ze scenariuszami `E2E-n` ze SPEC, AC zadania, opisem publicznych punktów wejścia (URL-e, endpointy, komendy CLI — z kontraktów) i konwencjami e2e z AGENTS.md. Agent pisze testy czarnoskrzynkowe; uruchom je. Niepowodzenie → diagnoza: błąd implementacji (implementer) vs. błąd testu (e2e-test-writer) vs. środowisko.
+2. Jeśli `e2e: required`: wywołaj `e2e-test-writer` ze scenariuszami `E2E-n` ze SPEC, AC zadania, opisem publicznych punktów wejścia (URL-e, endpointy, komendy CLI — z kontraktów) i standardami e2e z planu/AGENTS.md. Agent pisze testy czarnoskrzynkowe; uruchom je. Niepowodzenie → diagnoza: błąd implementacji (implementer) vs. błąd testu (e2e-test-writer) vs. środowisko.
 3. Commit: `test(<zakres>): add e2e tests for E2E-n`.
 
 ## 5. Weryfikacja DoD (agent `quality-gate`)

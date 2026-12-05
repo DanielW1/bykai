@@ -14,6 +14,9 @@ description: Przygotowanie planu implementacji zadania TASK-NNN — podejście i
 ### Podejście
 Decyzje projektowe z alternatywami i uzasadnieniem; zgodność z warstwami i wzorcami wskazanymi w analizie. Decyzja trudna do odwrócenia → dodatkowo ADR.
 
+### Standardy projektu
+Tabela dokumentów obowiązujących w zadaniu (skill `project-standards`): `docs/architecture.md` + standardy, których `scope` pasuje do plików z „Pliki do zmiany” i plików testów, z 1–3 najważniejszymi regułami dla tego zadania. Brak standardów → wpisz „Brak standardów — obowiązują zasady domyślne bykai” i zaproponuj `/bykai:standards`.
+
 ### Kontrakty — najważniejsza sekcja
 Kontrakt to wszystko, co agent testów musi wiedzieć, by napisać testy **bez czytania implementacji**:
 - lokalizacja pliku kontraktu/szkieletu (interfejs, typ, sygnatura, schemat OpenAPI/JSON Schema),

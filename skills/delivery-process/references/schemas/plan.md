@@ -16,6 +16,13 @@ e2e: not-required        # required | not-required
 ## Podejście
 <Decyzje projektowe i architektoniczne, alternatywy i powód wyboru. Odwołania do ADR i zasad z engineering-principles.>
 
+## Standardy projektu
+<Dokumenty standardów obowiązujące w tym zadaniu — dobrane według zakresu (scope) zmienianych plików; przekazywane w briefie agentom testów i implementacji. Jeśli projekt ich nie ma: "Brak standardów — obowiązują zasady domyślne bykai".>
+| Dokument | Zakres | Najważniejsze reguły dla zadania |
+|----------|--------|----------------------------------|
+| docs/architecture.md | `**` | <...> |
+| docs/standards/<slug>.md | `<glob>` | <...> |
+
 ## Kontrakty
 <Jedyne źródło wiedzy dla agenta piszącego testy. Publiczne interfejsy, które powstaną lub zmienią się: sygnatury funkcji/metod, typy wejścia/wyjścia, endpointy (metoda, ścieżka, request, response, kody błędów), zdarzenia, warunki wstępne/końcowe, semantyka błędów, efekty uboczne obserwowalne z zewnątrz. BEZ szczegółów wewnętrznej implementacji.>
 

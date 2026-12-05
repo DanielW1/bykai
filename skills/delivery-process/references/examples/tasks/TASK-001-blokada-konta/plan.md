@@ -16,6 +16,13 @@ Zgodnie z task.md; analiza w analysis.md.
 ## Podejście
 Przypadek użycia `Login` w warstwie application, polityka blokady jako czysta funkcja domenowa, port `AccountRepository` i `Clock`.
 
+## Standardy projektu
+| Dokument | Zakres | Najważniejsze reguły dla zadania |
+|----------|--------|----------------------------------|
+| docs/architecture.md | `**` | moduł `auth` w układzie domain/application/infrastructure/api |
+| docs/standards/typescript-node.md | `src/**` | błędy domenowe jako klasy `*Error`, walidacja zod na granicy API |
+| docs/standards/testing.md | `tests/**` | vitest, fabryki w `tests/factories`, oznaczanie `[AC-...]` w nazwie testu |
+
 ## Kontrakty
 
 ### K-1: Przypadek użycia Login

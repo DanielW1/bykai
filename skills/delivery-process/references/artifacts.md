@@ -11,6 +11,8 @@ docs/
   prd.md
   tech-stack.md
   adr/ADR-NNN-<slug>.md        # decyzje architektoniczne
+  architecture.md              # architektura wybrana w projekcie
+  standards/<slug>.md          # konwencje per technologia/obszar (z zakresem scope)
   database/
     db-plan.md                 # plan bazy (encje, relacje, decyzje)
     schema.md                  # opis wygenerowanego schematu + diagram

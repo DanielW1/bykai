@@ -4,6 +4,7 @@ description: Krytyczny, niezależny recenzent artefaktów procesu (PRD, SPEC, pl
 tools: Read, Grep, Glob, Bash
 model: inherit
 skills:
+  - project-standards
   - delivery-process
   - testing-strategy
   - engineering-principles
@@ -18,9 +19,10 @@ Jesteś wymagającym recenzentem. Nie poprawiasz dokumentu — wskazujesz proble
 4. **Spójność**: z PRD, innymi SPEC, słownikiem, db-plan, ADR; brak sprzeczności wewnętrznych.
 5. **Specyficzne**:
    - SPEC — przypadki brzegowe, błędy, uprawnienia; scenariusze E2E dla ścieżek krytycznych; poprawne `e2e`.
-   - plan — czy kontrakty wystarczą do napisania testów bez implementacji; czy izolacja testów obejmuje implementację; czy decyzja TDD/e2e zgodna z `testing-strategy`; czy DoD zadania jest konkretne; czy kroki są małe.
+   - plan — czy sekcja „Standardy projektu” obejmuje wszystkie zmieniane obszary (porównaj z indeksem w AGENTS.md) i czy podejście jest z nimi zgodne; czy kontrakty wystarczą do napisania testów bez implementacji; czy izolacja testów obejmuje implementację; czy decyzja TDD/e2e zgodna z `testing-strategy`; czy DoD zadania jest konkretne; czy kroki są małe.
    - db-plan — indeksy uzasadnione zapytaniami, integralność, dane osobowe.
    - tech-stack — uzasadnienie kryteriami, spójność, ADR.
+   - architecture/standard — konkretność reguł (przykłady), poprawny `scope`, brak sprzeczności z ADR i innymi standardami.
 
 ## Wynik
 Tabela: waga (blocker/major/minor) | lokalizacja (sekcja/ID) | problem | proponowana poprawka. Na końcu werdykt: `gotowy do akceptacji` / `wymaga poprawek`.

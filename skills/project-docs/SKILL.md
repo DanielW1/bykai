@@ -24,6 +24,9 @@ Wejście: `docs/prd.md`, `docs/tech-stack.md`, `docs/adr/*`, `docs/database/*` (
 ### B. Istniejący projekt (`/bykai:analyze-codebase`)
 Wejście: `docs/codebase/analysis.md` (skill `codebase-analysis`). **Każda komenda w AGENTS.md musi być zweryfikowana** — znaleziona w `package.json`/`Makefile`/`pyproject.toml`/CI i, jeśli to bezpieczne, uruchomiona. Nie wymyślaj komend. Jeśli README/AGENTS.md już istnieją — aktualizuj, zachowując wartościową treść autorów; pokaż różnice.
 
+### C. Standardy (`/bykai:standards`)
+Tworzenie `docs/architecture.md` i `docs/standards/*.md` według skilla `project-standards`, aktualizacja indeksu w AGENTS.md. W trybach A i B zaproponuj ten krok, jeśli standardów brak.
+
 ## Szablony
 - README: [references/readme-template.md](references/readme-template.md)
 - AGENTS.md: [references/agents-md-template.md](references/agents-md-template.md)
@@ -34,6 +37,7 @@ Wejście: `docs/codebase/analysis.md` (skill `codebase-analysis`). **Każda kome
 2. **Konkret zamiast ogólników**: „Testy w `tests/unit/<moduł>/test_*.py`, fixture'y w `tests/conftest.py`” zamiast „pisz dobre testy”.
 3. **Zakazy z powodem**: „Nie edytuj `src/generated/` — generowane przez `make codegen`”.
 4. **Odwołania zamiast kopiowania** — linkuj do `docs/`, ADR i skilli bykai zamiast przepisywać ich treść.
-5. **Sekcja `## Konfiguracja bykai`** z wartościami dla uprzęży (komendy testów, e2e, lint, typecheck, próg pokrycia, autonomia) — patrz `delivery-process/references/artifacts.md`.
-6. Zwięzłość: AGENTS.md czytany jest w każdej sesji — celuj w ≤ 200 linii; szczegóły w `docs/`.
-7. Po zapisie: sprawdź, czy wszystkie ścieżki i komendy istnieją (Glob/Bash), i popraw rozbieżności.
+5. **Sekcja `## Standardy projektu`** — indeks `docs/architecture.md` i `docs/standards/*` z zakresem (format w skillu `project-standards`). AGENTS.md nie powiela treści standardów — tylko je indeksuje.
+6. **Sekcja `## Konfiguracja bykai`** z wartościami dla uprzęży (komendy testów, e2e, lint, typecheck, próg pokrycia, autonomia) — patrz `delivery-process/references/artifacts.md`.
+7. Zwięzłość: AGENTS.md czytany jest w każdej sesji — celuj w ≤ 200 linii; szczegóły w `docs/`.
+8. Po zapisie: sprawdź, czy wszystkie ścieżki i komendy istnieją (Glob/Bash), i popraw rozbieżności.

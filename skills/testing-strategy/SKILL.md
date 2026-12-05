@@ -5,6 +5,8 @@ description: Strategia testów bykai — kiedy stosować TDD, a kiedy nie; testy
 
 # Strategia testów
 
+Zasady poniżej są niezależne od technologii. Frameworki, lokalizację testów, fixture'y i konwencje określają standardy projektu (`docs/standards/*`, skill `project-standards`) — agent testów zawsze je czyta.
+
 ## 1. Testy wynikają ze specyfikacji, nie z kodu
 
 - Źródłem przypadków testowych są: **kryteria akceptacji (AC)**, **reguły biznesowe (BR)**, **wymagania niefunkcjonalne (NFR)** i **przypadki brzegowe** ze SPEC oraz **kontrakty** (sekcja „Kontrakty” planu).
@@ -21,7 +23,7 @@ Agent `contract-test-writer` (i `e2e-test-writer`) **zna tylko kontrakty**:
 | SPEC (AC, BR, NFR, przypadki brzegowe, słownik) | plików implementacji (`src/**` poza kontraktami) |
 | `task.md`, sekcje planu: Kontrakty, Strategia testów, Izolacja testów | sekcji planu: Podejście, Kroki implementacji, Pliki do zmiany |
 | pliki kontraktów/szkieletów wskazane w planie (sygnatury, typy, schematy) | historii git zmian implementacyjnych |
-| istniejące helpery, fixture'y, konfigurację testów, AGENTS.md | |
+| istniejące helpery, fixture'y, konfigurację testów, AGENTS.md, `docs/architecture.md`, `docs/standards/*` | |
 
 Egzekwowanie:
 1. **Kolejność** — testy powstają *przed* implementacją (faza RED), więc nie ma czego podglądać.

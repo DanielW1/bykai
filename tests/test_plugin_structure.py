@@ -60,7 +60,8 @@ class Structure(unittest.TestCase):
             with self.subTest(skill=name):
                 for cmd in re.findall(r"/bykai:([\w-]+)", body):
                     self.assertIn(cmd, COMMANDS)
-                for link in re.findall(r"\]\(([^)#]+)\)", body):
+                prose = re.sub(r"```.*?```", "", body, flags=re.S)  # przykłady w blokach kodu pomijamy
+                for link in re.findall(r"\]\(([^)#]+)\)", prose):
                     target = (link.replace("${CLAUDE_PLUGIN_ROOT}", str(ROOT))
                               if "${CLAUDE_PLUGIN_ROOT}" in link else skill_dir / link)
                     self.assertTrue(Path(target).exists(), f"martwy link: {link}")

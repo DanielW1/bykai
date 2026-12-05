@@ -18,6 +18,13 @@ Ten skill jest „konstytucją” uprzęży. Pozostałe skille opisują poszczeg
 7. **Pytaj zamiast zgadywać.** Niejasności zapisujemy w sekcji „Otwarte pytania” i eskalujemy do człowieka. Nie wymyślamy wymagań biznesowych.
 8. **Dokumenty są zwięzłe i sprawdzalne.** Każde wymaganie musi być weryfikowalne (mierzalne, testowalne). Unikamy słów „szybko”, „intuicyjnie”, „itp.” bez kryterium.
 
+## 1a. Kontekst projektu (obowiązuje każdego agenta)
+
+bykai jest niezależna od technologii. Architektura i konwencje technologiczne są definiowane **na poziomie projektu** (skill `project-standards`):
+`docs/architecture.md`, `docs/standards/*.md` (każdy z zakresem `scope`), ADR oraz indeks `## Standardy projektu` w AGENTS.md.
+
+Przed pracą nad kodem lub planem każdy agent: (1) czyta AGENTS.md, (2) ustala zmieniane ścieżki, (3) czyta `docs/architecture.md` i standardy, których `scope` pasuje do tych ścieżek. W fazie realizacji zadania obowiązującą listę standardów określa sekcja „Standardy projektu” w `plan.md`, a orkiestrator przekazuje ją w briefie. Pierwszeństwo: polecenie człowieka > SPEC/plan > ADR > architecture.md > standardy > AGENTS.md > zasady domyślne bykai.
+
 ## 2. Fazy i artefakty
 
 ```
@@ -26,11 +33,12 @@ FAZA 0 — ODKRYWANIE (nowy projekt)
   /bykai:prd         → docs/prd.md
   /bykai:stack       → docs/tech-stack.md (+ docs/adr/ADR-NNN-*.md)
   /bykai:docs-init   → README.md, AGENTS.md, CLAUDE.md
+  /bykai:standards   → docs/architecture.md, docs/standards/*.md (+ indeks w AGENTS.md)
   /bykai:db-plan     → docs/database/db-plan.md
   /bykai:db-schema   → docs/database/schema.md + pliki schematu/migracji w kodzie
 
 FAZA 0' — ISTNIEJĄCY PROJEKT
-  /bykai:analyze-codebase → docs/codebase/analysis.md, README.md, AGENTS.md
+  /bykai:analyze-codebase → docs/codebase/analysis.md, README.md, AGENTS.md, docs/architecture.md, docs/standards/*.md
 
 FAZA 1 — SPECYFIKACJA
   docs/requirements/* (wejście biznesowe, dowolny format)
@@ -59,6 +67,8 @@ Każdy artefakt procesu ma frontmatter YAML z polem `type` i obowiązkowy zestaw
 | `brainstorm` | `docs/brainstorm/BRAIN-*.md` | [schemas/brainstorm.md](references/schemas/brainstorm.md) |
 | `prd` | `docs/prd.md` | [schemas/prd.md](references/schemas/prd.md) |
 | `tech-stack` | `docs/tech-stack.md` | [schemas/tech-stack.md](references/schemas/tech-stack.md) |
+| `architecture` | `docs/architecture.md` | [schemas/architecture.md](references/schemas/architecture.md) |
+| `standard` | `docs/standards/*.md` | [schemas/standard.md](references/schemas/standard.md) |
 | `db-plan` | `docs/database/db-plan.md` | [schemas/db-plan.md](references/schemas/db-plan.md) |
 | `spec` | `docs/specs/SPEC-*.md` | [schemas/spec.md](references/schemas/spec.md) |
 | `task` | `docs/tasks/TASK-*/task.md` | [schemas/task.md](references/schemas/task.md) |

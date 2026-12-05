@@ -9,4 +9,4 @@ Przeprowadź analizę stosu technologicznego. Dodatkowe preferencje/ograniczenia
 2. Jeśli brak kluczowych informacji (kompetencje zespołu, hosting, budżet, skala, platformy) — zapytaj człowieka (max 4 pytania).
 3. Deleguj do agenta `tech-stack-analyst` z PRD, odpowiedziami i preferencjami.
 4. Przedstaw rekomendację (tabela stosu, kompromisy, ADR) i poproś o akceptację lub zmiany.
-5. Po akceptacji: `status: approved` w `docs/tech-stack.md`, ADR → `accepted`. Następny krok: `/bykai:docs-init`.
+5. Po akceptacji: `status: approved` w `docs/tech-stack.md`, ADR → `accepted`. Następne kroki: `/bykai:docs-init`, `/bykai:standards`.

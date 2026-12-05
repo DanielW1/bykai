@@ -107,6 +107,17 @@ class TaskAndPlanRules(unittest.TestCase):
         self.assertTrue(any("niespełnione" in e for e in res.errors), res.errors)
 
 
+class StandardRules(unittest.TestCase):
+    def test_standard_requires_non_empty_scope(self):
+        text = (TEMPLATES / "standard.md").read_text(encoding="utf-8").replace('scope: ["apps/web/**"]', "scope: []")
+        self.assertTrue(any("scope" in e for e in validate(text).errors))
+
+    def test_plan_requires_project_standards_section(self):
+        plan = (EXAMPLES / "tasks" / "TASK-001-blokada-konta" / "plan.md").read_text(encoding="utf-8")
+        res = validate(plan.replace("## Standardy projektu", "## Inne"))
+        self.assertIn("Brak sekcji '## Standardy projektu'", res.errors)
+
+
 class Parsing(unittest.TestCase):
     def test_frontmatter_subset(self):
         fm, _ = vd.split_frontmatter("---\na: 1   # komentarz\nb: [x, y]\nc: []\nd: \"q # r\"\ne:\n  - p\n  - q\n---\n")

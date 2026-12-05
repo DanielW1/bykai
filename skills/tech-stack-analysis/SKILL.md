@@ -14,7 +14,7 @@ description: Analiza i wybór stosu technologicznego na podstawie PRD — kryter
 5. **Rekomendacja**: spójny stos (elementy muszą do siebie pasować), architektura wysokopoziomowa (diagram mermaid) zgodna z `engineering-principles`, narzędzia jakości (linter, formatter, typecheck, pokrycie, skan zależności).
 6. **ADR** dla każdej kluczowej decyzji (język, framework, baza, styl architektury, hosting): `docs/adr/ADR-NNN-<slug>.md` według [references/adr-template.md](references/adr-template.md).
 7. **Zapis**: `docs/tech-stack.md` według schematu [tech-stack](${CLAUDE_PLUGIN_ROOT}/skills/delivery-process/references/schemas/tech-stack.md), walidacja, prośba o akceptację.
-8. **Następny krok**: `/bykai:docs-init` (README + AGENTS.md z komendami stosu), `/bykai:db-plan`.
+8. **Następny krok**: `/bykai:docs-init` (README + AGENTS.md z komendami stosu), `/bykai:standards` (architektura i konwencje per technologia), `/bykai:db-plan`.
 
 ## Zasady
 

@@ -23,7 +23,7 @@ Zasada: **tylko fakty z dowodem**. Każde stwierdzenie w raporcie ma źródło (
 8. **Integracje zewnętrzne** i konfiguracja (zmienne środowiskowe — nazwy, nie wartości).
 9. **Dług techniczny i ryzyka**: przestarzałe zależności, brak testów w krytycznych miejscach, TODO/FIXME (zliczenie), martwy kod, problemy bezpieczeństwa (sekrety w repo!), niespójności.
 10. **Raport**: `docs/codebase/analysis.md` według [references/analysis-template.md](references/analysis-template.md).
-11. **Dokumentacja**: na podstawie raportu skill `project-docs` (tryb B) tworzy/aktualizuje README.md i AGENTS.md.
+11. **Dokumentacja**: na podstawie raportu skill `project-docs` (tryb B) tworzy/aktualizuje README.md i AGENTS.md, a skill `project-standards` — `docs/architecture.md` i `docs/standards/*` opisujące faktyczne konwencje (per technologia/obszar, z zakresem).
 
 ## Wskazówki
 

@@ -11,7 +11,7 @@ Cel: usunąć niepewność **przed** planowaniem. Analiza nie projektuje rozwią
 
 1. **Wymagania** — przeczytaj `task.md`, pełne brzmienie wskazanych AC/BR/NFR w SPEC, powiązane FR (kontekst), słownik, scenariusze E2E. Zapisz zrozumienie własnymi słowami; jeśli nie potrafisz — to jest luka.
 2. **Kontekst w kodzie** — znajdź miejsca, których zadanie dotyczy: moduły, publiczne API, modele, migracje, testy, konfiguracja. Używaj Grep/Glob po pojęciach ze słownika i nazwach z SPEC. Dla każdego miejsca: rola, czy będzie zmieniane. (Nowy projekt bez kodu: opisz, gdzie kod powinien powstać według AGENTS.md/architektury.)
-3. **Wzorce** — znajdź 1–2 analogiczne, już zrealizowane funkcjonalności; opisz ich strukturę i testy jako wzorzec do naśladowania.
+3. **Wzorce i standardy** — przeczytaj indeks `## Standardy projektu` w AGENTS.md, `docs/architecture.md` i standardy pasujące zakresem do obszarów zadania; wypisz je z najważniejszymi regułami. Następnie znajdź 1–2 analogiczne, już zrealizowane funkcjonalności; opisz ich strukturę i testy jako wzorzec do naśladowania.
 4. **Zależności i wpływ** — kto wywołuje zmieniany kod; zmiany kontraktów publicznych (kompatybilność wsteczna!); migracje danych; wpływ na inne zadania (`docs/tasks/README.md`) i inne SPEC; konfiguracja i uprawnienia.
 5. **Przypadki brzegowe** — systematycznie (puste/graniczne wartości, współbieżność, błędy zależności, uprawnienia, idempotencja, strefy czasowe, duże wolumeny). Dla każdego: zachowanie wg SPEC albo **pytanie**.
 6. **Ryzyka** — techniczne, wydajnościowe, bezpieczeństwa, danych; z mitygacją.

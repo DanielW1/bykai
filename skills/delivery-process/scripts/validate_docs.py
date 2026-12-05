@@ -180,6 +180,11 @@ def check_passed_has_no_unchecked(fm, sections, res: Result) -> None:
         res.errors.append("result: passed, ale 'Wyniki poleceń' zawiera niepowodzenie ❌")
 
 
+def check_scope_not_empty(fm, sections, res: Result) -> None:
+    if isinstance(fm.get("scope"), list) and not fm["scope"]:
+        res.errors.append("Frontmatter: 'scope' nie może być pustą listą — podaj globy ścieżek (np. [\"apps/web/**\"])")
+
+
 CHECKS = {
     "fr_has_ac": check_fr_has_ac,
     "ac_has_gwt": check_ac_has_gwt,
@@ -187,6 +192,7 @@ CHECKS = {
     "size_l_warning": check_size_l_warning,
     "e2e_has_e2e_tests": check_e2e_has_e2e_tests,
     "passed_has_no_unchecked": check_passed_has_no_unchecked,
+    "scope_not_empty": check_scope_not_empty,
 }
 
 
