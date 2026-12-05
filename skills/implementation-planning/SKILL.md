@@ -1,60 +1,60 @@
 ---
 name: implementation-planning
-description: Przygotowanie planu implementacji zadania TASK-NNN — podejście i decyzje architektoniczne, kontrakty (publiczne API, typy, błędy) jako jedyne wejście dla agenta testów, strategia testów AC→test, decyzja TDD/e2e z uzasadnieniem, reguły izolacji testów, kroki RED/GREEN/REFACTOR, pliki do zmiany, migracje, ryzyka i Definition of Done zadania. Używaj po analizie zadania, przed implementacją.
+description: Preparing the implementation plan for a TASK-NNN — approach and architectural decisions, contracts (public API, types, errors) as the only input for the test agent, AC→test strategy, the TDD/e2e decision with rationale, test isolation rules, RED/GREEN/REFACTOR steps, files to change, migrations, risks and the task's Definition of Done. Use after task analysis, before implementation.
 ---
 
-# Plan implementacji zadania
+# Task implementation plan
 
-## Warunki wstępne
-- `task.md` w statusie `analyzed` z rekomendacją `go` / `go-with-conditions` (inaczej najpierw `/bykai:analyze-task`).
-- Przeczytaj: `task.md`, `analysis.md`, odpowiednie fragmenty SPEC, AGENTS.md, skille `engineering-principles` i `testing-strategy`.
+## Preconditions
+- `task.md` has status `analyzed` with a `go` / `go-with-conditions` recommendation (otherwise run `/bykai:analyze-task` first).
+- Read: `task.md`, `analysis.md`, the relevant parts of the SPEC, AGENTS.md, the `engineering-principles` and `testing-strategy` skills.
 
-## Sekcje planu (schemat [plan](${CLAUDE_PLUGIN_ROOT}/skills/delivery-process/references/schemas/plan.md))
+## Plan sections ([plan](${CLAUDE_PLUGIN_ROOT}/skills/delivery-process/references/schemas/plan.md) schema)
 
-### Podejście
-Decyzje projektowe z alternatywami i uzasadnieniem; zgodność z warstwami i wzorcami wskazanymi w analizie. Decyzja trudna do odwrócenia → dodatkowo ADR.
+### Approach
+Design decisions with alternatives and rationale; consistency with the layers and patterns identified in the analysis. A decision that is hard to reverse → an ADR as well.
 
-### Standardy projektu
-Tabela dokumentów obowiązujących w zadaniu (skill `project-standards`): `docs/architecture.md` + standardy, których `scope` pasuje do plików z „Pliki do zmiany” i plików testów, z 1–3 najważniejszymi regułami dla tego zadania. Brak standardów → wpisz „Brak standardów — obowiązują zasady domyślne bykai” i zaproponuj `/bykai:standards`.
+### Project standards
+A table of the documents that apply to the task (skill `standards-init`): `docs/architecture.md` + the standards whose `scope` matches the files in "Files to change" and the test files, with the 1–3 most important rules for this task. No standards → write "No project standards — bykai defaults apply" and suggest `/bykai:standards-init`.
 
-### Kontrakty — najważniejsza sekcja
-Kontrakt to wszystko, co agent testów musi wiedzieć, by napisać testy **bez czytania implementacji**:
-- lokalizacja pliku kontraktu/szkieletu (interfejs, typ, sygnatura, schemat OpenAPI/JSON Schema),
-- dokładna sygnatura: nazwy, typy wejścia/wyjścia, wartości zwracane,
-- warunki wstępne i końcowe, inwarianty,
-- **semantyka błędów**: jaki błąd/kod/typ wyjątku w jakiej sytuacji,
-- obserwowalne efekty uboczne (zapis widoczny przez inne API, emitowane zdarzenie, wywołanie portu),
-- porty (interfejsy zależności), które testy mogą zastąpić fake'iem — z ich kontraktem,
-- dla HTTP: metoda, ścieżka, nagłówki, body request/response, kody statusu, format błędu,
-- mapowanie: które AC/BR realizuje kontrakt.
+### Contracts — the most important section
+A contract is everything the test agent needs to know to write tests **without reading the implementation**:
+- location of the contract/skeleton file (interface, type, signature, OpenAPI/JSON Schema),
+- the exact signature: names, input/output types, return values,
+- preconditions and postconditions, invariants,
+- **error semantics**: which error/code/exception type in which situation,
+- observable side effects (a write visible through another API, an emitted event, a port call),
+- ports (dependency interfaces) that tests may replace with a fake — with their contract,
+- for HTTP: method, path, headers, request/response body, status codes, error format,
+- mapping: which ACs/BRs the contract implements.
 
-Kontrakt **nie zawiera** algorytmu, struktur wewnętrznych ani prywatnych funkcji. Test sprawdzający, czy kontrakt jest wystarczający: „czy na podstawie samego kontraktu i AC da się napisać kompletne testy?”.
+A contract **does not contain** the algorithm, internal structures or private functions. The test of whether a contract is sufficient: "can complete tests be written from the contract and the ACs alone?".
 
-### Strategia testów
-Tabela AC/BR/NFR → poziom (unit/integration/e2e) → kontrakt → opis → plik testu. Każde AC z `task.md` musi się w niej znaleźć. Decyzja TDD (`tdd` + `tdd_rationale`) i e2e według `testing-strategy` §3–4.
+### Test strategy
+A table AC/BR/NFR → level (unit/integration/e2e) → contract → description → test file. Every AC from `task.md` must appear in it. The TDD decision (`tdd` + `tdd_rationale`) and e2e according to `testing-strategy` §3–4.
 
-### Izolacja testów
-Blok JSON `{"deny": [...], "allow": [...]}` z globami ścieżek względem korzenia repozytorium:
-- `deny` — implementacja: zazwyczaj katalogi kodu źródłowego modułów, których dotyczy zadanie (lub cały `src/**`),
-- `allow` — wyjątki: pliki kontraktów/szkieletów, typy, schematy API, helpery testowe.
-Orkiestrator przepisze ten blok do `.bykai/test-isolation.json` na czas pisania testów.
+### Test isolation
+A JSON block `{"deny": [...], "allow": [...]}` with path globs relative to the repository root:
+- `deny` — the implementation: usually the source directories of the modules the task touches (or all of `src/**`),
+- `allow` — exceptions: contract/skeleton files, types, API schemas, test helpers.
+The orchestrator copies this block to `.bykai/test-isolation.json` while tests are being written.
 
-### Kroki implementacji
-Numerowane, małe, każdy z weryfikacją. Typowy układ przy TDD:
-1. Szkielety kontraktów (kompilują się, metody rzucają `NotImplemented`).
-2. RED — testy z kontraktów (agent testów).
-3. GREEN — kolejne kroki implementacji, każdy wskazuje testy, które mają zacząć przechodzić.
+### Implementation steps
+Numbered, small, each with verification. A typical TDD layout:
+1. Contract skeletons (compile, methods throw `NotImplemented`).
+2. RED — tests from the contracts (test agent).
+3. GREEN — successive implementation steps, each naming the tests that should start passing.
 4. REFACTOR.
-5. E2E (jeśli `e2e: required`).
-6. Dokumentacja.
+5. E2E (if `e2e: required`).
+6. Documentation.
 
-### Pliki do zmiany, Migracje i dane, Ryzyka i wycofanie
-Konkretne ścieżki. Migracje: kompatybilność wsteczna, plan wycofania. „Nie dotyczy”, jeśli brak.
+### Files to change, Migrations and data, Risks and rollback
+Concrete paths. Migrations: backward compatibility, rollback plan. "Not applicable" if none.
 
 ### Definition of Done
-Lista kontrolna `- [ ]` **specyficzna dla zadania**: kluczowe wymagania implementacyjne (np. „hasło haszowane argon2id”, „endpoint zwraca 409 przy duplikacie”, „zapytanie listy używa indeksu `idx_orders__customer_id`”, „operacja idempotentna po `request_id`”), NFR do zmierzenia, wymagane e2e. Ogólne DoD z `code-delivery` obowiązuje automatycznie — nie kopiuj go.
+A `- [ ]` checklist **specific to the task**: key implementation requirements (e.g. "password hashed with argon2id", "endpoint returns 409 on duplicate", "list query uses the `idx_orders__customer_id` index", "operation idempotent on `request_id`"), NFRs to measure, required e2e. The general DoD from `code-delivery` applies automatically — do not copy it.
 
-## Po zapisie
-1. Walidacja planu skryptem z `delivery-process`.
-2. Samoocena: czy każde AC ma test? czy kontrakty wystarczą do napisania testów? czy kroki są małe? czy plan nie wykracza poza zakres zadania?
-3. `task.md` → `status: planned`; plan `status: draft`. Poproś człowieka o akceptację (`approved`), chyba że `autonomy: high` i rozmiar S.
+## After saving
+1. Validate the plan with the script from `delivery-process`.
+2. Self-review: does every AC have a test? are the contracts enough to write the tests? are the steps small? does the plan stay within the task's scope?
+3. `task.md` → `status: planned`; plan `status: draft`. Ask the human for approval (`approved`), unless `autonomy: high` and size S.

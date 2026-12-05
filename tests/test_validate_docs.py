@@ -1,4 +1,4 @@
-"""Testy walidatora artefaktów (skills/delivery-process/scripts/validate_docs.py)."""
+"""Tests for the artifact validator (skills/delivery-process/scripts/validate_docs.py)."""
 import importlib.util
 import json
 import sys
@@ -42,7 +42,7 @@ class TemplatesAndExamples(unittest.TestCase):
 
 class SpecRules(unittest.TestCase):
     def setUp(self):
-        self.text = (EXAMPLES / "SPEC-001-uwierzytelnianie.md").read_text(encoding="utf-8")
+        self.text = (EXAMPLES / "SPEC-001-authentication.md").read_text(encoding="utf-8")
 
     def test_fr_without_ac_is_error(self):
         broken = self.text.replace("  - **AC-002.1**", "  - **XX-002.1**").replace(
@@ -51,19 +51,19 @@ class SpecRules(unittest.TestCase):
         self.assertTrue(any("FR-002" in e for e in res.errors), res.errors)
 
     def test_ac_without_given_when_then_is_error(self):
-        broken = self.text.replace("    - *Given* konto z 4 kolejnymi nieudanymi próbami\n", "")
+        broken = self.text.replace("    - *Given* an account with 4 consecutive failed attempts\n", "")
         res = validate(broken)
         self.assertTrue(any("AC-002.1" in e for e in res.errors), res.errors)
 
     def test_approved_with_open_question_is_error(self):
-        broken = self.text.replace("- [x] Czy licznik", "- [ ] Czy licznik")
+        broken = self.text.replace("- [x] Is the counter", "- [ ] Is the counter")
         res = validate(broken)
-        self.assertTrue(any("Otwarte pytania" in e for e in res.errors), res.errors)
+        self.assertTrue(any("Open questions" in e for e in res.errors), res.errors)
 
     def test_missing_section_is_error(self):
-        broken = self.text.replace("## Reguły biznesowe", "## Coś innego")
+        broken = self.text.replace("## Business rules", "## Something else")
         res = validate(broken)
-        self.assertIn("Brak sekcji '## Reguły biznesowe'", res.errors)
+        self.assertIn("Missing section '## Business rules'", res.errors)
 
     def test_bad_enum_and_id(self):
         broken = self.text.replace("status: approved", "status: done").replace("id: SPEC-001", "id: SPEC-1")
@@ -73,13 +73,13 @@ class SpecRules(unittest.TestCase):
 
 
 class TaskAndPlanRules(unittest.TestCase):
-    task = (EXAMPLES / "tasks" / "TASK-001-blokada-konta" / "task.md").read_text(encoding="utf-8")
-    plan = (EXAMPLES / "tasks" / "TASK-001-blokada-konta" / "plan.md").read_text(encoding="utf-8")
+    task = (EXAMPLES / "tasks" / "TASK-001-account-lockout" / "task.md").read_text(encoding="utf-8")
+    plan = (EXAMPLES / "tasks" / "TASK-001-account-lockout" / "plan.md").read_text(encoding="utf-8")
 
     def test_size_l_warns(self):
         res = validate(self.task.replace("size: M", "size: L"))
         self.assertEqual(res.errors, [])
-        self.assertTrue(any("Rozmiar L" in w for w in res.warnings))
+        self.assertTrue(any("Size L" in w for w in res.warnings))
 
     def test_requirements_pattern(self):
         res = validate(self.task.replace("[FR-001, FR-002", "[US-001, FR-002"))
@@ -87,7 +87,7 @@ class TaskAndPlanRules(unittest.TestCase):
 
     def test_docs_task_does_not_need_ac(self):
         text = self.task.replace("kind: feature", "kind: docs")
-        text = text.split("## Kryteria akceptacji")[0] + "## Kryteria akceptacji\nNie dotyczy.\n\n## Zależności\nBrak.\n\n## Uwagi\nBrak.\n"
+        text = text.split("## Acceptance criteria")[0] + "## Acceptance criteria\nNot applicable.\n\n## Dependencies\nNone.\n\n## Notes\nNone.\n"
         self.assertEqual(validate(text).errors, [])
 
     def test_plan_e2e_required_needs_e2e_tests(self):
@@ -97,14 +97,14 @@ class TaskAndPlanRules(unittest.TestCase):
 
     def test_plan_without_contracts_is_error_unless_not_applicable(self):
         broken = self.plan.replace("### K-", "### X-")
-        self.assertTrue(any("Kontrakty" in e for e in validate(broken).errors))
+        self.assertTrue(any("Contracts" in e for e in validate(broken).errors))
         relaxed = broken.replace("tdd: required", "tdd: not-applicable")
-        self.assertFalse(any("Kontrakty" in e for e in validate(relaxed).errors))
+        self.assertFalse(any("Contracts" in e for e in validate(relaxed).errors))
 
     def test_dod_report_passed_with_unchecked_is_error(self):
         text = (TEMPLATES / "dod-report.md").read_text(encoding="utf-8").replace("result: failed", "result: passed")
         res = validate(text)
-        self.assertTrue(any("niespełnione" in e for e in res.errors), res.errors)
+        self.assertTrue(any("unmet" in e for e in res.errors), res.errors)
 
 
 class StandardRules(unittest.TestCase):
@@ -113,18 +113,52 @@ class StandardRules(unittest.TestCase):
         self.assertTrue(any("scope" in e for e in validate(text).errors))
 
     def test_plan_requires_project_standards_section(self):
-        plan = (EXAMPLES / "tasks" / "TASK-001-blokada-konta" / "plan.md").read_text(encoding="utf-8")
-        res = validate(plan.replace("## Standardy projektu", "## Inne"))
-        self.assertIn("Brak sekcji '## Standardy projektu'", res.errors)
+        plan = (EXAMPLES / "tasks" / "TASK-001-account-lockout" / "plan.md").read_text(encoding="utf-8")
+        res = validate(plan.replace("## Project standards", "## Other"))
+        self.assertIn("Missing section '## Project standards'", res.errors)
+
+
+class ReviewRules(unittest.TestCase):
+    template = (TEMPLATES / "review.md").read_text(encoding="utf-8")
+
+    def test_approved_with_open_medium_is_error(self):
+        res = validate(self.template.replace("verdict: changes-requested", "verdict: approved"))
+        self.assertTrue(any("CR-01" in e for e in res.errors), res.errors)
+
+    def test_approved_after_fix_is_valid(self):
+        text = self.template.replace("verdict: changes-requested", "verdict: approved").replace(
+            "| <recommendation> | open |", "| <recommendation> | fixed |")
+        self.assertEqual(validate(text).errors, [])
+
+    def test_invalid_severity_and_status(self):
+        text = self.template.replace("| CR-01 | MEDIUM |", "| CR-01 | major |").replace("| noted |", "| ignored |")
+        errors = validate(text).errors
+        self.assertTrue(any("severity 'major'" in e for e in errors), errors)
+        self.assertTrue(any("status 'ignored'" in e for e in errors), errors)
+
+    def test_open_low_warns(self):
+        res = validate(self.template.replace("| noted |", "| open |"))
+        self.assertTrue(any("CR-02" in w for w in res.warnings), res.warnings)
+
+    def test_escalated_only_in_round_three(self):
+        text = self.template.replace("verdict: changes-requested", "verdict: escalated")
+        self.assertTrue(any("round 3" in e for e in validate(text).errors))
+        self.assertFalse(any("round 3" in e for e in validate(text.replace("round: 1", "round: 3")).errors))
+
+    def test_dod_passed_with_open_high_finding_is_error(self):
+        text = (TEMPLATES / "dod-report.md").read_text(encoding="utf-8")
+        text = text.replace("result: failed", "result: passed").replace("- [ ]", "- [x]")
+        text = text.replace("## Required actions", "| CR-03 | HIGH | a.ts:1 | x | y | open |\n\n## Required actions")
+        self.assertTrue(any("open HIGH/MEDIUM" in e for e in validate(text).errors))
 
 
 class Parsing(unittest.TestCase):
     def test_frontmatter_subset(self):
-        fm, _ = vd.split_frontmatter("---\na: 1   # komentarz\nb: [x, y]\nc: []\nd: \"q # r\"\ne:\n  - p\n  - q\n---\n")
+        fm, _ = vd.split_frontmatter("---\na: 1   # comment\nb: [x, y]\nc: []\nd: \"q # r\"\ne:\n  - p\n  - q\n---\n")
         self.assertEqual(fm, {"a": "1", "b": ["x", "y"], "c": [], "d": "q # r", "e": ["p", "q"]})
 
     def test_missing_frontmatter(self):
-        self.assertIn("Brak frontmattera", validate("# Tytuł\n").errors[0])
+        self.assertIn("Missing YAML frontmatter", validate("# Title\n").errors[0])
 
     def test_headings_inside_code_fence_ignored(self):
         sections = vd.extract_sections("## A\n```\n## B\n```\n## 2. C\ntekst\n")

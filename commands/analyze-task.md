@@ -1,12 +1,14 @@
 ---
-description: Pogłębiona analiza zadania przed planowaniem (analysis.md z rekomendacją go/split/blocked)
+description: In-depth analysis of a task before planning (analysis.md with a go/split/blocked recommendation)
 argument-hint: "<TASK-NNN>"
 ---
 
-Przeanalizuj zadanie **$ARGUMENTS**.
+Analyze task **$ARGUMENTS**.
 
-1. Znajdź `docs/tasks/$ARGUMENTS-*/task.md`. Jeśli nie istnieje — wyświetl listę zadań z `docs/tasks/README.md` i zakończ.
-2. Deleguj do agenta `task-analyst`.
-3. Przedstaw rekomendację, ryzyka i pytania. Pytania blokujące zadaj człowiekowi; odpowiedzi nanieś do `analysis.md` (a jeśli zmieniają wymagania — zaproponuj aktualizację SPEC).
-4. Przy `split` — zaproponuj nowe zadania i po akceptacji utwórz je przez agenta `task-planner`.
-5. Następny krok przy `go`: `/bykai:plan-task $ARGUMENTS`.
+1. Find `docs/tasks/$ARGUMENTS-*/task.md`. If it does not exist, show the list of tasks from `docs/tasks/README.md` and stop.
+2. Delegate to the `task-analyst` agent.
+3. Present the recommendation, risks and questions. Ask the human the blocking questions; record the answers in `analysis.md` (and if they change the requirements, propose a SPEC update).
+4. On `split`, propose new tasks and, once accepted, create them through the `task-planner` agent.
+5. Next step on `go`: `/bykai:plan-task $ARGUMENTS`.
+
+Communicate with the user in the project's `communication_language` (bykai configuration in AGENTS.md; default: Polish).

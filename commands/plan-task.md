@@ -1,13 +1,15 @@
 ---
-description: Plan implementacji zadania — kontrakty, strategia testów AC→test, TDD/e2e, izolacja testów, kroki, DoD zadania
+description: Implementation plan for a task — contracts, AC→test strategy, TDD/e2e, test isolation, steps, task DoD
 argument-hint: "<TASK-NNN>"
 ---
 
-Przygotuj plan implementacji zadania **$ARGUMENTS**.
+Prepare the implementation plan for task **$ARGUMENTS**.
 
-1. Znajdź `docs/tasks/$ARGUMENTS-*/`. Wymagane `analysis.md` z rekomendacją `go`/`go-with-conditions`; jeśli brak — najpierw uruchom proces z `/bykai:analyze-task $ARGUMENTS` (zapytaj człowieka).
-2. Deleguj do agenta `implementation-planner`.
-3. Deleguj do agenta `artifact-reviewer` recenzję planu — szczególnie: czy kontrakty wystarczą do napisania testów bez implementacji, czy każde AC ma test, czy DoD zadania jest konkretne. Problemy blocker/major → poprawka przez `implementation-planner` (max 2 rundy).
-4. Przedstaw człowiekowi: podejście (2–5 zdań), kontrakty, decyzję TDD/e2e z uzasadnieniem, kroki, DoD zadania, ryzyka.
-5. Po akceptacji ustaw w `plan.md` `status: approved` (przy `autonomy: high` i rozmiarze S możesz zatwierdzić sam — poinformuj o tym).
-6. Następny krok: `/bykai:implement $ARGUMENTS`.
+1. Find `docs/tasks/$ARGUMENTS-*/`. An `analysis.md` with a `go`/`go-with-conditions` recommendation is required; if it is missing, first run the process from `/bykai:analyze-task $ARGUMENTS` (ask the human).
+2. Delegate to the `implementation-planner` agent.
+3. Delegate the plan review to the `artifact-reviewer` agent — in particular: whether the contracts are enough to write tests without the implementation, whether every AC has a test, whether the task DoD is concrete. HIGH/MEDIUM issues → fix through `implementation-planner` (max 2 rounds).
+4. Present to the human: the approach (2–5 sentences), contracts, the TDD/e2e decision with its rationale, steps, task DoD, risks.
+5. After approval, set `status: approved` in `plan.md` (with `autonomy: high` and size S you may approve it yourself — say so).
+6. Next step: `/bykai:implement $ARGUMENTS`.
+
+Communicate with the user in the project's `communication_language` (bykai configuration in AGENTS.md; default: Polish).

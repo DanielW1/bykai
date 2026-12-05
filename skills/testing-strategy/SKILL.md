@@ -1,78 +1,78 @@
 ---
 name: testing-strategy
-description: Strategia testów bykai — kiedy stosować TDD, a kiedy nie; testy wyprowadzane ze specyfikacji i kontraktów (nie z kodu); izolacja agenta piszącego testy od implementacji; poziomy testów (unit, integration, e2e) i kiedy e2e są obowiązkowe; konwencje nazewnictwa i śledzenia AC w testach. Używaj przy planowaniu testów, pisaniu testów, decyzji o TDD/e2e i ocenie jakości testów.
+description: The bykai testing strategy — when to use TDD and when not; tests derived from the specification and contracts (not from code); isolating the test-writing agent from the implementation; test levels (unit, integration, e2e) and when e2e is mandatory; naming conventions and AC traceability in tests. Use when planning tests, writing tests, deciding on TDD/e2e and assessing test quality.
 ---
 
-# Strategia testów
+# Testing strategy
 
-Zasady poniżej są niezależne od technologii. Frameworki, lokalizację testów, fixture'y i konwencje określają standardy projektu (`docs/standards/*`, skill `project-standards`) — agent testów zawsze je czyta.
+The principles below are technology-agnostic. Frameworks, test locations, fixtures and conventions are defined by the project standards (`docs/standards/*`, skill `standards-init`) — the test agent always reads them.
 
-## 1. Testy wynikają ze specyfikacji, nie z kodu
+## 1. Tests follow from the specification, not from the code
 
-- Źródłem przypadków testowych są: **kryteria akceptacji (AC)**, **reguły biznesowe (BR)**, **wymagania niefunkcjonalne (NFR)** i **przypadki brzegowe** ze SPEC oraz **kontrakty** (sekcja „Kontrakty” planu).
-- Test sprawdza **obserwowalne zachowanie przez publiczny kontrakt**: wejście → wyjście / stan widoczny z zewnątrz / zdarzenie / błąd. Nie sprawdza prywatnych metod, kolejności wywołań wewnętrznych ani struktur danych implementacji.
-- Mocki tylko na granicach systemu (porty: baza, HTTP, zegar, losowość, kolejki). Preferuj fake'i in-memory implementujące port nad mockami z oczekiwaniami wywołań.
-- Każdy test wskazuje, co weryfikuje (`[AC-001.2]`, `covers: SPEC-001/BR-003`).
+- The sources of test cases are: **acceptance criteria (AC)**, **business rules (BR)**, **non-functional requirements (NFR)** and **edge cases** from the SPEC, plus the **contracts** (the plan's "Contracts" section).
+- A test checks **observable behaviour through the public contract**: input → output / externally visible state / event / error. It does not check private methods, the order of internal calls or the implementation's data structures.
+- Mocks only at system boundaries (ports: database, HTTP, clock, randomness, queues). Prefer in-memory fakes implementing the port over mocks with call expectations.
+- Every test states what it verifies (`[AC-001.2]`, `covers: SPEC-001/BR-003`).
 
-## 2. Izolacja agenta piszącego testy
+## 2. Isolating the test-writing agent
 
-Agent `contract-test-writer` (i `e2e-test-writer`) **zna tylko kontrakty**:
+The `contract-test-writer` agent (and `e2e-test-writer`) **knows only the contracts**:
 
-| Może czytać | Nie może czytać |
-|-------------|-----------------|
-| SPEC (AC, BR, NFR, przypadki brzegowe, słownik) | plików implementacji (`src/**` poza kontraktami) |
-| `task.md`, sekcje planu: Kontrakty, Strategia testów, Izolacja testów | sekcji planu: Podejście, Kroki implementacji, Pliki do zmiany |
-| pliki kontraktów/szkieletów wskazane w planie (sygnatury, typy, schematy) | historii git zmian implementacyjnych |
-| istniejące helpery, fixture'y, konfigurację testów, AGENTS.md, `docs/architecture.md`, `docs/standards/*` | |
+| May read | May not read |
+|----------|--------------|
+| SPEC (AC, BR, NFR, edge cases, glossary) | implementation files (`src/**` except contracts) |
+| `task.md`, plan sections: Contracts, Test strategy, Test isolation | plan sections: Approach, Implementation steps, Files to change |
+| contract/skeleton files listed in the plan (signatures, types, schemas) | git history of implementation changes |
+| existing helpers, fixtures, test configuration, AGENTS.md, `docs/architecture.md`, `docs/standards/*` | |
 
-Egzekwowanie:
-1. **Kolejność** — testy powstają *przed* implementacją (faza RED), więc nie ma czego podglądać.
-2. **Blokada `.bykai/test-isolation.json`** — orkiestrator (skill `tdd-implementation`) tworzy plik z listą `deny`/`allow` z sekcji „Izolacja testów” planu; hook wtyczki blokuje odczyt zabronionych ścieżek, dopóki plik istnieje. Po fazie testów orkiestrator usuwa plik.
-3. **Brief** — orkiestrator przekazuje agentowi tylko ścieżki dozwolone.
-4. **Zasada czterech oczu** — `implementer` nie modyfikuje testów. Jeśli uważa test za błędny, zgłasza to z uzasadnieniem odwołującym się do SPEC/kontraktu; decyzję podejmuje orkiestrator, a poprawkę robi `contract-test-writer`.
+Enforcement:
+1. **Order** — tests are written *before* the implementation (RED phase), so there is nothing to peek at.
+2. **The `.bykai/test-isolation.json` lock** — the orchestrator (skill `tdd-implementation`) creates the file with the `deny`/`allow` lists from the plan's "Test isolation" section; the plugin's hook blocks reads of forbidden paths while the file exists. After the test phase the orchestrator deletes the file.
+3. **Brief** — the orchestrator passes the agent only the allowed paths.
+4. **Four-eyes principle** — the `implementer` does not modify tests. If it considers a test wrong, it reports this with a justification referring to the SPEC/contract; the orchestrator decides and `contract-test-writer` makes the fix.
 
-Jeśli kontrakt jest niewystarczający, by napisać test (np. brak semantyki błędu) — agent testowy **nie zgaduje**: zgłasza lukę, a planista uzupełnia kontrakt.
+If a contract is insufficient to write a test (e.g. missing error semantics), the test agent **does not guess**: it reports the gap and the planner completes the contract.
 
-## 3. Kiedy TDD
+## 3. When to use TDD
 
-| TDD wymagane (`required`) | TDD zalecane (`recommended`) | Bez TDD (`not-applicable`) |
-|---------------------------|------------------------------|----------------------------|
-| logika domenowa i reguły biznesowe | adaptery infrastruktury (testy integracyjne po kontrakcie portu) | dokumentacja, README, komentarze |
-| obliczenia, walidacje, transformacje danych | komponenty UI z logiką (stan, warunki) | konfiguracja, CI, zmiana zależności |
-| publiczne API (HTTP, biblioteka, CLI) | migracje danych z transformacją | czysto wizualne zmiany (style, układ) |
-| poprawka błędu (najpierw test reprodukujący) | refaktoryzacja bez testów zabezpieczających (najpierw testy charakteryzujące) | scaffolding, generowany kod, spike (kod do wyrzucenia) |
-| uprawnienia i bezpieczeństwo | | zmiany nazw/tekstów bez logiki |
+| TDD required (`required`) | TDD recommended (`recommended`) | No TDD (`not-applicable`) |
+|---------------------------|---------------------------------|---------------------------|
+| domain logic and business rules | infrastructure adapters (integration tests against the port contract) | documentation, README, comments |
+| calculations, validations, data transformations | UI components with logic (state, conditions) | configuration, CI, dependency changes |
+| public APIs (HTTP, library, CLI) | data migrations with transformation | purely visual changes (styles, layout) |
+| bug fixes (reproducing test first) | refactoring without safety-net tests (characterization tests first) | scaffolding, generated code, spikes (throwaway code) |
+| permissions and security | | renames/text changes without logic |
 
-Zasada: jeżeli zmiana zawiera **decyzję** (if/obliczenie/regułę), którą da się sformułować jako AC — TDD. `not-applicable` wymaga jednozdaniowego uzasadnienia w `tdd_rationale` planu. Brak TDD nie zwalnia z uruchomienia istniejących testów i lintera.
+Rule: if a change contains a **decision** (an if/calculation/rule) that can be phrased as an AC — TDD. `not-applicable` requires a one-sentence justification in the plan's `tdd_rationale`. No TDD does not exempt you from running the existing tests and the linter.
 
-Cykl TDD: **RED** (test nie przechodzi z właściwego powodu — asercja, nie błąd kompilacji/importu) → **GREEN** (minimalny kod) → **REFACTOR** (bez zmiany zachowania, testy zielone).
+TDD cycle: **RED** (the test fails for the right reason — an assertion, not a compile/import error) → **GREEN** (minimal code) → **REFACTOR** (no behaviour change, tests green).
 
-## 4. Poziomy testów
+## 4. Test levels
 
-| Poziom | Co testuje | Udział | Kto pisze |
-|--------|------------|--------|-----------|
-| **unit** | domena i przypadki użycia przez publiczne API modułu, porty zastąpione fake'ami | większość | contract-test-writer |
-| **integration** | adapter + prawdziwa zależność (baza w kontenerze/testcontainers, HTTP stub), kontrakty API | dla każdego adaptera i endpointu | contract-test-writer |
-| **e2e** | pełna ścieżka użytkownika przez działający system (UI/API), czarna skrzynka | kluczowe ścieżki | e2e-test-writer |
+| Level | What it tests | Share | Who writes it |
+|-------|---------------|-------|---------------|
+| **unit** | domain and use cases through the module's public API, ports replaced with fakes | the majority | contract-test-writer |
+| **integration** | adapter + real dependency (database in a container/testcontainers, HTTP stub), API contracts | every adapter and endpoint | contract-test-writer |
+| **e2e** | a full user path through the running system (UI/API), black box | key paths | e2e-test-writer |
 
-### E2E są obowiązkowe (`e2e: required`), gdy spełniony jest co najmniej jeden warunek:
-- funkcjonalność realizuje **krytyczną ścieżkę użytkownika** (rejestracja, logowanie, zakup/płatność, główny przepływ produktu),
-- przepływ przechodzi przez **≥ 2 moduły lub warstwy** z integracją (UI → API → baza → zewnętrzna usługa),
-- dotyczy **pieniędzy, uprawnień, bezpieczeństwa lub utraty danych**,
-- SPEC ma priorytet `Must` i definiuje scenariusze w sekcji „Scenariusze end-to-end”.
+### E2E is mandatory (`e2e: required`) when at least one condition holds:
+- the feature implements a **critical user path** (sign-up, login, purchase/payment, the product's main flow),
+- the flow crosses **≥ 2 modules or layers** with integration (UI → API → database → external service),
+- it concerns **money, permissions, security or data loss**,
+- the SPEC has priority `Must` and defines scenarios in the "End-to-end scenarios" section.
 
-E2E pisane są ze scenariuszy `E2E-n` specyfikacji, obejmują ścieżkę szczęśliwą + najważniejsze ścieżki błędów, są deterministyczne (kontrolowane dane testowe, brak zależności od kolejności, brak `sleep` — czekanie na warunki), niezależne od siebie.
+E2E tests are written from the specification's `E2E-n` scenarios, cover the happy path + the most important error paths, are deterministic (controlled test data, no order dependence, no `sleep` — wait for conditions) and independent of each other.
 
-## 5. Jakość testów
+## 5. Test quality
 
-- Struktura **Arrange–Act–Assert** (Given–When–Then), jeden powód niepowodzenia na test.
-- Nazwa testu opisuje zachowanie językiem domeny: `odrzuca_zamówienie_gdy_brak_towaru`.
-- Testy deterministyczne: kontrolowany czas (fake clock), losowość z ziarnem, brak sieci w unit.
-- Testy szybkie: unit < 100 ms każdy; ciężkie zasoby tylko w integration/e2e.
-- Testy parametryzowane dla tabel przypadków (wartości graniczne z BR).
-- Pokrycie to sygnał, nie cel: wymagane jest **100% pokrycia AC** (każde AC ma test) oraz próg pokrycia linii z konfiguracji projektu dla zmienionego kodu domenowego.
-- Zakazane: testy bez asercji, asercje na `toString`/snapshotach struktur wewnętrznych, `skip`/`only` w kodzie dostarczanym, „poprawianie” oczekiwań pod wynik implementacji.
+- **Arrange–Act–Assert** structure (Given–When–Then), one reason to fail per test.
+- The test name describes behaviour in the domain language: `rejects_order_when_out_of_stock`.
+- Deterministic tests: controlled time (fake clock), seeded randomness, no network in unit tests.
+- Fast tests: unit < 100 ms each; heavy resources only in integration/e2e.
+- Parameterized tests for case tables (boundary values from BRs).
+- Coverage is a signal, not a goal: **100% AC coverage** is required (every AC has a test), plus the project's configured line-coverage threshold for changed domain code.
+- Forbidden: tests without assertions, assertions on `toString`/snapshots of internal structures, `skip`/`only` in delivered code, "adjusting" expectations to match the implementation's output.
 
-## 6. Macierz AC → test
+## 6. AC → test matrix
 
-Strategia testów w planie zawiera tabelę AC/BR/NFR → poziom → kontrakt → plik testu. `quality-gate` weryfikuje ją grepem po identyfikatorach w katalogach testów. AC bez testu = DoD niespełnione (chyba że plan uzasadnia weryfikację manualną i człowiek ją zaakceptował).
+The plan's test strategy contains an AC/BR/NFR → level → contract → test file table. `quality-gate` verifies it by grepping for the identifiers in the test directories. An AC without a test = DoD not met (unless the plan justifies manual verification and the human has accepted it).

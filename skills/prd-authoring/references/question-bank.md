@@ -1,35 +1,35 @@
-# Bank pytań do PRD
+# PRD question bank
 
-Wybieraj tylko pytania, na które odpowiedzi brakuje w źródłach.
+Pick only the questions whose answers are missing from the sources.
 
-## Problem i wartość
-- Kto dokładnie ma ten problem? Jak często? Ile ich to kosztuje (czas, pieniądze, frustracja)?
-- Jak radzą sobie z nim dziś? Czego brakuje obecnym rozwiązaniom?
-- Skąd wiemy, że problem istnieje (dane, rozmowy, własne doświadczenie)?
+## Problem and value
+- Who exactly has this problem? How often? What does it cost them (time, money, frustration)?
+- How do they deal with it today? What do current solutions lack?
+- How do we know the problem exists (data, conversations, own experience)?
 
-## Cele i sukces
-- Po czym poznamy za 3 miesiące, że się udało? Jaka liczba?
-- Co jest ważniejsze: szybkie dostarczenie, jakość, koszt? (wybierz jedno)
-- Jaki jest cel biznesowy (przychód, retencja, oszczędność, nauka)?
+## Goals and success
+- How will we know in 3 months that it worked? What number?
+- What matters most: fast delivery, quality, cost? (pick one)
+- What is the business goal (revenue, retention, savings, learning)?
 
-## Użytkownicy
-- Kim są główni użytkownicy, a kim pośredni (administratorzy, wsparcie)?
-- Na jakich urządzeniach i w jakim kontekście korzystają?
-- Jaki poziom kompetencji technicznych?
+## Users
+- Who are the primary users and who are the secondary ones (administrators, support)?
+- On which devices and in what context do they use it?
+- What is their level of technical skill?
 
-## Zakres
-- Co jest absolutnym minimum, bez którego produkt nie ma sensu?
-- Co kusi, ale może poczekać do kolejnej wersji?
-- Czy są funkcje, których świadomie *nie* chcemy?
+## Scope
+- What is the absolute minimum without which the product makes no sense?
+- What is tempting but can wait for the next version?
+- Are there features we deliberately do *not* want?
 
-## Ograniczenia
-- Termin, budżet, wielkość zespołu?
-- Technologie, platformy lub dostawcy narzuceni z góry?
-- Wymagania prawne: RODO, dostępność (WCAG), branżowe regulacje?
-- Integracje z istniejącymi systemami?
+## Constraints
+- Deadline, budget, team size?
+- Technologies, platforms or vendors imposed up front?
+- Legal requirements: GDPR, accessibility (WCAG), industry regulations?
+- Integrations with existing systems?
 
-## Wymagania niefunkcjonalne
-- Ilu użytkowników jednocześnie? Jaki wolumen danych w 12 miesięcy?
-- Akceptowalny czas odpowiedzi? Dostępność (SLA)?
-- Jakie dane są wrażliwe? Kto może je widzieć?
-- Języki, strefy czasowe, waluty?
+## Non-functional requirements
+- How many concurrent users? What data volume in 12 months?
+- Acceptable response time? Availability (SLA)?
+- Which data is sensitive? Who may see it?
+- Languages, time zones, currencies?

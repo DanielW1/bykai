@@ -1,12 +1,14 @@
 ---
-description: Podział zatwierdzonej specyfikacji na zadania TASK-NNN z zależnościami, kolejnością i decyzją TDD/e2e
+description: Break an approved specification down into TASK-NNN tasks with dependencies, ordering and a TDD/e2e decision
 argument-hint: "<SPEC-NNN>"
 ---
 
-Podziel specyfikację **$ARGUMENTS** na zadania.
+Break specification **$ARGUMENTS** down into tasks.
 
-1. Wczytaj skill `bykai:task-breakdown`. Znajdź `docs/specs/$ARGUMENTS-*.md`; sprawdź `status: approved` (jeśli nie — zatrzymaj się i wyjaśnij dlaczego).
-2. Deleguj do agenta `task-planner` w trybie „tylko propozycja” (chyba że `autonomy: high` w AGENTS.md).
-3. Przedstaw człowiekowi tabelę podziału i kolejność; uwzględnij poprawki.
-4. Deleguj do `task-planner` utworzenie plików `task.md`, indeksu `docs/tasks/README.md` i uzupełnienie macierzy śledzenia.
-5. Uruchom walidator na `docs/tasks/`. Zaproponuj następny krok: `/bykai:analyze-task <pierwsze zadanie>`.
+1. Load the `bykai:task-breakdown` skill. Find `docs/specs/$ARGUMENTS-*.md`; check for `status: approved` (if not, stop and explain why).
+2. Delegate to the `task-planner` agent in "proposal only" mode (unless `autonomy: high` in AGENTS.md).
+3. Present the breakdown table and the ordering to the human; incorporate corrections.
+4. Delegate to `task-planner` the creation of the `task.md` files, the `docs/tasks/README.md` index, and the completion of the traceability matrix.
+5. Run the validator on `docs/tasks/`. Propose the next step: `/bykai:analyze-task <first task>`.
+
+Communicate with the user in the project's `communication_language` (bykai configuration in AGENTS.md; default: Polish).

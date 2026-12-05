@@ -1,33 +1,33 @@
-## Cel
+## Goal
 
-<Co i dlaczego, 1–3 zdania.>
+<What and why, 1–3 sentences.>
 
-## Odwołania
+## References
 
-- Zadanie: TASK-NNN (`docs/tasks/TASK-NNN-<slug>/task.md`)
-- Specyfikacja: SPEC-NNN — AC: AC-00x.y, ...
+- Task: TASK-NNN (`docs/tasks/TASK-NNN-<slug>/task.md`)
+- Specification: SPEC-NNN — AC: AC-00x.y, ...
 - Plan: `docs/tasks/TASK-NNN-<slug>/plan.md`
 
-## Zmiany
+## Changes
 
-- <najważniejsze zmiany, pogrupowane według modułu>
+- <most important changes, grouped by module>
 
-## Testy
+## Tests
 
-| AC | Test | Poziom |
-|----|------|--------|
+| AC | Test | Level |
+|----|------|-------|
 | AC-001.1 | `tests/...::...` | unit |
 
-Jak uruchomić: `<komenda testów>`
+How to run: `<test command>`
 
 ## Definition of Done
 
-Wynik: **PASSED** — raport: `docs/tasks/TASK-NNN-<slug>/dod-report.md`
+Result: **PASSED** — report: `docs/tasks/TASK-NNN-<slug>/dod-report.md`
 
-## Ryzyka i wdrożenie
+## Risks and deployment
 
-<migracje, flagi funkcji, plan wycofania; "brak", jeśli nie dotyczy>
+<migrations, feature flags, rollback plan; "none" if not applicable>
 
-## Zrzuty ekranu
+## Screenshots
 
-<dla zmian UI>
+<for UI changes>

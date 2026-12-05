@@ -1,32 +1,32 @@
 ---
 name: codebase-analysis
-description: Systematyczna analiza istniejącego projektu (brownfield) — stos, struktura, architektura, przepływy danych, model danych, testy, CI/CD, konwencje, dług techniczny i ryzyka — zakończona raportem docs/codebase/analysis.md, który jest podstawą do wygenerowania README i AGENTS.md. Używaj przy wejściu do nieznanego repozytorium, przed pierwszym zadaniem w istniejącym projekcie lub do odświeżenia dokumentacji.
+description: Systematically analyses an existing (brownfield) project — stack, structure, architecture, data flows, data model, tests, CI/CD, conventions, technical debt and risks — ending with a docs/codebase/analysis.md report that serves as the basis for generating README and AGENTS.md. Use when entering an unfamiliar repository, before the first task in an existing project, or to refresh its documentation.
 ---
 
-# Analiza istniejącego projektu
+# Existing project analysis
 
-Zasada: **tylko fakty z dowodem**. Każde stwierdzenie w raporcie ma źródło (`plik:linia`, wynik polecenia). Hipotezy oznaczaj jako hipotezy.
+Principle: **only facts with evidence**. Every statement in the report has a source (`file:line`, a command result). Mark hypotheses as hypotheses.
 
-## Przebieg
+## Flow
 
-1. **Inwentaryzacja** (szybki przegląd, bez czytania wszystkiego):
-   - pliki manifestów: `package.json`, `pyproject.toml`, `go.mod`, `pom.xml`, `Cargo.toml`, `Gemfile`, `composer.json`, `*.csproj`,
-   - konfiguracja: `Dockerfile`, `docker-compose*`, `.env.example`, `Makefile`, `justfile`, CI (`.github/workflows`, `.gitlab-ci.yml`),
-   - istniejąca dokumentacja: README, AGENTS.md, CLAUDE.md, `docs/`, ADR, CONTRIBUTING,
-   - statystyki: liczba plików per język, największe katalogi (`git ls-files | ...`), aktywność (`git log --since`).
-2. **Stos i komendy**: języki, frameworki, wersje, menedżer pakietów; skrypty (install/dev/test/lint/build/migrate). Jeśli to bezpieczne (bez efektów zewnętrznych), uruchom testy i lint, żeby sprawdzić stan.
-3. **Struktura i architektura**: punkty wejścia (main, serwer, router), moduły i ich granice, kierunek zależności (importy), wzorce (warstwy, DI, CQRS...). Diagram modułów w mermaid.
-4. **Przepływy kluczowe**: prześledź 1–3 najważniejsze ścieżki (np. żądanie HTTP → kontroler → serwis → repozytorium → baza).
-5. **Model danych**: ORM/migracje/schematy; encje i relacje; diagram ERD, jeśli możliwy.
-6. **Testy**: framework, lokalizacja, rodzaje (unit/integration/e2e), orientacyjne pokrycie, jakość (czy testują zachowanie?), czy przechodzą.
-7. **Konwencje**: nazewnictwo, obsługa błędów, walidacja, logowanie, styl commitów (`git log --oneline -30`), strategia gałęzi.
-8. **Integracje zewnętrzne** i konfiguracja (zmienne środowiskowe — nazwy, nie wartości).
-9. **Dług techniczny i ryzyka**: przestarzałe zależności, brak testów w krytycznych miejscach, TODO/FIXME (zliczenie), martwy kod, problemy bezpieczeństwa (sekrety w repo!), niespójności.
-10. **Raport**: `docs/codebase/analysis.md` według [references/analysis-template.md](references/analysis-template.md).
-11. **Dokumentacja**: na podstawie raportu skill `project-docs` (tryb B) tworzy/aktualizuje README.md i AGENTS.md, a skill `project-standards` — `docs/architecture.md` i `docs/standards/*` opisujące faktyczne konwencje (per technologia/obszar, z zakresem).
+1. **Inventory** (a quick pass, without reading everything):
+   - manifest files: `package.json`, `pyproject.toml`, `go.mod`, `pom.xml`, `Cargo.toml`, `Gemfile`, `composer.json`, `*.csproj`,
+   - configuration: `Dockerfile`, `docker-compose*`, `.env.example`, `Makefile`, `justfile`, CI (`.github/workflows`, `.gitlab-ci.yml`),
+   - existing documentation: README, AGENTS.md, CLAUDE.md, `docs/`, ADRs, CONTRIBUTING,
+   - statistics: number of files per language, largest directories (`git ls-files | ...`), activity (`git log --since`).
+2. **Stack and commands**: languages, frameworks, versions, package manager; scripts (install/dev/test/lint/build/migrate). If safe (no external side effects), run the tests and lint to check their state.
+3. **Structure and architecture**: entry points (main, server, router), modules and their boundaries, dependency direction (imports), patterns (layers, DI, CQRS...). Module diagram in mermaid.
+4. **Key flows**: trace the 1–3 most important paths (e.g. HTTP request → controller → service → repository → database).
+5. **Data model**: ORM/migrations/schemas; entities and relationships; an ERD diagram if possible.
+6. **Tests**: framework, location, kinds (unit/integration/e2e), approximate coverage, quality (do they test behaviour?), whether they pass.
+7. **Conventions**: naming, error handling, validation, logging, commit style (`git log --oneline -30`), branching strategy.
+8. **External integrations** and configuration (environment variables — names, not values).
+9. **Technical debt and risks**: outdated dependencies, missing tests in critical places, TODO/FIXME (count), dead code, security issues (secrets in the repo!), inconsistencies.
+10. **Report**: `docs/codebase/analysis.md` per [references/analysis-template.md](references/analysis-template.md).
+11. **Documentation**: based on the report, the `project-docs` skill (mode B) creates/updates README.md and AGENTS.md, and the `standards-init` skill creates `docs/architecture.md` and `docs/standards/*` describing the actual conventions (per technology/area, with scope).
 
-## Wskazówki
+## Tips
 
-- Dla dużych repozytoriów rozdziel pracę: inwentaryzacja → równoległe analizy obszarów (np. agent `codebase-analyst` per moduł) → synteza.
-- Nie modyfikuj kodu podczas analizy. Nie uruchamiaj poleceń z efektami zewnętrznymi (deploy, migracje na zdalnej bazie, wysyłka e-maili).
-- Znalezione sekrety: nie kopiuj wartości do raportu — wskaż plik i zalecenie rotacji.
+- For large repositories split the work: inventory → parallel analyses of areas (e.g. a `codebase-analyst` agent per module) → synthesis.
+- Do not modify code during the analysis. Do not run commands with external side effects (deploys, migrations on a remote database, sending e-mails).
+- Secrets found: do not copy their values into the report — point to the file and recommend rotation.

@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Walidator artefaktów procesu bykai.
+"""Validator for bykai process artifacts.
 
-Sprawdza dokumenty Markdown (PRD, SPEC, TASK, plan, ...) względem schematów
-z ../references/schemas.json: frontmatter, wymagane sekcje i reguły treści.
+Checks Markdown documents (PRD, SPEC, TASK, plan, review, ...) against the schemas
+in ../references/schemas.json: frontmatter, required sections and content rules.
 
-Użycie:
-    validate_docs.py <plik-lub-katalog> [...] [--strict] [--schemas PATH]
+Usage:
+    validate_docs.py <file-or-directory> [...] [--strict] [--schemas PATH]
 
-Kod wyjścia: 0 — brak błędów, 1 — błędy walidacji, 2 — błąd użycia.
-Tylko biblioteka standardowa.
+Exit code: 0 — no errors, 1 — validation errors, 2 — usage error.
+Standard library only.
 """
 from __future__ import annotations
 
@@ -66,7 +66,7 @@ def _scalar(value: str) -> str:
 
 
 def parse_yaml_subset(lines: list[str]) -> dict:
-    """Minimalny parser YAML: `klucz: wartość`, listy `[a, b]` i listy blokowe `- a`."""
+    """Minimal YAML subset: `key: value`, flow lists `[a, b]` and block lists `- a`."""
     data: dict = {}
     current_list_key: str | None = None
     for raw in lines:
@@ -121,68 +121,107 @@ def extract_sections(body: str) -> dict[str, str]:
 
 # --------------------------------------------------------------------------- checks
 
+SEVERITIES = ("HIGH", "MEDIUM", "LOW")
+FINDING_STATUSES = ("open", "fixed", "noted", "accepted")
+FINDING_ROW_RE = re.compile(r"^\|\s*((?:CR|SR)-\d+)\s*\|(.*)\|\s*$", re.MULTILINE)
+
+
+def section(sections: dict, name: str) -> str:
+    return sections.get(normalize_heading(name), "")
+
+
 def check_fr_has_ac(fm, sections, res: Result) -> None:
-    body = sections.get(normalize_heading("Wymagania funkcjonalne"), "")
+    body = section(sections, "Functional requirements")
     parts = re.split(r"^###\s+FR-(\d{3})\b.*$", body, flags=re.MULTILINE)
-    # parts = [przed, nr1, treść1, nr2, treść2, ...]
+    # parts = [before, num1, body1, num2, body2, ...]
     for num, content in zip(parts[1::2], parts[2::2]):
         if not re.search(rf"AC-{num}\.\d+", content):
-            res.errors.append(f"FR-{num}: brak kryteriów akceptacji AC-{num}.N")
+            res.errors.append(f"FR-{num}: no acceptance criteria AC-{num}.N")
         foreign = {a for a in re.findall(r"AC-(\d{3})\.\d+", content) if a != num}
         if foreign:
             res.warnings.append(
-                f"FR-{num}: kryteria z innym numerem ({', '.join(sorted(foreign))}) — AC powinno mieć numer swojego FR"
+                f"FR-{num}: criteria with a different number ({', '.join(sorted(foreign))}) — an AC should carry its FR's number"
             )
 
 
 def check_ac_has_gwt(fm, sections, res: Result) -> None:
-    body = sections.get(normalize_heading("Wymagania funkcjonalne"), "")
+    body = section(sections, "Functional requirements")
     blocks = re.split(r"(?=\*\*AC-\d{3}\.\d+\*\*|^\s*[-*]\s+AC-\d{3}\.\d+)", body, flags=re.MULTILINE)
     for block in blocks:
         m = re.match(r"\s*(?:[-*]\s+)?\**(AC-\d{3}\.\d+)", block)
         if not m:
             continue
         chunk = re.split(r"^###\s", block, flags=re.MULTILINE)[0].lower()
+        # English keywords; Polish ones accepted for document prose in Polish
         has_given = re.search(r"\bgiven\b|zakładając|mając", chunk)
         has_when = re.search(r"\bwhen\b|\bgdy\b|\bkiedy\b", chunk)
         has_then = re.search(r"\bthen\b|\bwtedy\b|\bwówczas\b", chunk)
         if not (has_given and has_when and has_then):
-            res.errors.append(f"{m.group(1)}: brak struktury Given/When/Then")
+            res.errors.append(f"{m.group(1)}: missing Given/When/Then structure")
 
 
 def check_approved_without_open_questions(fm, sections, res: Result) -> None:
-    if fm.get("status") == "approved":
-        questions = sections.get(normalize_heading("Otwarte pytania"), "")
-        if UNCHECKED_RE.search(questions):
-            res.errors.append("Status 'approved', ale sekcja 'Otwarte pytania' zawiera nierozwiązane pytania '- [ ]'")
+    if fm.get("status") == "approved" and UNCHECKED_RE.search(section(sections, "Open questions")):
+        res.errors.append("Status 'approved' but 'Open questions' still has unresolved '- [ ]' items")
 
 
 def check_size_l_warning(fm, sections, res: Result) -> None:
     if fm.get("size") == "L":
-        res.warnings.append("Rozmiar L — zadanie powinno zostać podzielone przed planowaniem")
+        res.warnings.append("Size L — split the task before planning")
 
 
 def check_e2e_has_e2e_tests(fm, sections, res: Result) -> None:
     if fm.get("e2e") == "required":
-        strategy = sections.get(normalize_heading("Strategia testów"), "")
-        # poziom "e2e" jako osobna komórka tabeli (nie identyfikator scenariusza E2E-n)
-        if not re.search(r"\|\s*e2e\s*\|", strategy, re.IGNORECASE):
-            res.errors.append("e2e: required, ale 'Strategia testów' nie zawiera testów na poziomie e2e")
+        # "e2e" as its own table cell (level column), not an E2E-n scenario id
+        if not re.search(r"\|\s*e2e\s*\|", section(sections, "Test strategy"), re.IGNORECASE):
+            res.errors.append("e2e: required, but 'Test strategy' has no e2e-level tests")
 
 
 def check_passed_has_no_unchecked(fm, sections, res: Result) -> None:
     if fm.get("result") != "passed":
         return
-    for name in ("DoD ogólne", "DoD zadania"):
-        if UNCHECKED_RE.search(sections.get(normalize_heading(name), "")):
-            res.errors.append(f"result: passed, ale sekcja '{name}' ma niespełnione pozycje '- [ ]'")
-    if "❌" in sections.get(normalize_heading("Wyniki poleceń"), ""):
-        res.errors.append("result: passed, ale 'Wyniki poleceń' zawiera niepowodzenie ❌")
+    for name in ("General DoD", "Task DoD"):
+        if UNCHECKED_RE.search(section(sections, name)):
+            res.errors.append(f"result: passed, but '{name}' has unmet '- [ ]' items")
+    if "❌" in section(sections, "Command results"):
+        res.errors.append("result: passed, but 'Command results' contains a failure ❌")
+    if re.search(r"\b(HIGH|MEDIUM)\b[^\n]*\|\s*open\s*\|", section(sections, "Findings")):
+        res.errors.append("result: passed, but 'Findings' has open HIGH/MEDIUM items")
 
 
 def check_scope_not_empty(fm, sections, res: Result) -> None:
     if isinstance(fm.get("scope"), list) and not fm["scope"]:
-        res.errors.append("Frontmatter: 'scope' nie może być pustą listą — podaj globy ścieżek (np. [\"apps/web/**\"])")
+        res.errors.append("Frontmatter: 'scope' must not be empty — give path globs (e.g. [\"apps/web/**\"])")
+
+
+def _findings(sections) -> list[tuple[str, str, str]]:
+    """Rows of the Findings table: (id, severity, status). Columns: ID | Severity | Location | Issue | Recommendation | Status."""
+    rows = []
+    for fid, rest in FINDING_ROW_RE.findall(section(sections, "Findings")):
+        cells = [c.strip() for c in rest.split("|")]
+        rows.append((fid, cells[0] if cells else "", cells[-1] if cells else ""))
+    return rows
+
+
+def check_review_findings_valid(fm, sections, res: Result) -> None:
+    for fid, severity, status in _findings(sections):
+        if severity not in SEVERITIES:
+            res.errors.append(f"{fid}: severity '{severity}' — allowed: {', '.join(SEVERITIES)}")
+        if status not in FINDING_STATUSES:
+            res.errors.append(f"{fid}: status '{status}' — allowed: {', '.join(FINDING_STATUSES)}")
+        if severity == "LOW" and status == "open":
+            res.warnings.append(f"{fid}: LOW findings are not fixed in the loop — mark them 'noted' and record them in implementation-notes.md")
+
+
+def check_approved_without_blocking_findings(fm, sections, res: Result) -> None:
+    blocking = [fid for fid, sev, status in _findings(sections) if sev in ("HIGH", "MEDIUM") and status == "open"]
+    verdict = fm.get("verdict")
+    if verdict == "approved" and blocking:
+        res.errors.append(f"verdict: approved, but HIGH/MEDIUM findings are still open: {', '.join(blocking)}")
+    if verdict == "changes-requested" and not blocking:
+        res.warnings.append("verdict: changes-requested without any open HIGH/MEDIUM finding — should it be approved?")
+    if verdict == "escalated" and fm.get("round") != "3":
+        res.errors.append("verdict: escalated is allowed only after round 3")
 
 
 CHECKS = {
@@ -193,6 +232,8 @@ CHECKS = {
     "e2e_has_e2e_tests": check_e2e_has_e2e_tests,
     "passed_has_no_unchecked": check_passed_has_no_unchecked,
     "scope_not_empty": check_scope_not_empty,
+    "review_findings_valid": check_review_findings_valid,
+    "approved_without_blocking_findings": check_approved_without_blocking_findings,
 }
 
 
@@ -210,7 +251,7 @@ def validate_text(text: str, path: Path, schemas: dict, require_type: bool = Tru
     fm, body = split_frontmatter(text)
     if fm is None or "type" not in fm:
         if require_type:
-            res.errors.append("Brak frontmattera YAML z polem 'type'")
+            res.errors.append("Missing YAML frontmatter with a 'type' field")
             return res
         return None
     doc_type = fm["type"]
@@ -218,49 +259,49 @@ def validate_text(text: str, path: Path, schemas: dict, require_type: bool = Tru
     schema = schemas.get(doc_type)
     if schema is None:
         if require_type:
-            res.errors.append(f"Nieznany typ dokumentu '{doc_type}' (znane: {', '.join(sorted(k for k in schemas if not k.startswith('$')))})")
+            res.errors.append(f"Unknown document type '{doc_type}' (known: {', '.join(sorted(k for k in schemas if not k.startswith('$')))})")
             return res
         return None
 
     for key in schema.get("required_fields", []):
         if key not in fm or fm[key] in ("", None):
             if not (key in fm and isinstance(fm[key], list)):
-                res.errors.append(f"Frontmatter: brak wymaganego pola '{key}'")
+                res.errors.append(f"Frontmatter: missing required field '{key}'")
     for key, allowed in schema.get("enums", {}).items():
         if key in fm and fm[key] not in allowed:
-            res.errors.append(f"Frontmatter: '{key}: {fm[key]}' — dozwolone: {', '.join(allowed)}")
+            res.errors.append(f"Frontmatter: '{key}: {fm[key]}' — allowed: {', '.join(allowed)}")
     for key, pattern in schema.get("patterns", {}).items():
         value = fm.get(key)
         if isinstance(value, str) and value and not re.match(pattern, value):
-            res.errors.append(f"Frontmatter: '{key}: {value}' nie pasuje do wzorca {pattern}")
+            res.errors.append(f"Frontmatter: '{key}: {value}' does not match {pattern}")
     for key, pattern in schema.get("list_patterns", {}).items():
         value = fm.get(key)
         if value is None:
             continue
         if not isinstance(value, list):
-            res.errors.append(f"Frontmatter: '{key}' musi być listą")
+            res.errors.append(f"Frontmatter: '{key}' must be a list")
             continue
         for item in value:
             if not re.match(pattern, item):
-                res.errors.append(f"Frontmatter: element '{item}' w '{key}' nie pasuje do wzorca {pattern}")
+                res.errors.append(f"Frontmatter: item '{item}' in '{key}' does not match {pattern}")
     for key, value in fm.items():
         values = value if isinstance(value, list) else [value]
         if any(isinstance(v, str) and PLACEHOLDER_RE.search(v) for v in values):
-            res.warnings.append(f"Frontmatter: pole '{key}' zawiera niewypełniony placeholder <...>")
+            res.warnings.append(f"Frontmatter: field '{key}' contains an unfilled <...> placeholder")
 
     sections = extract_sections(body)
     for name in schema.get("sections", []):
         if normalize_heading(name) not in sections:
-            res.errors.append(f"Brak sekcji '## {name}'")
+            res.errors.append(f"Missing section '## {name}'")
         elif not sections[normalize_heading(name)].strip():
-            res.warnings.append(f"Sekcja '## {name}' jest pusta (wpisz 'Nie dotyczy', jeśli tak ma być)")
+            res.warnings.append(f"Section '## {name}' is empty (write 'Not applicable' if intended)")
 
     for rule in schema.get("section_rules", []):
         if _rule_skipped(rule, fm):
             continue
         content = sections.get(normalize_heading(rule["section"]))
         if content is not None and not re.search(rule["must_match"], content):
-            res.errors.append(f"Sekcja '{rule['section']}': {rule['message']}")
+            res.errors.append(f"Section '{rule['section']}': {rule['message']}")
 
     for check in schema.get("checks", []):
         CHECKS[check](fm, sections, res)
@@ -276,22 +317,22 @@ def iter_markdown(paths: list[Path]):
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Walidacja artefaktów procesu bykai")
+    parser = argparse.ArgumentParser(description="Validate bykai process artifacts")
     parser.add_argument("paths", nargs="+", type=Path)
-    parser.add_argument("--strict", action="store_true", help="traktuj ostrzeżenia jak błędy")
+    parser.add_argument("--strict", action="store_true", help="treat warnings as errors")
     parser.add_argument("--schemas", type=Path, default=DEFAULT_SCHEMAS)
     args = parser.parse_args(argv)
 
     try:
         schemas = json.loads(args.schemas.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
-        print(f"Nie można wczytać schematów: {exc}", file=sys.stderr)
+        print(f"Cannot load schemas: {exc}", file=sys.stderr)
         return 2
 
     results: list[Result] = []
     for path in iter_markdown(args.paths):
         if not path.exists():
-            print(f"Nie istnieje: {path}", file=sys.stderr)
+            print(f"Does not exist: {path}", file=sys.stderr)
             return 2
         explicit = path in args.paths
         res = validate_text(path.read_text(encoding="utf-8"), path, schemas, require_type=explicit)
@@ -304,12 +345,12 @@ def main(argv: list[str] | None = None) -> int:
         status = "FAIL" if problems else ("WARN" if res.warnings else "OK")
         print(f"[{status}] {res.path} ({res.doc_type or '?'})")
         for e in res.errors:
-            print(f"    błąd: {e}")
+            print(f"    error: {e}")
         for w in res.warnings:
-            print(f"    ostrzeżenie: {w}")
+            print(f"    warning: {w}")
         failed += bool(problems)
 
-    print(f"\nSprawdzono {len(results)} dokument(ów); niepoprawnych: {failed}.")
+    print(f"\nChecked {len(results)} document(s); invalid: {failed}.")
     return 1 if failed else 0
 
 

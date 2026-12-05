@@ -1,14 +1,16 @@
 ---
-description: Ustrukturyzowana burza mózgów nad pomysłem — rama problemu, generowanie i ocena opcji, decyzja, zapis w docs/brainstorm/
-argument-hint: "<temat lub pomysł>"
+description: Structured brainstorming on an idea — problem framing, generating and evaluating options, decision, saved in docs/brainstorm/
+argument-hint: "<topic or idea>"
 ---
 
-Przeprowadź burzę mózgów na temat: **$ARGUMENTS**
+Run a brainstorming session on: **$ARGUMENTS**
 
-1. Wczytaj skill `bykai:brainstorming` i `bykai:delivery-process`. Przejrzyj `docs/` pod kątem istniejącego kontekstu (wcześniejsze BRAIN, PRD).
-2. Jeśli temat jest pusty — zapytaj, o czym ma być sesja.
-3. **Rama problemu** — zadaj człowiekowi 2–4 pytania (dla kogo, jaki problem, jak wygląda sukces, ograniczenia). Czekaj na odpowiedzi.
-4. **Dywergencja** — przekaż zebrany kontekst agentowi `brainstorm-facilitator` (tryb `diverge`); przedstaw opcje człowiekowi zwięźle i zapytaj, które pogłębić (lub czy dodać własne).
-5. **Konwergencja** — agent `brainstorm-facilitator` (tryb `converge`) dla wybranych opcji; przedstaw tabelę i rekomendację. Decyzję podejmuje człowiek.
-6. **Zapis** — agent `brainstorm-facilitator` (tryb `write`) z pełnym przebiegiem sesji: decyzja, odrzucone opcje, pytania.
-7. Podsumuj i zaproponuj następny krok: `/bykai:prd`.
+1. Load the `bykai:brainstorming` and `bykai:delivery-process` skills. Review `docs/` for existing context (earlier BRAIN, PRD).
+2. If the topic is empty, ask what the session should be about.
+3. **Problem framing** — ask the human 2–4 questions (for whom, what problem, what success looks like, constraints). Wait for the answers.
+4. **Divergence** — pass the gathered context to the `brainstorm-facilitator` agent (`diverge` mode); present the options to the human concisely and ask which ones to explore further (or whether to add their own).
+5. **Convergence** — the `brainstorm-facilitator` agent (`converge` mode) for the selected options; present the table and the recommendation. The human makes the decision.
+6. **Write-up** — the `brainstorm-facilitator` agent (`write` mode) with the full course of the session: decision, rejected options, questions.
+7. Summarize and propose the next step: `/bykai:prd`.
+
+Communicate with the user in the project's `communication_language` (bykai configuration in AGENTS.md; default: Polish).

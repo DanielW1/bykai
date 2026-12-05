@@ -1,35 +1,35 @@
 ---
 type: architecture
-title: Architektura <projekt>
+title: Architecture <project>
 version: 0.1.0
 status: draft            # draft | approved
 scope: ["**"]
 ---
 
-# Architektura <projekt>
+# Architecture <project>
 
-## Styl architektury
-<np. modularny monolit z architekturą heksagonalną w modułach; uzasadnienie i ADR.>
+## Architecture style
+<e.g. modular monolith with hexagonal architecture inside modules; rationale and ADR.>
 
-## Moduły i granice
-| Moduł | Odpowiedzialność | Lokalizacja | Publiczne API |
-|-------|------------------|-------------|---------------|
+## Modules and boundaries
+| Module | Responsibility | Location | Public API |
+|--------|----------------|----------|------------|
 
-## Warstwy i reguły zależności
-<Warstwy, dozwolone kierunki importów, jak to jest egzekwowane (np. reguły lintera, testy architektury).>
+## Layers and dependency rules
+<Layers, allowed import directions, how this is enforced (e.g. linter rules, architecture tests).>
 
-## Przepływy i integracje
-<Kluczowe przepływy (diagram mermaid), komunikacja między modułami (wywołania, zdarzenia), usługi zewnętrzne.>
+## Flows and integrations
+<Key flows (mermaid diagram), communication between modules (calls, events), external services.>
 
-## Dane
-<Gdzie i jak moduły przechowują dane, właścicielstwo danych, odwołanie do docs/database/.>
+## Data
+<Where and how modules store data, data ownership, reference to docs/database/.>
 
-## Zagadnienia przekrojowe
-<Uwierzytelnianie i autoryzacja, konfiguracja, logowanie, obsługa błędów, transakcje, cache.>
+## Cross-cutting concerns
+<Authentication and authorization, configuration, logging, error handling, transactions, cache.>
 
-## Odstępstwa od zasad domyślnych
-<Gdzie projekt świadomie odchodzi od engineering-principles i dlaczego. "Brak", jeśli nie ma.>
+## Deviations from bykai defaults
+<Where the project deliberately departs from engineering-principles and why. "None" if there are none.>
 
-## Decyzje
-| ADR | Decyzja | Status |
-|-----|---------|--------|
+## Decisions
+| ADR | Decision | Status |
+|-----|----------|--------|

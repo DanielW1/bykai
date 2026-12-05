@@ -1,6 +1,6 @@
 {
   "name": "bykai",
-  "description": "Marketplace wtyczki bykai — uprzęży agentowej do budowania projektów od podstaw.",
+  "description": "Marketplace for bykai — an agent harness for building projects from scratch.",
   "owner": {
     "name": "DanielW1"
   },
@@ -8,7 +8,7 @@
     {
       "name": "bykai",
       "source": "./",
-      "description": "Uprząż agentowa: od burzy mózgów i PRD, przez specyfikację i plan, po implementację TDD z bramką DoD."
+      "description": "Agent harness: from brainstorming and PRD through specs and plans to TDD implementation, code/security review and a DoD gate."
     }
   ]
 }

@@ -1,29 +1,29 @@
 ---
 name: task-analysis
-description: Pogłębiona analiza pojedynczego zadania TASK-NNN przed planowaniem — zrozumienie wymagań (AC/BR/NFR), kontekst w kodzie, istniejące wzorce, zależności i wpływ zmian, przypadki brzegowe, ryzyka, luki w specyfikacji oraz rekomendacja go/split/blocked. Używaj przed planem implementacji zadania lub gdy zadanie jest niejasne lub ryzykowne.
+description: In-depth analysis of a single TASK-NNN before planning — understanding the requirements (AC/BR/NFR), code context, existing patterns, dependencies and impact of changes, edge cases, risks, specification gaps and a go/split/blocked recommendation. Use before an implementation plan for a task or when a task is unclear or risky.
 ---
 
-# Pogłębiona analiza zadania
+# In-depth task analysis
 
-Cel: usunąć niepewność **przed** planowaniem. Analiza nie projektuje rozwiązania (to robi plan) — zbiera fakty, wskazuje ryzyka i pytania.
+Goal: remove uncertainty **before** planning. The analysis does not design the solution (the plan does that) — it gathers facts and points out risks and questions.
 
-## Przebieg
+## Workflow
 
-1. **Wymagania** — przeczytaj `task.md`, pełne brzmienie wskazanych AC/BR/NFR w SPEC, powiązane FR (kontekst), słownik, scenariusze E2E. Zapisz zrozumienie własnymi słowami; jeśli nie potrafisz — to jest luka.
-2. **Kontekst w kodzie** — znajdź miejsca, których zadanie dotyczy: moduły, publiczne API, modele, migracje, testy, konfiguracja. Używaj Grep/Glob po pojęciach ze słownika i nazwach z SPEC. Dla każdego miejsca: rola, czy będzie zmieniane. (Nowy projekt bez kodu: opisz, gdzie kod powinien powstać według AGENTS.md/architektury.)
-3. **Wzorce i standardy** — przeczytaj indeks `## Standardy projektu` w AGENTS.md, `docs/architecture.md` i standardy pasujące zakresem do obszarów zadania; wypisz je z najważniejszymi regułami. Następnie znajdź 1–2 analogiczne, już zrealizowane funkcjonalności; opisz ich strukturę i testy jako wzorzec do naśladowania.
-4. **Zależności i wpływ** — kto wywołuje zmieniany kod; zmiany kontraktów publicznych (kompatybilność wsteczna!); migracje danych; wpływ na inne zadania (`docs/tasks/README.md`) i inne SPEC; konfiguracja i uprawnienia.
-5. **Przypadki brzegowe** — systematycznie (puste/graniczne wartości, współbieżność, błędy zależności, uprawnienia, idempotencja, strefy czasowe, duże wolumeny). Dla każdego: zachowanie wg SPEC albo **pytanie**.
-6. **Ryzyka** — techniczne, wydajnościowe, bezpieczeństwa, danych; z mitygacją.
-7. **Luki i pytania** — sprzeczności, braki w AC, nieokreślone błędy. Oznacz, czy blokują. Nie rozstrzygaj sam kwestii biznesowych.
-8. **Rekomendacja**:
-   - `go` — gotowe do planu,
-   - `go-with-conditions` — można planować przy wskazanych założeniach,
-   - `split` — zbyt duże/niespójne; zaproponuj podział (nowe TASK z AC),
-   - `blocked` — blokujące pytania; ustaw `status: blocked` w task.md.
-9. **Zapis**: `docs/tasks/TASK-NNN-<slug>/analysis.md` według schematu [analysis](${CLAUDE_PLUGIN_ROOT}/skills/delivery-process/references/schemas/analysis.md); walidacja; `task.md` → `status: analyzed` (lub `blocked`).
+1. **Requirements** — read `task.md`, the full text of the referenced ACs/BRs/NFRs in the SPEC, related FRs (context), the glossary, E2E scenarios. Write down your understanding in your own words; if you cannot — that is a gap.
+2. **Code context** — find the places the task touches: modules, public APIs, models, migrations, tests, configuration. Use Grep/Glob for glossary terms and names from the SPEC. For each place: its role, whether it will change. (New project without code: describe where the code should go according to AGENTS.md/architecture.)
+3. **Patterns and standards** — read the `## Project standards` index in AGENTS.md, `docs/architecture.md` and the standards whose scope matches the task's areas; list them with their most important rules. Then find 1–2 analogous, already implemented features; describe their structure and tests as a pattern to follow.
+4. **Dependencies and impact** — who calls the code being changed; changes to public contracts (backward compatibility!); data migrations; impact on other tasks (`docs/tasks/README.md`) and other SPECs; configuration and permissions.
+5. **Edge cases** — systematically (empty/boundary values, concurrency, dependency failures, permissions, idempotency, time zones, large volumes). For each: the behavior per the SPEC or a **question**.
+6. **Risks** — technical, performance, security, data; with mitigation.
+7. **Gaps and questions** — contradictions, missing ACs, unspecified errors. Mark whether they are blocking. Do not settle business questions yourself.
+8. **Recommendation**:
+   - `go` — ready for the plan,
+   - `go-with-conditions` — can be planned under the stated assumptions,
+   - `split` — too large/incoherent; propose a split (new TASKs with ACs),
+   - `blocked` — blocking questions; set `status: blocked` in task.md.
+9. **Save**: `docs/tasks/TASK-NNN-<slug>/analysis.md` according to the [analysis](${CLAUDE_PLUGIN_ROOT}/skills/delivery-process/references/schemas/analysis.md) schema; validate; `task.md` → `status: analyzed` (or `blocked`).
 
-## Zasady
-- Fakty z odniesieniem `plik:linia`. Hipotezy oznaczone.
-- Nie zmieniaj kodu. Wolno uruchamiać testy i bezpieczne polecenia diagnostyczne.
-- Zwięźle: analiza ma być przydatna dla planisty, nie wyczerpująca dla samej siebie.
+## Rules
+- Facts with a `file:line` reference. Hypotheses marked as such.
+- Do not change code. Running tests and safe diagnostic commands is allowed.
+- Be concise: the analysis should be useful to the planner, not exhaustive for its own sake.

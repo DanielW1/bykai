@@ -1,23 +1,23 @@
 ---
 id: ADR-001
-title: <Decyzja w formie zdania, np. "Używamy PostgreSQL jako głównej bazy danych">
+title: <The decision as a sentence, e.g. "We use PostgreSQL as the main database">
 status: proposed         # proposed | accepted | deprecated | superseded by ADR-NNN
 date: 2026-01-01
 ---
 
-# ADR-001: <Tytuł>
+# ADR-001: <Title>
 
-## Kontekst
-<Jaki problem/siła wymusza decyzję. Odwołania do PRD (G-xx, NFR) i ograniczeń.>
+## Context
+<What problem/force drives the decision. References to the PRD (G-xx, NFR) and constraints.>
 
-## Decyzja
-<Co postanowiliśmy — jednoznacznie.>
+## Decision
+<What we decided — unambiguously.>
 
-## Rozważane alternatywy
-| Opcja | Zalety | Wady | Dlaczego nie |
-|-------|--------|------|--------------|
+## Alternatives considered
+| Option | Pros | Cons | Why not |
+|--------|------|------|---------|
 
-## Konsekwencje
-- **Pozytywne:** <...>
-- **Negatywne / koszty:** <...>
-- **Co trzeba zrobić:** <...>
+## Consequences
+- **Positive:** <...>
+- **Negative / costs:** <...>
+- **What needs to be done:** <...>

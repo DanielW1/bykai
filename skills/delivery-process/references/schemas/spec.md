@@ -1,90 +1,90 @@
 ---
 type: spec
 id: SPEC-001
-title: <Nazwa funkcjonalności / obszaru>
+title: <Feature / area name>
 version: 0.1.0
 status: draft            # draft | review | approved | superseded
 prd: docs/prd.md
-sources: [docs/requirements/<dokument>]
-e2e: required            # required | not-required — czy obszar wymaga testów e2e
+sources: [docs/requirements/<document>]
+e2e: required            # required | not-required — whether the area requires e2e tests
 ---
 
-# SPEC-001: <Nazwa>
+# SPEC-001: <Name>
 
-## Kontekst i cel
-<Po co ta funkcjonalność, który cel PRD (G-xx) i historyjki (US-xxx) realizuje.>
+## Context and goal
+<Why this feature exists, which PRD goal (G-xx) and user stories (US-xxx) it delivers.>
 
-## Źródła
-| ID | Źródło | Fragment / sekcja | Streszczenie wymagania |
-|----|--------|-------------------|------------------------|
-| REQ-001 | docs/requirements/<plik> | §3.2 | <co mówi dokument> |
+## Sources
+| ID | Source | Excerpt / section | Requirement summary |
+|----|--------|-------------------|---------------------|
+| REQ-001 | docs/requirements/<file> | §3.2 | <what the document says> |
 
-## Zakres
-### W zakresie
+## Scope
+### In scope
 - <...>
-### Poza zakresem
+### Out of scope
 - <...>
 
-## Słownik pojęć
-| Pojęcie | Definicja |
-|---------|-----------|
+## Glossary
+| Term | Definition |
+|------|------------|
 
-## Aktorzy
-| Aktor | Opis | Uprawnienia |
-|-------|------|-------------|
+## Actors
+| Actor | Description | Permissions |
+|-------|-------------|-------------|
 
-## Wymagania funkcjonalne
+## Functional requirements
 
-### FR-001: <Nazwa wymagania>
-- **Źródło:** REQ-001
-- **Priorytet:** Must | Should | Could
-- **Opis:** <System MUSI ... — jedno zachowanie, jednoznacznie.>
-- **Kryteria akceptacji:**
-  - **AC-001.1** — <nazwa scenariusza>
-    - *Given* <stan początkowy>
-    - *When* <akcja>
-    - *Then* <obserwowalny rezultat>
-  - **AC-001.2** — <scenariusz błędu / brzegowy>
+### FR-001: <Requirement name>
+- **Source:** REQ-001
+- **Priority:** Must | Should | Could
+- **Description:** <The system MUST ... — one behavior, unambiguously.>
+- **Acceptance criteria:**
+  - **AC-001.1** — <scenario name>
+    - *Given* <initial state>
+    - *When* <action>
+    - *Then* <observable result>
+  - **AC-001.2** — <error / edge scenario>
     - *Given* ...
     - *When* ...
     - *Then* ...
 
-## Reguły biznesowe
-| ID | Reguła | Dotyczy |
-|----|--------|---------|
-| BR-001 | <reguła, np. limit, formuła, warunek> | FR-001 |
+## Business rules
+| ID | Rule | Applies to |
+|----|------|------------|
+| BR-001 | <rule, e.g. limit, formula, condition> | FR-001 |
 
-## Wymagania niefunkcjonalne
-| ID | Kategoria | Wymaganie (mierzalne) | Sposób weryfikacji |
-|----|-----------|----------------------|--------------------|
-| NFR-001 | Wydajność | p95 odpowiedzi < 300 ms przy 50 rps | test obciążeniowy |
+## Non-functional requirements
+| ID | Category | Requirement (measurable) | Verification method |
+|----|----------|--------------------------|---------------------|
+| NFR-001 | Performance | p95 response < 300 ms at 50 rps | load test |
 
-## Model danych (pojęciowy)
-<Encje i atrybuty istotne dla tej specyfikacji; odwołanie do docs/database/db-plan.md.>
+## Data model (conceptual)
+<Entities and attributes relevant to this specification; reference to docs/database/db-plan.md.>
 
-## Interfejsy i integracje
-<Endpointy/komendy/zdarzenia na poziomie zachowania: wejście, wyjście, błędy. Bez szczegółów implementacji.>
+## Interfaces and integrations
+<Endpoints/commands/events at the behavior level: input, output, errors. No implementation details.>
 
-## Przypadki brzegowe i obsługa błędów
-| Sytuacja | Oczekiwane zachowanie | AC |
-|----------|----------------------|----|
+## Edge cases and error handling
+| Situation | Expected behavior | AC |
+|-----------|-------------------|----|
 
-## Scenariusze end-to-end
-<Kluczowe ścieżki użytkownika przechodzące przez wiele FR — podstawa testów e2e.>
-- **E2E-1:** <nazwa> — kroki: ... — pokrywa: AC-001.1, AC-002.1
+## End-to-end scenarios
+<Key user paths spanning multiple FRs — the basis for e2e tests.>
+- **E2E-1:** <name> — steps: ... — covers: AC-001.1, AC-002.1
 
-## Założenia
-- <założenie przyjęte przy braku informacji>
+## Assumptions
+- <assumption made in the absence of information>
 
-## Otwarte pytania
-- [ ] <pytanie> (blokuje: FR-00x)
+## Open questions
+- [ ] <question> (blocks: FR-00x)
 
-## Macierz śledzenia
+## Traceability matrix
 | REQ | FR | AC | TASK |
 |-----|----|----|------|
-| REQ-001 | FR-001 | AC-001.1, AC-001.2 | (uzupełniane przez /bykai:tasks) |
+| REQ-001 | FR-001 | AC-001.1, AC-001.2 | (filled in by /bykai:tasks) |
 
-## Historia zmian
-| Wersja | Data | Zmiana | Autor |
-|--------|------|--------|-------|
-| 0.1.0 | | Pierwsza wersja | |
+## Change history
+| Version | Date | Change | Author |
+|---------|------|--------|--------|
+| 0.1.0 | | First version | |

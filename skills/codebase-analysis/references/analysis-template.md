@@ -1,47 +1,47 @@
 ---
 type: codebase-analysis
-title: Analiza kodu <projekt>
+title: Code analysis of <project>
 date: 2026-01-01
-commit: <sha analizowanego commita>
+commit: <sha of the analysed commit>
 ---
 
-# Analiza kodu: <projekt>
+# Code analysis: <project>
 
-## Podsumowanie
-<5–8 zdań: czym jest system, stan, najważniejsze wnioski.>
+## Summary
+<5–8 sentences: what the system is, its state, the most important conclusions.>
 
-## Stos technologiczny
-| Warstwa | Technologia | Wersja | Źródło |
-|---------|-------------|--------|--------|
+## Technology stack
+| Layer | Technology | Version | Source |
+|-------|------------|---------|--------|
 
-## Komendy
-| Cel | Komenda | Zweryfikowana (✅ uruchomiona / 📄 znaleziona) |
-|-----|---------|----------------------------------------------|
+## Commands
+| Purpose | Command | Verified (✅ run / 📄 found) |
+|---------|---------|-----------------------------|
 
-## Struktura i architektura
-<Drzewo katalogów z rolami, styl architektury, diagram mermaid modułów i zależności.>
+## Structure and architecture
+<Directory tree with roles, architecture style, mermaid diagram of modules and dependencies.>
 
-## Kluczowe przepływy
-<1–3 przepływy z odniesieniami plik:linia.>
+## Key flows
+<1–3 flows with file:line references.>
 
-## Model danych
-<Encje, relacje, migracje; diagram ERD.>
+## Data model
+<Entities, relationships, migrations; ERD diagram.>
 
-## Testy
-<Framework, rodzaje, lokalizacja, wynik uruchomienia, ocena jakości, luki.>
+## Tests
+<Framework, kinds, location, run result, quality assessment, gaps.>
 
-## Konwencje
-<Nazewnictwo, błędy, walidacja, logowanie, commity, gałęzie.>
+## Conventions
+<Naming, errors, validation, logging, commits, branches.>
 
-## Integracje i konfiguracja
-<Usługi zewnętrzne; zmienne środowiskowe (tylko nazwy).>
+## Integrations and configuration
+<External services; environment variables (names only).>
 
-## Dług techniczny i ryzyka
-| Problem | Lokalizacja | Wpływ | Rekomendacja |
-|---------|-------------|-------|--------------|
+## Technical debt and risks
+| Issue | Location | Impact | Recommendation |
+|-------|----------|--------|----------------|
 
-## Rekomendacje dla AGENTS.md
-<Co agenci muszą wiedzieć: zakazy, pułapki, nietypowe konwencje.>
+## Recommendations for AGENTS.md
+<What agents must know: prohibitions, pitfalls, unusual conventions.>
 
-## Otwarte pytania
-- [ ] <pytanie do zespołu>
+## Open questions
+- [ ] <question for the team>

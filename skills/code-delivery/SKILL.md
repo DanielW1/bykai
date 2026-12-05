@@ -1,51 +1,55 @@
 ---
 name: code-delivery
-description: Metoda dostarczania kodu w bykai — gałęzie, commity (Conventional Commits), cykl TDD w historii git, pull requesty z checklistą, przegląd kodu i Definition of Done (ogólne DoD + DoD zadania). Używaj przy tworzeniu gałęzi, commitowaniu, przygotowaniu PR, weryfikacji DoD i zamykaniu zadania.
+description: The bykai code delivery method — branches, commits (Conventional Commits), the TDD cycle in git history, pull requests with a checklist, code review and the Definition of Done (general DoD + task DoD). Use when creating a branch, committing, preparing a PR, verifying the DoD and closing a task.
 ---
 
-# Dostarczanie kodu
+# Code delivery
 
-## Gałęzie
+## Branches
 
-- Model: **trunk-based** z krótko żyjącymi gałęziami (≤ 2 dni). Gałąź główna zawsze zielona i wdrażalna.
-- Jedno zadanie = jedna gałąź = jeden PR. Nazwa: `<rodzaj>/TASK-NNN-<slug>`, gdzie rodzaj ∈ `feat|fix|refactor|chore|docs|test|infra` (zgodny z `kind` zadania).
-- Jeśli środowisko narzuca nazwę gałęzi (np. sesja agenta w chmurze) — użyj narzuconej, a ID zadania umieść w commitach i tytule PR.
-- Przed rozpoczęciem: aktualna gałąź główna; przed PR: rebase/merge gałęzi głównej i ponowne testy.
-- Niedokończone funkcje za flagą funkcji, jeśli muszą trafić do głównej gałęzi.
+- Model: **trunk-based** with short-lived branches (≤ 2 days). The main branch is always green and deployable.
+- One task = one branch = one PR. Name: `<kind>/TASK-NNN-<slug>`, where kind ∈ `feat|fix|refactor|chore|docs|test|infra` (matching the task's `kind`).
+- If the environment imposes a branch name (e.g. a cloud agent session), use the imposed one and put the task ID in the commits and the PR title.
+- Before starting: an up-to-date main branch; before the PR: rebase/merge the main branch and rerun the tests.
+- Unfinished features go behind a feature flag if they must land on the main branch.
 
-## Commity
+## Commits
 
-Format **Conventional Commits** z odwołaniem do zadania:
+**Conventional Commits** format with a task reference:
 
 ```
-<typ>(<zakres>): <opis w trybie rozkazującym, ≤ 72 znaki>
+<type>(<scope>): <imperative description, ≤ 72 characters>
 
-<opcjonalnie: dlaczego, co z AC/BR>
+<optional: why, which AC/BR>
 
 Refs: TASK-012, SPEC-003/AC-002.1
 ```
 
-Typy: `feat`, `fix`, `test`, `refactor`, `docs`, `chore`, `build`, `ci`, `perf`. Zmiana łamiąca kompatybilność: `!` po typie + stopka `BREAKING CHANGE:`.
+Types: `feat`, `fix`, `test`, `refactor`, `docs`, `chore`, `build`, `ci`, `perf`. Breaking change: `!` after the type + a `BREAKING CHANGE:` footer.
 
-Historia odzwierciedla TDD (zalecane przy `tdd: required`):
-1. `test(orders): add contract tests for order placement [RED]` — testy nie przechodzą,
-2. `feat(orders): place order with stock validation` — testy przechodzą,
-3. `refactor(orders): extract pricing policy` — opcjonalnie.
+History reflects TDD (recommended with `tdd: required`):
+1. `test(orders): add contract tests for order placement [RED]` — tests fail,
+2. `feat(orders): place order with stock validation` — tests pass,
+3. `refactor(orders): extract pricing policy` — optional.
 
-Zasady: commit atomowy (jedna logiczna zmiana, kompiluje się), żadnych sekretów, plików wygenerowanych lokalnie ani zmian niezwiązanych z zadaniem. Nie przepisujemy opublikowanej historii cudzych gałęzi. Commit/push tylko, gdy człowiek o to prosi lub AGENTS.md projektu na to pozwala (`autonomy`).
+Rules: atomic commits (one logical change, compiles), no secrets, no locally generated files and no changes unrelated to the task. We do not rewrite the published history of other people's branches. Commit/push only when the human asks for it or the project's AGENTS.md allows it (`autonomy`).
 
 ## Pull request
 
-Tytuł: `<typ>(<zakres>): <opis> [TASK-NNN]`. Opis według szablonu [references/pr-template.md](references/pr-template.md): cel, odwołania (TASK/SPEC/AC), podsumowanie zmian, sposób testowania, wynik DoD, ryzyka, zrzuty ekranu dla UI. Jeśli repozytorium ma własny szablon PR — użyj go, a brakujące elementy dodaj na końcu.
+Title: `<type>(<scope>): <description> [TASK-NNN]`. Description per the template [references/pr-template.md](references/pr-template.md): goal, references (TASK/SPEC/AC), summary of changes, how it was tested, DoD result, risks, screenshots for UI. If the repository has its own PR template, use it and add the missing elements at the end.
 
-PR jest mały (orientacyjnie < 400 linii zmian bez testów i plików generowanych). Większy → podziel zadanie.
+A PR is small (roughly < 400 changed lines excluding tests and generated files). Larger → split the task.
 
-## Przegląd kodu
+## Code review
 
-Kolejność: (1) zgodność ze SPEC i AC, (2) kontrakty i testy (czy testy sprawdzają zachowanie z AC, czy nie zostały „dopasowane”), (3) architektura i bezpieczeństwo (skill `engineering-principles`), (4) czytelność. Uwagi oznaczamy wagą: **blocker** (musi być poprawione), **major** (powinno), **minor/nit** (opcjonalne).
+Every implemented task goes through **code review and security review** before the DoD — the loop, the report format and the severity definitions are in skill `implementation-review` (agents `code-reviewer`, `security-reviewer`). Summary:
+- review order: (1) conformance with the SPEC and AC, (2) contracts and tests (do the tests check AC behaviour, were they not "adjusted"), (3) architecture, project standards and security, (4) readability,
+- severity: **HIGH** and **MEDIUM** must be fixed, **LOW** is recorded in `implementation-notes.md`,
+- at most **3 fix rounds**; findings still open afterwards are escalated and reported to the human in the final summary,
+- the same scale applies to human reviews of the PR.
 
 ## Definition of Done
 
-DoD zadania = **DoD ogólne** ([references/dod.md](references/dod.md)) **+ DoD zadania** (sekcja „Definition of Done” w `plan.md`: kluczowe wymagania implementacyjne specyficzne dla zadania).
+Task DoD = **general DoD** ([references/dod.md](references/dod.md)) **+ task DoD** (the "Definition of Done" section in `plan.md`: key implementation requirements specific to the task).
 
-Weryfikację przeprowadza agent `quality-gate` (komenda `/bykai:dod`) i zapisuje `dod-report.md`. Zadanie może przejść na `review`/`done` dopiero przy `result: passed`. Każda pozycja oznaczona `[x]` w raporcie ma dowód: wynik polecenia, ścieżkę testu lub `plik:linia`.
+Verification is performed by the `quality-gate` agent (command `/bykai:dod`), which writes `dod-report.md`. A task may move to `review`/`done` only with `result: passed`. Every item marked `[x]` in the report has evidence: a command result, a test path or `file:line`.

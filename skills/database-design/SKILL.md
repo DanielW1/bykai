@@ -1,42 +1,42 @@
 ---
 name: database-design
-description: Asystent planowania bazy danych i tworzenia schematu — od wymagań (PRD/SPEC) przez model pojęciowy, encje, relacje, reguły integralności, indeksy i bezpieczeństwo (docs/database/db-plan.md), po fizyczny schemat i migracje w wybranym narzędziu (docs/database/schema.md + pliki migracji). Używaj przy projektowaniu nowej bazy, rozbudowie modelu danych lub przeglądzie istniejącego schematu.
+description: Assistant for database planning and schema creation — from requirements (PRD/SPEC) through the conceptual model, entities, relationships, integrity rules, indexes and security (docs/database/db-plan.md), to the physical schema and migrations in the chosen tool (docs/database/schema.md + migration files). Use when designing a new database, extending the data model or reviewing an existing schema.
 ---
 
-# Projektowanie bazy danych
+# Database design
 
-Dwa etapy z bramką pomiędzy: **plan** (co i dlaczego — `/bykai:db-plan`) → akceptacja → **schemat** (jak — `/bykai:db-schema`).
+Two stages with a gate in between: **plan** (what and why — `/bykai:db-plan`) → approval → **schema** (how — `/bykai:db-schema`).
 
-## Etap 1: plan bazy (asystent)
+## Stage 1: database plan (assistant)
 
-Prowadź dialog, partiami po 2–4 pytania. Najpierw przeczytaj `docs/prd.md`, `docs/tech-stack.md`, specyfikacje w `docs/specs/` i — dla istniejącego projektu — aktualne migracje/modele.
+Run a dialogue in batches of 2–4 questions. First read `docs/prd.md`, `docs/tech-stack.md`, the specifications in `docs/specs/` and — for an existing project — the current migrations/models.
 
-1. **Wymagania danych**: jakie byty i fakty system musi pamiętać; wolumeny (teraz / 12 mies.); wzorce dostępu (najczęstsze zapytania, stosunek odczytów do zapisów); wymagania spójności (transakcje, współbieżność); retencja, archiwizacja, usuwanie (RODO: prawo do bycia zapomnianym); multi-tenancy; audyt i historia zmian.
-2. **Model pojęciowy**: encje i relacje językiem domeny (słownik ze SPEC). Zidentyfikuj agregaty (co zmienia się razem w jednej transakcji).
-3. **Model logiczny**: atrybuty z typami logicznymi i ograniczeniami, klucze (surogatowe vs naturalne — domyślnie surogatowe UUID/bigint + unikalność kluczy naturalnych), krotności, zachowanie przy usuwaniu, normalizacja do 3NF; denormalizacja tylko z uzasadnieniem wydajnościowym.
-4. **Decyzje przekrojowe**: soft delete vs. hard delete, `created_at/updated_at` (UTC), wersjonowanie optymistyczne, enumy (typ vs tabela słownikowa), pieniądze (decimal/minor units + waluta, nigdy float), czas (timestamptz), JSON tylko dla danych naprawdę bezschematowych.
-5. **Indeksy**: wyprowadź z wzorców dostępu — każdy indeks ma wskazane zapytanie, które obsługuje. Klucze obce zaindeksowane.
-6. **Bezpieczeństwo**: klasyfikacja danych (osobowe, wrażliwe), szyfrowanie, uprawnienia (role DB, RLS), maskowanie w środowiskach nieprodukcyjnych.
-7. **Strategia migracji**: narzędzie zgodne ze stosem, konwencje nazw, zasada expand → migrate → contract dla zmian na żywym systemie, seed danych.
-8. **Zapis**: `docs/database/db-plan.md` według schematu [db-plan](${CLAUDE_PLUGIN_ROOT}/skills/delivery-process/references/schemas/db-plan.md) z diagramem ERD (mermaid `erDiagram`), walidacja, prośba o akceptację.
+1. **Data requirements**: which things and facts the system must remember; volumes (now / in 12 months); access patterns (most frequent queries, read/write ratio); consistency requirements (transactions, concurrency); retention, archiving, deletion (GDPR: right to be forgotten); multi-tenancy; auditing and change history.
+2. **Conceptual model**: entities and relationships in the domain language (glossary from the SPEC). Identify aggregates (what changes together in a single transaction).
+3. **Logical model**: attributes with logical types and constraints, keys (surrogate vs natural — surrogate UUID/bigint by default + uniqueness of natural keys), cardinalities, on-delete behaviour, normalization to 3NF; denormalization only with a performance justification.
+4. **Cross-cutting decisions**: soft delete vs. hard delete, `created_at/updated_at` (UTC), optimistic versioning, enums (type vs lookup table), money (decimal/minor units + currency, never float), time (timestamptz), JSON only for truly schemaless data.
+5. **Indexes**: derive them from access patterns — every index names the query it serves. Foreign keys indexed.
+6. **Security**: data classification (personal, sensitive), encryption, permissions (DB roles, RLS), masking in non-production environments.
+7. **Migration strategy**: a tool consistent with the stack, naming conventions, the expand → migrate → contract rule for changes on a live system, data seeding.
+8. **Write-up**: `docs/database/db-plan.md` following the [db-plan](${CLAUDE_PLUGIN_ROOT}/skills/delivery-process/references/schemas/db-plan.md) schema with an ERD diagram (mermaid `erDiagram`), validation, request for approval.
 
-## Etap 2: schemat
+## Stage 2: schema
 
-Wymaga `db-plan.md` w statusie `approved` (lub wyraźnej zgody człowieka).
+Requires `db-plan.md` with status `approved` (or the human's explicit consent).
 
-1. Wybierz format zgodny ze stosem i projektem: migracje narzędzia (Prisma, Drizzle, Alembic, Flyway, Liquibase, EF Core, Rails, golang-migrate...) albo czysty SQL DDL. Jeśli projekt ma już narzędzie — użyj go.
-2. Wygeneruj schemat: tabele, typy, PK/FK z akcjami `ON DELETE`, `NOT NULL`, `UNIQUE`, `CHECK` dla reguł z BR, indeksy z planu, komentarze do tabel/kolumn odwołujące się do encji z planu.
-3. Konwencje nazw (domyślnie): tabele w liczbie mnogiej `snake_case`, kolumny `snake_case`, FK `<encja>_id`, indeksy `idx_<tabela>__<kolumny>`, unikalne `uq_...`, check `ck_...`.
-4. Migracja początkowa + (opcjonalnie) seed danych deweloperskich. Migracje muszą być odwracalne (down) lub mieć opisany plan wycofania.
-5. **Weryfikacja**: jeśli dostępne jest środowisko (Docker/lokalna baza), zastosuj migracje na czystej bazie i wycofaj je; uruchom walidację narzędzia (np. `prisma validate`). Zapisz wynik.
-6. **Dokumentacja**: `docs/database/schema.md` — lista tabel z opisem, diagram ERD zgodny z faktycznym schematem, mapowanie encja z planu → tabela, odstępstwa od planu z uzasadnieniem, komendy migracji. Zaktualizuj AGENTS.md (sekcja komend: migracje).
+1. Choose a format consistent with the stack and the project: tool migrations (Prisma, Drizzle, Alembic, Flyway, Liquibase, EF Core, Rails, golang-migrate...) or plain SQL DDL. If the project already has a tool, use it.
+2. Generate the schema: tables, types, PK/FK with `ON DELETE` actions, `NOT NULL`, `UNIQUE`, `CHECK` for BR rules, indexes from the plan, table/column comments referring to the plan's entities.
+3. Naming conventions (default): plural `snake_case` tables, `snake_case` columns, FK `<entity>_id`, indexes `idx_<table>__<columns>`, unique `uq_...`, check `ck_...`.
+4. Initial migration + (optionally) development seed data. Migrations must be reversible (down) or have a described rollback plan.
+5. **Verification**: if an environment is available (Docker/local database), apply the migrations to a clean database and roll them back; run the tool's validation (e.g. `prisma validate`). Record the result.
+6. **Documentation**: `docs/database/schema.md` — list of tables with descriptions, an ERD diagram matching the actual schema, plan entity → table mapping, deviations from the plan with justification, migration commands. Update AGENTS.md (commands section: migrations).
 
-## Lista kontrolna przeglądu schematu
+## Schema review checklist
 
-- [ ] Każda encja z planu ma tabelę (lub uzasadnione odstępstwo)
-- [ ] FK z jawną akcją przy usuwaniu i indeksem
-- [ ] Reguły BR egzekwowane w bazie, gdzie to możliwe (CHECK/UNIQUE)
-- [ ] Brak float dla pieniędzy; czas w UTC/timestamptz
-- [ ] Indeksy uzasadnione zapytaniami; brak duplikatów
-- [ ] Dane osobowe oznaczone; plan retencji
-- [ ] Migracje stosują się i wycofują na czystej bazie
+- [ ] Every entity from the plan has a table (or a justified deviation)
+- [ ] FKs with an explicit on-delete action and an index
+- [ ] BR rules enforced in the database where possible (CHECK/UNIQUE)
+- [ ] No float for money; time in UTC/timestamptz
+- [ ] Indexes justified by queries; no duplicates
+- [ ] Personal data flagged; retention plan
+- [ ] Migrations apply and roll back on a clean database

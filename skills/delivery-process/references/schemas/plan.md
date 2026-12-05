@@ -4,70 +4,70 @@ task: TASK-001
 spec: SPEC-001
 status: draft            # draft | approved
 tdd: required            # required | recommended | not-applicable
-tdd_rationale: <dlaczego TDD jest / nie jest uzasadnione>
+tdd_rationale: <why TDD is / is not justified>
 e2e: not-required        # required | not-required
 ---
 
-# Plan implementacji TASK-001
+# Implementation plan TASK-001
 
-## Cel i zakres
-<Krótko; odwołanie do task.md i analysis.md.>
+## Goal and scope
+<Briefly; reference to task.md and analysis.md.>
 
-## Podejście
-<Decyzje projektowe i architektoniczne, alternatywy i powód wyboru. Odwołania do ADR i zasad z engineering-principles.>
+## Approach
+<Design and architecture decisions, alternatives and the reason for the choice. References to ADRs and engineering-principles rules.>
 
-## Standardy projektu
-<Dokumenty standardów obowiązujące w tym zadaniu — dobrane według zakresu (scope) zmienianych plików; przekazywane w briefie agentom testów i implementacji. Jeśli projekt ich nie ma: "Brak standardów — obowiązują zasady domyślne bykai".>
-| Dokument | Zakres | Najważniejsze reguły dla zadania |
-|----------|--------|----------------------------------|
+## Project standards
+<Standards documents that apply to this task — selected by the scope of the changed files; passed in the brief to the test and implementation agents. If the project has none: "No project standards — bykai defaults apply".>
+| Document | Scope | Key rules for the task |
+|----------|-------|------------------------|
 | docs/architecture.md | `**` | <...> |
 | docs/standards/<slug>.md | `<glob>` | <...> |
 
-## Kontrakty
-<Jedyne źródło wiedzy dla agenta piszącego testy. Publiczne interfejsy, które powstaną lub zmienią się: sygnatury funkcji/metod, typy wejścia/wyjścia, endpointy (metoda, ścieżka, request, response, kody błędów), zdarzenia, warunki wstępne/końcowe, semantyka błędów, efekty uboczne obserwowalne z zewnątrz. BEZ szczegółów wewnętrznej implementacji.>
+## Contracts
+<The only source of knowledge for the test-writing agent. Public interfaces that will be created or changed: function/method signatures, input/output types, endpoints (method, path, request, response, error codes), events, preconditions/postconditions, error semantics, externally observable side effects. NO internal implementation details.>
 
-### K-1: <nazwa kontraktu>
-- **Lokalizacja:** `src/.../plik.ts` (plik kontraktu/szkieletu)
-- **Sygnatura:**
+### K-1: <contract name>
+- **Location:** `src/.../file.ts` (contract/skeleton file)
+- **Signature:**
   ```
-  <sygnatura / schemat>
+  <signature / schema>
   ```
-- **Warunki wstępne:** <...>
-- **Warunki końcowe:** <...>
-- **Błędy:** <typ błędu → kiedy>
-- **Realizuje:** AC-001.1, BR-001
+- **Preconditions:** <...>
+- **Postconditions:** <...>
+- **Errors:** <error type → when>
+- **Implements:** AC-001.1, BR-001
 
-## Strategia testów
-| AC / BR / NFR | Poziom (unit/integration/e2e) | Kontrakt | Opis testu | Plik testu |
-|---------------|-------------------------------|----------|------------|------------|
+## Test strategy
+| AC / BR / NFR | Level (unit/integration/e2e) | Contract | Test description | Test file |
+|---------------|------------------------------|----------|------------------|-----------|
 | AC-001.1 | unit | K-1 | | |
 
-## Izolacja testów
-<Ścieżki, których agent piszący testy NIE może czytać (implementacja), i wyjątki (pliki kontraktów, helpery testowe).>
+## Test isolation
+<Paths the test-writing agent may NOT read (implementation), and exceptions (contract files, test helpers).>
 ```json
 { "deny": ["src/**"], "allow": ["src/**/contracts/**", "src/**/*.types.ts"] }
 ```
 
-## Kroki implementacji
-1. **Szkielety kontraktów** — <pliki>; kompilują się, logika rzuca NotImplemented.
-2. **RED** — testy z kontraktów (contract-test-writer).
-3. **GREEN** — <krok implementacyjny> — przechodzą testy: <...>
-4. **REFACTOR** — <co uporządkować>
-5. **E2E** — <jeśli dotyczy>
-6. **Dokumentacja** — <README/AGENTS.md/ADR, jeśli dotyczy>
+## Implementation steps
+1. **Contract skeletons** — <files>; they compile, logic throws NotImplemented.
+2. **RED** — tests from contracts (contract-test-writer).
+3. **GREEN** — <implementation step> — tests passing: <...>
+4. **REFACTOR** — <what to clean up>
+5. **E2E** — <if applicable>
+6. **Documentation** — <README/AGENTS.md/ADR, if applicable>
 
-## Pliki do zmiany
-| Plik | Zmiana | Krok |
+## Files to change
+| File | Change | Step |
 |------|--------|------|
 
-## Migracje i dane
-<Migracje, seed, kompatybilność wsteczna, plan wycofania. "Nie dotyczy", jeśli brak.>
+## Migrations and data
+<Migrations, seed, backward compatibility, rollback plan. "Not applicable" if none.>
 
-## Ryzyka i wycofanie
-<Co może pójść źle, jak wycofać (rollback, feature flag).>
+## Risks and rollback
+<What can go wrong, how to roll back (rollback, feature flag).>
 
 ## Definition of Done
-<Ogólne DoD (skill code-delivery) obowiązuje zawsze. Tu tylko kryteria specyficzne dla zadania — kluczowe wymagania implementacji, które reviewer ma sprawdzić.>
-- [ ] Wszystkie AC z sekcji „Strategia testów” mają przechodzące testy
-- [ ] <kluczowe wymaganie implementacyjne, np. "hasła haszowane argon2id">
-- [ ] <NFR, np. "zapytanie korzysta z indeksu idx_...">
+<The general DoD (code-delivery skill) always applies. Only task-specific criteria go here — key implementation requirements the reviewer must check.>
+- [ ] All ACs in the "Test strategy" section have passing tests
+- [ ] <key implementation requirement, e.g. "passwords hashed with argon2id">
+- [ ] <NFR, e.g. "the query uses the idx_... index">

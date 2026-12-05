@@ -1,52 +1,52 @@
 ---
 type: prd
-title: <Nazwa produktu>
+title: <Product name>
 version: 0.1.0
 status: draft            # draft | review | approved
-owner: <osoba odpowiedzialna>
-sources: [docs/brainstorm/BRAIN-20260101-temat.md]
+owner: <person responsible>
+sources: [docs/brainstorm/BRAIN-20260101-topic.md]
 ---
 
-# PRD: <Nazwa produktu>
+# PRD: <Product name>
 
-## Podsumowanie
-<2–4 zdania: co budujemy, dla kogo, jaka jest główna wartość.>
+## Summary
+<2–4 sentences: what we are building, for whom, what the main value is.>
 
 ## Problem
-<Opis problemu z perspektywy użytkownika. Dowody: dane, wywiady, obserwacje.>
+<Description of the problem from the user's perspective. Evidence: data, interviews, observations.>
 
-## Cele i metryki sukcesu
-| ID | Cel | Metryka | Wartość docelowa |
-|----|-----|---------|------------------|
+## Goals and success metrics
+| ID | Goal | Metric | Target value |
+|----|------|--------|--------------|
 | G-01 | | | |
 
-## Użytkownicy i persony
-<Persony, ich potrzeby, kontekst użycia.>
+## Users and personas
+<Personas, their needs, context of use.>
 
-## Zakres
-### W zakresie (MVP)
-- <funkcja>
-### Poza zakresem
-- <funkcja> — <dlaczego/kiedy>
+## Scope
+### In scope (MVP)
+- <feature>
+### Out of scope
+- <feature> — <why/when>
 
-## Historyjki użytkownika
-| ID | Jako | Chcę | Aby | Priorytet (MoSCoW) |
-|----|------|------|-----|--------------------|
+## User stories
+| ID | As a | I want | So that | Priority (MoSCoW) |
+|----|------|--------|---------|-------------------|
 | US-001 | | | | Must |
 
-## Wymagania niefunkcjonalne
-<Wydajność, bezpieczeństwo, dostępność, zgodność (RODO), skalowalność — z mierzalnymi kryteriami.>
+## Non-functional requirements
+<Performance, security, accessibility, compliance (GDPR), scalability — with measurable criteria.>
 
-## Ograniczenia i założenia
-- <budżet, termin, technologia narzucona, zespół>
+## Constraints and assumptions
+- <budget, deadline, imposed technology, team>
 
-## Ryzyka
-| Ryzyko | Prawdopodobieństwo | Wpływ | Mitygacja |
-|--------|--------------------|-------|-----------|
+## Risks
+| Risk | Likelihood | Impact | Mitigation |
+|------|------------|--------|------------|
 
-## Kamienie milowe
-| Etap | Zakres | Termin |
-|------|--------|--------|
+## Milestones
+| Stage | Scope | Deadline |
+|-------|-------|----------|
 
-## Otwarte pytania
-- [ ] <pytanie>
+## Open questions
+- [ ] <question>

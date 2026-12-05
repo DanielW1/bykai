@@ -6,34 +6,40 @@ result: failed           # passed | failed
 date: 2026-01-01
 ---
 
-# Raport DoD TASK-001
+# DoD report TASK-001
 
-## Wynik
-<PASSED / FAILED — jedno zdanie podsumowania.>
+## Result
+<PASSED / FAILED — a one-sentence summary.>
 
-## Wyniki poleceń
-| Polecenie | Wynik | Uwagi |
-|-----------|-------|-------|
-| testy jednostkowe | ✅/❌ | <liczba testów, czas> |
-| testy e2e | ✅/❌/n.d. | |
+## Command results
+| Command | Result | Notes |
+|---------|--------|-------|
+| unit tests | ✅/❌ | <number of tests, time> |
+| e2e tests | ✅/❌/n/a | |
 | lint | ✅/❌ | |
 | typecheck | ✅/❌ | |
 | build | ✅/❌ | |
-| pokrycie | xx% | próg: yy% |
+| coverage | xx% | threshold: yy% |
 
-## Pokrycie kryteriów akceptacji
-| AC | Test(y) | Status |
+## Acceptance criteria coverage
+| AC | Test(s) | Status |
 |----|---------|--------|
 
-## DoD ogólne
-- [ ] ... (lista z code-delivery/references/dod.md z oceną)
+## Review status
+| Review | Rounds | Verdict | Open MEDIUM/HIGH |
+|--------|--------|---------|------------------|
+| [code](review-code.md) | <n> | approved/changes-requested/escalated | <number> |
+| [security](review-security.md) | <n>/n/a | approved/changes-requested/escalated/n/a | <number> |
 
-## DoD zadania
-- [ ] ... (lista z plan.md z oceną i dowodem: plik:linia / wynik polecenia)
+## General DoD
+- [ ] ... (list from code-delivery/references/dod.md with assessment)
 
-## Ustalenia z przeglądu kodu
-| Waga (blocker/major/minor) | Plik:linia | Problem | Rekomendacja |
-|----------------------------|------------|---------|--------------|
+## Task DoD
+- [ ] ... (list from plan.md with assessment and evidence: file:line / command output)
 
-## Wymagane działania
-- <co trzeba poprawić, by uzyskać PASSED>
+## Findings
+| Severity (HIGH/MEDIUM/LOW) | File:line | Issue | Recommendation |
+|----------------------------|-----------|-------|----------------|
+
+## Required actions
+- <what must be fixed to get PASSED>

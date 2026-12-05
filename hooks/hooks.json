@@ -1,5 +1,5 @@
 {
-  "description": "bykai: izolacja agenta piszącego testy od implementacji (aktywna tylko, gdy istnieje .bykai/test-isolation.json)",
+  "description": "bykai: isolates the test-writing agent from the implementation (active only while .bykai/test-isolation.json exists)",
   "hooks": {
     "PreToolUse": [
       {

@@ -1,35 +1,40 @@
-# Definition of Done — część ogólna
+# Definition of Done — general part
 
-Obowiązuje każde zadanie. Pozycje nieadekwatne do rodzaju zadania (np. testy dla `docs`) oznacz `n.d.` z uzasadnieniem.
+Applies to every task. Mark items not relevant to the task kind (e.g. tests for `docs`) as `n/a` with a justification.
 
-## Funkcjonalność
-- [ ] Wszystkie AC wskazane w `task.md` są zrealizowane i każde ma co najmniej jeden przechodzący test (lub zaakceptowaną weryfikację manualną)
-- [ ] Reguły biznesowe (BR) i NFR dotyczące zadania są spełnione i zweryfikowane
-- [ ] Przypadki brzegowe i błędy z SPEC obsłużone zgodnie ze specyfikacją
-- [ ] Wszystkie kryteria z sekcji „Definition of Done” w `plan.md` spełnione
+## Functionality
+- [ ] All AC listed in `task.md` are implemented and each has at least one passing test (or an accepted manual verification)
+- [ ] Business rules (BR) and NFRs relevant to the task are met and verified
+- [ ] Edge cases and errors from the SPEC handled as specified
+- [ ] All criteria from the "Definition of Done" section in `plan.md` met
 
-## Testy
-- [ ] Testy napisane z kontraktów/specyfikacji przez agenta testowego; implementer nie zmieniał testów (lub zmiany zatwierdzone i opisane)
-- [ ] Przy `tdd: required` — testy powstały przed implementacją (faza RED potwierdzona)
-- [ ] Przy `e2e: required` — testy e2e scenariuszy ze SPEC istnieją i przechodzą
-- [ ] Pełny zestaw testów projektu przechodzi (nie tylko nowe testy)
-- [ ] Brak `skip`/`only`/wyłączonych testów; brak niestabilnych testów
-- [ ] Pokrycie zmienionego kodu domenowego ≥ próg projektu
+## Tests
+- [ ] Tests written from contracts/specification by the test agent; the implementer did not change tests (or the changes were approved and described)
+- [ ] With `tdd: required` — tests were written before the implementation (RED phase confirmed)
+- [ ] With `e2e: required` — e2e tests for the SPEC scenarios exist and pass
+- [ ] The project's full test suite passes (not just the new tests)
+- [ ] No `skip`/`only`/disabled tests; no flaky tests
+- [ ] Coverage of changed domain code ≥ the project threshold
 
-## Jakość kodu
-- [ ] Lint, formatter i typecheck bez błędów
-- [ ] Build przechodzi
-- [ ] Zgodność ze standardami projektu z sekcji „Standardy projektu” planu (`docs/architecture.md`, `docs/standards/*`) i z `engineering-principles`
-- [ ] Nowy wzorzec, który ma obowiązywać dalej, opisany w odpowiednim standardzie
-- [ ] Brak zakomentowanego kodu, debugowych wydruków, TODO bez ID zadania
-- [ ] Brak sekretów i danych wrażliwych w kodzie, logach i testach
+## Review
+- [ ] Code review and security review performed (`review-code.md`, `review-security.md`), at most 3 rounds
+- [ ] No open HIGH/MEDIUM findings — or each remaining one explicitly accepted by the human (status `accepted`, reason in `implementation-notes.md`)
+- [ ] LOW findings recorded in `implementation-notes.md`
 
-## Dane i wdrożenie
-- [ ] Zmiany schematu przez migracje; migracje odwracalne lub z opisanym planem wycofania
-- [ ] Nowa konfiguracja udokumentowana (`.env.example`, README)
+## Code quality
+- [ ] Lint, formatter and typecheck without errors
+- [ ] Build passes
+- [ ] Conforms to the project standards from the plan's "Project standards" section (`docs/architecture.md`, `docs/standards/*`) and to `engineering-principles`
+- [ ] A new pattern meant to apply going forward is described in the relevant standard
+- [ ] No commented-out code, debug prints, or TODOs without a task ID
+- [ ] No secrets or sensitive data in code, logs or tests
 
-## Dokumentacja i dostarczenie
-- [ ] README / AGENTS.md / ADR zaktualizowane, jeśli zmieniły się komendy, architektura lub konwencje
-- [ ] Status w `task.md` zaktualizowany; macierz śledzenia w SPEC uzupełniona o TASK
-- [ ] Commity w formacie Conventional Commits z `Refs: TASK-NNN`
-- [ ] PR opisany według szablonu, z wynikiem DoD
+## Data and deployment
+- [ ] Schema changes via migrations; migrations reversible or with a described rollback plan
+- [ ] New configuration documented (`.env.example`, README)
+
+## Documentation and delivery
+- [ ] README / AGENTS.md / ADRs updated if commands, architecture or conventions changed
+- [ ] Status in `task.md` updated; the traceability matrix in the SPEC updated with the TASK
+- [ ] Commits in Conventional Commits format with `Refs: TASK-NNN`
+- [ ] PR described per the template, with the DoD result

@@ -1,35 +1,35 @@
 ---
 type: brainstorm
-id: BRAIN-20260101-nazwa-tematu
-title: <Temat sesji>
+id: BRAIN-20260101-topic-name
+title: <Session topic>
 date: 2026-01-01
 status: draft            # draft | concluded
 ---
 
-# <Temat sesji>
+# <Session topic>
 
-## Problem i kontekst
-<Jaki problem rozwiązujemy, dla kogo, dlaczego teraz. Co wiemy, czego nie wiemy.>
+## Problem and context
+<What problem we are solving, for whom, why now. What we know and what we don't.>
 
-## Cele sesji
-- <Co chcemy wiedzieć/zdecydować na końcu sesji>
+## Session goals
+- <What we want to know/decide by the end of the session>
 
-## Pomysły
-| # | Pomysł | Opis | Wartość (1-5) | Wysiłek (1-5) | Ryzyko (1-5) |
-|---|--------|------|---------------|---------------|--------------|
+## Ideas
+| # | Idea | Description | Value (1-5) | Effort (1-5) | Risk (1-5) |
+|---|------|-------------|-------------|--------------|------------|
 | 1 | | | | | |
 
-## Ocena i porównanie
-<Krótka analiza najlepszych opcji: mocne/słabe strony, kluczowe założenia do sprawdzenia.>
+## Evaluation and comparison
+<A short analysis of the best options: strengths/weaknesses, key assumptions to verify.>
 
-## Decyzje
-- <Wybrany kierunek i uzasadnienie>
+## Decisions
+- <Chosen direction and rationale>
 
-## Odrzucone opcje
-- <Opcja> — <dlaczego odrzucona>
+## Rejected options
+- <Option> — <why it was rejected>
 
-## Otwarte pytania
-- [ ] <Pytanie> (właściciel: <kto>)
+## Open questions
+- [ ] <Question> (owner: <who>)
 
-## Następne kroki
-- <np. /bykai:prd na podstawie tego dokumentu>
+## Next steps
+- <e.g. /bykai:prd based on this document>

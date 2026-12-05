@@ -1,48 +1,48 @@
 ---
 type: db-plan
-title: Plan bazy danych <projekt>
+title: Database plan <project>
 version: 0.1.0
 status: draft            # draft | review | approved
-engine: <np. PostgreSQL 16>
+engine: <e.g. PostgreSQL 16>
 sources: [docs/prd.md, docs/tech-stack.md]
 ---
 
-# Plan bazy danych
+# Database plan
 
-## Kontekst i wymagania
-<Jakie dane, wolumeny, wzorce dostępu (odczyt/zapis), wymagania spójności, retencja, RODO.>
+## Context and requirements
+<What data, volumes, access patterns (read/write), consistency requirements, retention, GDPR.>
 
-## Encje
-### <Encja>
-- **Opis:** <czym jest>
-- **Atrybuty:** <nazwa: typ — ograniczenia>
-- **Klucz:** <PK, klucze naturalne>
-- **Cykl życia:** <tworzenie, zmiany stanu, usuwanie (soft/hard)>
+## Entities
+### <Entity>
+- **Description:** <what it is>
+- **Attributes:** <name: type — constraints>
+- **Key:** <PK, natural keys>
+- **Lifecycle:** <creation, state changes, deletion (soft/hard)>
 
-## Relacje
-| Z | Do | Krotność | Opis | Usuwanie (CASCADE/RESTRICT/SET NULL) |
-|---|----|----------|------|--------------------------------------|
+## Relationships
+| From | To | Cardinality | Description | On delete (CASCADE/RESTRICT/SET NULL) |
+|------|----|-------------|-------------|---------------------------------------|
 
-## Diagram ERD
+## ERD diagram
 ```mermaid
 erDiagram
 ```
 
-## Reguły integralności
-<Ograniczenia unikalności, CHECK, reguły biznesowe egzekwowane w bazie vs w aplikacji.>
+## Integrity rules
+<Uniqueness constraints, CHECK, business rules enforced in the database vs. in the application.>
 
-## Indeksy i wydajność
-| Tabela | Indeks | Zapytanie, które obsługuje |
-|--------|--------|----------------------------|
+## Indexes and performance
+| Table | Index | Query it serves |
+|-------|-------|-----------------|
 
-## Bezpieczeństwo i prywatność
-<Dane osobowe, szyfrowanie, RLS/uprawnienia, audyt, retencja.>
+## Security and privacy
+<Personal data, encryption, RLS/permissions, audit, retention.>
 
-## Strategia migracji
-<Narzędzie migracji, konwencje nazw, zasady zmian wstecznie zgodnych, dane początkowe (seed).>
+## Migration strategy
+<Migration tool, naming conventions, rules for backward-compatible changes, initial data (seed).>
 
-## Decyzje projektowe
-- <decyzja> — <uzasadnienie / alternatywy>
+## Design decisions
+- <decision> — <rationale / alternatives>
 
-## Otwarte pytania
-- [ ] <pytanie>
+## Open questions
+- [ ] <question>

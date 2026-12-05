@@ -1,26 +1,26 @@
 ---
 name: prd-authoring
-description: Przygotowanie dokumentu wymagań produktowych (PRD) — problem, cele z metrykami, persony, zakres MVP, historyjki użytkownika, wymagania niefunkcjonalne, ryzyka, kamienie milowe. Używaj, gdy trzeba stworzyć lub zaktualizować docs/prd.md na podstawie burzy mózgów, notatek lub rozmowy z użytkownikiem.
+description: Prepares a product requirements document (PRD) — problem, goals with metrics, personas, MVP scope, user stories, non-functional requirements, risks, milestones. Use when docs/prd.md needs to be created or updated from a brainstorm, notes or a conversation with the user.
 ---
 
-# Tworzenie PRD
+# Writing a PRD
 
-PRD odpowiada na pytania **co i dlaczego**, nie **jak**. Szczegółowe zachowanie systemu opisują później specyfikacje (SPEC), a technologie — `tech-stack.md`.
+A PRD answers **what and why**, not **how**. Detailed system behaviour is described later by specifications (SPEC), and technologies by `tech-stack.md`.
 
-## Przebieg
+## Flow
 
-1. **Zbierz źródła**: `docs/brainstorm/*`, materiały wskazane przez użytkownika, istniejące `docs/prd.md` (aktualizacja → podbij `version`).
-2. **Wywiad uzupełniający** — tylko o brakujące elementy, partiami po 2–4 pytania. Bank pytań: [references/question-bank.md](references/question-bank.md).
-3. **Szkic** według schematu [prd](${CLAUDE_PLUGIN_ROOT}/skills/delivery-process/references/schemas/prd.md):
-   - cele `G-NN` z **mierzalną** metryką i wartością docelową,
-   - historyjki `US-NNN` w formacie „Jako / Chcę / Aby” z priorytetem MoSCoW,
-   - zakres MVP vs. poza zakresem — każda pozycja „poza zakresem” z powodem,
-   - NFR mierzalne (nie „szybki”, tylko „p95 < 300 ms”),
-   - ryzyka z mitygacją.
-4. **Przegląd jakości** (sam sprawdź przed oddaniem):
-   - każdy cel ma metrykę; każda historyjka wspiera co najmniej jeden cel,
-   - MVP jest naprawdę minimalne (czy da się usunąć jeszcze jedną historyjkę Must?),
-   - brak rozwiązań technicznych w wymaganiach,
-   - założenia oznaczone jako założenia; brak wymyślonych danych.
-5. **Zapis i walidacja**: `docs/prd.md`, status `draft` lub `review`, walidator z `delivery-process`.
-6. **Bramka**: poproś człowieka o akceptację (status `approved`). Następne kroki: `/bykai:stack`, potem `/bykai:docs-init`, `/bykai:db-plan`, `/bykai:spec`.
+1. **Gather sources**: `docs/brainstorm/*`, materials pointed to by the user, an existing `docs/prd.md` (update → bump `version`).
+2. **Follow-up interview** — only about missing elements, in batches of 2–4 questions. Question bank: [references/question-bank.md](references/question-bank.md).
+3. **Draft** following the [prd](${CLAUDE_PLUGIN_ROOT}/skills/delivery-process/references/schemas/prd.md) schema:
+   - goals `G-NN` with a **measurable** metric and target value,
+   - stories `US-NNN` in the "As a / I want / So that" format with a MoSCoW priority,
+   - MVP scope vs. out of scope — every "out of scope" item with a reason,
+   - measurable NFRs (not "fast" but "p95 < 300 ms"),
+   - risks with mitigation.
+4. **Quality review** (check it yourself before handing over):
+   - every goal has a metric; every story supports at least one goal,
+   - the MVP is truly minimal (could one more Must story be removed?),
+   - no technical solutions in the requirements,
+   - assumptions marked as assumptions; no made-up data.
+5. **Save and validate**: `docs/prd.md`, status `draft` or `review`, the `delivery-process` validator.
+6. **Gate**: ask the human for approval (status `approved`). Next steps: `/bykai:stack`, then `/bykai:docs-init`, `/bykai:db-plan`, `/bykai:spec`.

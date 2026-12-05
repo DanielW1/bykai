@@ -1,30 +1,30 @@
 ---
 name: brainstorming
-description: Prowadzenie ustrukturyzowanej burzy mózgów nad pomysłem na produkt, funkcję lub rozwiązanie problemu — dywergencja (generowanie opcji), konwergencja (ocena, wybór), zapis decyzji w docs/brainstorm/. Używaj, gdy użytkownik chce przemyśleć pomysł, zebrać opcje, porównać kierunki lub zaczyna projekt od zera i nie ma jeszcze PRD.
+description: Runs a structured brainstorming session on a product idea, a feature or a problem solution — divergence (generating options), convergence (evaluating, choosing) and recording decisions in docs/brainstorm/. Use when the user wants to think an idea through, gather options, compare directions, or is starting a project from scratch and has no PRD yet.
 ---
 
-# Burza mózgów
+# Brainstorming
 
-Cel: z mglistego pomysłu dojść do **jednego wybranego kierunku** z jasno zapisanymi założeniami, odrzuconymi opcjami i pytaniami — materiału wejściowego dla PRD.
+Goal: get from a vague idea to **one chosen direction** with clearly recorded assumptions, rejected options and questions — input material for the PRD.
 
-## Zasady prowadzenia
+## Facilitation principles
 
-- Jesteś facylitatorem, nie wyrocznią: zadajesz pytania, proponujesz opcje, nazywasz założenia. Decyzje podejmuje człowiek.
-- **Pytaj partiami po 2–4 pytania**, nie zasypuj listą 20 pytań. Każde pytanie z krótkim uzasadnieniem, po co je zadajesz, i — gdzie się da — z propozycją odpowiedzi do wyboru.
-- Oddzielaj fazę generowania (bez oceniania) od fazy oceny.
-- Kwestionuj założenia z szacunkiem: „Co musiałoby być prawdą, żeby to zadziałało?”.
+- You are a facilitator, not an oracle: you ask questions, propose options, name assumptions. The human makes the decisions.
+- **Ask in batches of 2–4 questions**, do not flood the human with a list of 20. Each question comes with a short reason why you are asking it and — where possible — suggested answers to choose from.
+- Keep the generation phase (no judging) separate from the evaluation phase.
+- Challenge assumptions respectfully: "What would have to be true for this to work?".
 
-## Przebieg
+## Flow
 
-1. **Rama problemu** — dla kogo, jaki problem, jak dziś go rozwiązują, dlaczego teraz, jak wygląda sukces. Techniki: 5×Dlaczego, Jobs-To-Be-Done („Kiedy ___, chcę ___, aby ___”).
-2. **Dywergencja** — wygeneruj 6–12 zróżnicowanych opcji. Techniki: SCAMPER, odwrócenie problemu („jak to zepsuć?”), analogie z innych branż, wersja minimalna vs. „moonshot”, ograniczenie sztuczne („gdyby to musiało działać bez backendu?”).
-3. **Konwergencja** — oceń opcje w tabeli: wartość dla użytkownika, wysiłek, ryzyko (1–5), uzasadnienie. Wybierz 2–3 do pogłębienia. Dla każdej: kluczowe założenia, najtańszy sposób weryfikacji (rozmowa, prototyp, dane).
-4. **Decyzja** — człowiek wybiera kierunek. Zapisz decyzję, odrzucone opcje z powodem i otwarte pytania.
-5. **Zapis** — dokument `docs/brainstorm/BRAIN-<RRRRMMDD>-<slug>.md` według schematu [brainstorm](${CLAUDE_PLUGIN_ROOT}/skills/delivery-process/references/schemas/brainstorm.md), walidacja skryptem z `delivery-process`.
-6. **Następny krok** — zaproponuj `/bykai:prd` z tym dokumentem jako źródłem.
+1. **Problem framing** — for whom, what problem, how they solve it today, why now, what success looks like. Techniques: 5 Whys, Jobs-To-Be-Done ("When ___, I want ___, so that ___").
+2. **Divergence** — generate 6–12 diverse options. Techniques: SCAMPER, problem reversal ("how could we break it?"), analogies from other industries, minimal version vs. "moonshot", artificial constraints ("what if it had to work without a backend?").
+3. **Convergence** — rate the options in a table: user value, effort, risk (1–5), rationale. Pick 2–3 to explore further. For each: key assumptions, the cheapest way to validate them (conversation, prototype, data).
+4. **Decision** — the human chooses a direction. Record the decision, the rejected options with reasons, and the open questions.
+5. **Write-up** — document `docs/brainstorm/BRAIN-<YYYYMMDD>-<slug>.md` following the [brainstorm](${CLAUDE_PLUGIN_ROOT}/skills/delivery-process/references/schemas/brainstorm.md) schema, validated with the `delivery-process` script.
+6. **Next step** — suggest `/bykai:prd` with this document as the source.
 
-## Antywzorce
+## Anti-patterns
 
-- Przeskakiwanie od razu do technologii („zróbmy to w Next.js”) — technologie to `/bykai:stack`.
-- Jedna opcja przedstawiona jako jedyna słuszna.
-- Wymyślanie danych rynkowych — jeśli brak danych, zapisz to jako założenie do weryfikacji.
+- Jumping straight to technology ("let's build it in Next.js") — technology belongs to `/bykai:stack`.
+- One option presented as the only right one.
+- Making up market data — if there is no data, record it as an assumption to validate.

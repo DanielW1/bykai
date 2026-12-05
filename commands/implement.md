@@ -1,17 +1,20 @@
 ---
-description: Implementacja zadania według zatwierdzonego planu — kontrakty, testy z kontraktów (RED), kod (GREEN), refaktor, e2e, weryfikacja DoD
+description: Implement a task according to the approved plan — contracts, tests from contracts (RED), code (GREEN), refactor, e2e, code and security review, DoD verification
 argument-hint: "<TASK-NNN>"
 ---
 
-Zaimplementuj zadanie **$ARGUMENTS**.
+Implement task **$ARGUMENTS**.
 
-Wczytaj skill `bykai:tdd-implementation` i wykonaj go krok po kroku jako orkiestrator, delegując do agentów `contract-test-writer`, `implementer`, `e2e-test-writer` i `quality-gate`. Kluczowe zasady:
+Load the `bykai:tdd-implementation` skill and execute it step by step as the orchestrator, delegating to the `contract-test-writer`, `implementer`, `e2e-test-writer`, `code-reviewer`, `security-reviewer` and `quality-gate` agents. Key rules:
 
-- Zatrzymaj się, jeśli `plan.md` nie ma `status: approved` (chyba że człowiek wyraźnie zgodził się na implementację w tej rozmowie).
-- Na czas pisania testów utwórz `.bykai/test-isolation.json` z sekcji „Izolacja testów” planu (dodaj `"task": "$ARGUMENTS"`) i usuń go po zakończeniu tej fazy — także gdy faza zakończy się błędem.
-- Agentowi testów przekazuj tylko: SPEC/AC, sekcje planu Kontrakty/Strategia testów/Izolacja testów, pliki kontraktów, konwencje testów.
-- Implementer nie zmienia testów; spory rozstrzygasz według skilla.
-- Zadanie kończy się dopiero raportem DoD z `result: passed` (max 3 iteracje poprawek, potem eskalacja).
-- Commity zgodnie z `bykai:code-delivery`; push i PR tylko na prośbę człowieka lub przy `autonomy: high`.
+- Stop if `plan.md` does not have `status: approved` (unless the human explicitly agreed to implementation in this conversation).
+- For the duration of test writing, create `.bykai/test-isolation.json` from the plan's "Test isolation" section (add `"task": "$ARGUMENTS"`) and delete it when that phase ends — also when the phase ends with an error.
+- Pass the test agent only: the SPEC/AC, the plan's Contracts/Test strategy/Test isolation sections, the contract files, and the test conventions.
+- The implementer does not change tests; you resolve disputes according to the skill.
+- After implementation run the review loop (skill `bykai:implementation-review`): code review ∥ security review, HIGH and MEDIUM fixed, LOW recorded in `implementation-notes.md`, at most 3 rounds; then the DoD.
+- The task ends only with a DoD report with `result: passed` (max 3 fix iterations, then escalate).
+- Commits according to `bykai:code-delivery`; push and PR only at the human's request or with `autonomy: high`.
 
-Na końcu przedstaw podsumowanie: zrealizowane kroki, testy i pokrycie AC, wynik DoD, odstępstwa od planu, propozycje poza zakresem.
+At the end, present a summary: steps completed, tests and AC coverage, review results (rounds, ratings, fixed findings), LOW findings recorded, DoD result, deviations from the plan, out-of-scope proposals and — clearly highlighted — every unresolved HIGH/MEDIUM finding.
+
+Communicate with the user in the project's `communication_language` (bykai configuration in AGENTS.md; default: Polish).

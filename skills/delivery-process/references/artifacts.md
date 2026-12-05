@@ -1,85 +1,92 @@
-# Mapa artefaktów, identyfikatorów i konfiguracji
+# Map of artifacts, identifiers and configuration
 
-## Struktura katalogów projektu docelowego
+## Target project directory structure
 
 ```
-README.md                      # opis projektu dla ludzi
-AGENTS.md                      # instrukcje dla agentów (źródło prawdy)
-CLAUDE.md                      # zawiera tylko: @AGENTS.md
+README.md                      # project description for humans
+AGENTS.md                      # instructions for agents (source of truth)
+CLAUDE.md                      # contains only: @AGENTS.md
 docs/
-  brainstorm/BRAIN-RRRRMMDD-<slug>.md
+  brainstorm/BRAIN-YYYYMMDD-<slug>.md
   prd.md
   tech-stack.md
-  adr/ADR-NNN-<slug>.md        # decyzje architektoniczne
-  architecture.md              # architektura wybrana w projekcie
-  standards/<slug>.md          # konwencje per technologia/obszar (z zakresem scope)
+  adr/ADR-NNN-<slug>.md        # architecture decisions
+  architecture.md              # architecture chosen for the project
+  standards/<slug>.md          # conventions per technology/area (with a scope)
   database/
-    db-plan.md                 # plan bazy (encje, relacje, decyzje)
-    schema.md                  # opis wygenerowanego schematu + diagram
-  codebase/analysis.md         # analiza istniejącego projektu
-  requirements/                # wejściowe dokumenty biznesowe (dowolny format)
+    db-plan.md                 # database plan (entities, relationships, decisions)
+    schema.md                  # description of the generated schema + diagram
+  codebase/analysis.md         # analysis of an existing project
+  requirements/                # input business documents (any format)
   specs/SPEC-NNN-<slug>.md
   tasks/
-    README.md                  # indeks zadań, kolejność, zależności
+    README.md                  # task index, order, dependencies
     TASK-NNN-<slug>/
       task.md
       analysis.md
       plan.md
+      review-code.md           # code review report (updated every round)
+      review-security.md       # security review report
+      implementation-notes.md  # deviations, decisions, LOW findings, unresolved findings
       dod-report.md
-.bykai/                        # stan roboczy uprzęży (gitignore)
-  test-isolation.json          # aktywna blokada izolacji testów
+.bykai/                        # harness working state (gitignore)
+  test-isolation.json          # active test isolation lock
 ```
 
-## Identyfikatory
+## Identifiers
 
-| Prefiks | Znaczenie | Format | Gdzie definiowany |
-|---------|-----------|--------|-------------------|
-| `REQ` | wymaganie biznesowe ze źródła | `REQ-001` | SPEC → Źródła (nadawane przy ekstrakcji) |
-| `G` | cel produktu | `G-01` | PRD |
-| `US` | historyjka użytkownika | `US-001` | PRD |
-| `SPEC` | specyfikacja funkcjonalna | `SPEC-001` | `docs/specs/` |
-| `FR` | wymaganie funkcjonalne | `FR-001` | SPEC (unikalne w obrębie SPEC; globalnie `SPEC-001/FR-001`) |
-| `AC` | kryterium akceptacji | `AC-001.1` (FR-001, kryterium 1) | SPEC, pod FR |
-| `NFR` | wymaganie niefunkcjonalne | `NFR-001` | SPEC |
-| `BR` | reguła biznesowa | `BR-001` | SPEC |
-| `TASK` | zadanie | `TASK-001` | `docs/tasks/` (numeracja globalna w projekcie) |
-| `ADR` | decyzja architektoniczna | `ADR-001` | `docs/adr/` |
+| Prefix | Meaning | Format | Where defined |
+|--------|---------|--------|---------------|
+| `REQ` | business requirement from a source | `REQ-001` | SPEC → Sources (assigned during extraction) |
+| `G` | product goal | `G-01` | PRD |
+| `US` | user story | `US-001` | PRD |
+| `SPEC` | functional specification | `SPEC-001` | `docs/specs/` |
+| `FR` | functional requirement | `FR-001` | SPEC (unique within the SPEC; globally `SPEC-001/FR-001`) |
+| `AC` | acceptance criterion | `AC-001.1` (FR-001, criterion 1) | SPEC, under the FR |
+| `NFR` | non-functional requirement | `NFR-001` | SPEC |
+| `BR` | business rule | `BR-001` | SPEC |
+| `TASK` | task | `TASK-001` | `docs/tasks/` (global numbering in the project) |
+| `CR` / `SR` | code / security review finding | `CR-01` | review-code.md / review-security.md |
+| `ADR` | architecture decision | `ADR-001` | `docs/adr/` |
 
-Numeracja jest ciągła i nigdy nie jest używana ponownie (usunięte ID oznaczamy jako `~~FR-004~~ (usunięte w v1.2)`).
+Numbering is continuous and IDs are never reused (removed IDs are marked as `~~FR-004~~ (removed in v1.2)`).
 
-## Konwencja odwołań w testach
+## Test reference convention
 
-Każdy test (lub `describe`/klasa testowa) wskazuje kryterium, które weryfikuje — w nazwie albo w komentarzu/tagu:
+Every test (or `describe`/test class) points to the criterion it verifies — in its name or in a comment/tag:
 
 ```ts
 // covers: SPEC-001/AC-002.1
-it('odrzuca logowanie po 5 nieudanych próbach [AC-002.1]', ...)
+it('rejects login after 5 failed attempts [AC-002.1]', ...)
 ```
 
 ```python
 @pytest.mark.covers("SPEC-001/AC-002.1")
-def test_blokuje_konto_po_pieciu_nieudanych_probach(): ...
+def test_locks_account_after_five_failed_attempts(): ...
 ```
 
-Dzięki temu `quality-gate` może zbudować macierz AC → test (grep po `AC-`).
+This lets `quality-gate` build the AC → test matrix (grep for `AC-`).
 
-## Konfiguracja domyślna
+## Default configuration
 
-Sekcja `## Konfiguracja bykai` w AGENTS.md projektu może nadpisać poniższe wartości (format: lista `klucz: wartość`).
+The `## bykai configuration` section in the project's AGENTS.md may override the values below (format: a `key: value` list).
 
 ```yaml
 docs_dir: docs
 autonomy: normal            # low | normal | high
-test_command: <z AGENTS.md> # np. npm test / pytest
-e2e_command: <z AGENTS.md>  # np. npx playwright test
-lint_command: <z AGENTS.md>
-typecheck_command: <z AGENTS.md>
-coverage_threshold: 80      # % pokrycia linii dla zmienionego kodu domenowego
+test_command: <from AGENTS.md> # e.g. npm test / pytest
+e2e_command: <from AGENTS.md>  # e.g. npx playwright test
+lint_command: <from AGENTS.md>
+typecheck_command: <from AGENTS.md>
+coverage_threshold: 80      # % line coverage for changed domain code
 branch_prefix: feat|fix|chore|docs|refactor
 commit_convention: conventional-commits
-language: pl                # język dokumentów
+communication_language: pl  # language for talking to the human
+document_language: en       # language of document prose
 ```
 
-- `autonomy: low` — agent pyta o akceptację po każdym artefakcie i przed każdym commitem.
-- `autonomy: normal` — akceptacja człowieka na bramkach (PRD, SPEC, plan).
-- `autonomy: high` — agent może sam zatwierdzić plan zadania rozmiaru S i otworzyć PR; SPEC i PRD zawsze zatwierdza człowiek.
+Headings, frontmatter, identifiers, code and commit messages are always in English, regardless of `document_language`.
+
+- `autonomy: low` — the agent asks for approval after every artifact and before every commit.
+- `autonomy: normal` — human approval at the gates (PRD, SPEC, plan).
+- `autonomy: high` — the agent may approve the plan of a size S task by itself and open a PR; SPEC and PRD are always approved by a human.

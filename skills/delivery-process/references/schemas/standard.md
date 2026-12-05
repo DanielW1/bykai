@@ -1,40 +1,40 @@
 ---
 type: standard
 id: STD-typescript-react
-title: <Technologia / obszar, np. TypeScript + React (aplikacja web)>
+title: <Technology / area, e.g. TypeScript + React (web app)>
 version: 0.1.0
 status: draft            # draft | approved | deprecated
-technology: <np. TypeScript 5, React 19, Vite>
-scope: ["apps/web/**"]   # globy ścieżek, których dotyczy standard
+technology: <e.g. TypeScript 5, React 19, Vite>
+scope: ["apps/web/**"]   # path globs the standard applies to
 ---
 
-# Standard: <Technologia / obszar>
+# Standard: <Technology / area>
 
-## Zakres i cel
-<Których części repo dotyczy, czego nie obejmuje.>
+## Scope and purpose
+<Which parts of the repo it applies to, what it does not cover.>
 
-## Struktura katalogów
+## Directory structure
 ```
-<drzewo z rolami katalogów>
+<tree with directory roles>
 ```
 
-## Nazewnictwo
-<Pliki, katalogi, typy, funkcje, komponenty, testy.>
+## Naming
+<Files, directories, types, functions, components, tests.>
 
-## Wzorce i przykłady
-<Najważniejsze wzorce projektu z krótkimi przykładami ✅/❌ i odwołaniem do plików wzorcowych w repo.>
+## Patterns and examples
+<The project's most important patterns with short ✅/❌ examples and references to reference files in the repo.>
 
-## Obsługa błędów i walidacja
-<Gdzie i jak walidujemy, typy błędów, mapowanie na odpowiedzi/UI.>
+## Error handling and validation
+<Where and how we validate, error types, mapping to responses/UI.>
 
-## Testy
-<Framework, lokalizacja, nazewnictwo, fixture'y/fabryki, fake'i portów, jak oznaczać AC, komenda uruchomienia pojedynczego testu.>
+## Testing
+<Framework, location, naming, fixtures/factories, port fakes, how to tag AC, command to run a single test.>
 
-## Narzędzia i komendy
-<Linter, formatter, typecheck, build — z komendami.>
+## Tools and commands
+<Linter, formatter, typecheck, build — with commands.>
 
-## Zakazy
-- <czego nie robić i dlaczego>
+## Don'ts
+- <what not to do and why>
 
-## Odstępstwa i plan zmian
-<Stan obecny vs. docelowy; "Brak", jeśli nie dotyczy.>
+## Deviations and migration plan
+<Current vs. target state; "None" if not applicable.>

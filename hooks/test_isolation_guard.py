@@ -1,22 +1,22 @@
 #!/usr/bin/env python3
-"""Hook PreToolUse bykai: izolacja agenta piszącego testy od implementacji.
+"""bykai PreToolUse hook: isolates the test-writing agent from the implementation.
 
-Działa tylko, gdy istnieje plik `.bykai/test-isolation.json` w katalogu projektu
-(tworzy go orkiestrator na czas fazy RED) i tylko dla agentów wymienionych w polu
-`agents` (domyślnie contract-test-writer i e2e-test-writer).
+Active only while `.bykai/test-isolation.json` exists in the project directory
+(the orchestrator creates it for the RED phase) and only for the agents listed in
+`agents` (default: contract-test-writer and e2e-test-writer).
 
-Format pliku blokady:
+Lock file format:
     {
       "task": "TASK-012",
       "deny":  ["src/**"],
       "allow": ["src/**/contracts/**", "src/**/*.types.ts"],
-      "agents": ["contract-test-writer", "e2e-test-writer"]   # opcjonalne
+      "agents": ["contract-test-writer", "e2e-test-writer"]   # optional
     }
 
-Ścieżka jest zablokowana, gdy pasuje do `deny` i nie pasuje do `allow`.
-Kod wyjścia 2 + komunikat na stderr = odmowa wykonania narzędzia.
-To zabezpieczenie typu "best effort" — uzupełnia kolejność pracy (testy przed kodem)
-i instrukcje agenta, nie zastępuje ich.
+A path is blocked when it matches `deny` and does not match `allow`.
+Exit code 2 + message on stderr = the tool call is refused.
+This is a best-effort guard: it complements the work order (tests before code)
+and the agent's instructions; it does not replace them.
 """
 from __future__ import annotations
 
@@ -99,7 +99,7 @@ def is_denied(rel: str, cfg: dict) -> bool:
 
 
 def is_ancestor_of_denied(rel: str, cfg: dict) -> bool:
-    """Katalog obejmujący zabroniony obszar (np. grep po całym repo)."""
+    """A directory that contains a denied area (e.g. grep over the whole repo)."""
     for pattern in cfg.get("deny", []):
         prefix = static_prefix(pattern)
         if not prefix:
@@ -110,7 +110,7 @@ def is_ancestor_of_denied(rel: str, cfg: dict) -> bool:
 
 
 def decide(data: dict, root: Path, cfg: dict) -> str | None:
-    """Zwraca powód odmowy albo None, gdy wolno."""
+    """Return the refusal reason, or None when allowed."""
     agent = (data.get("agent_type") or "").split(":")[-1]
     if agent not in cfg.get("agents", DEFAULT_AGENTS):
         return None
@@ -118,25 +118,25 @@ def decide(data: dict, root: Path, cfg: dict) -> str | None:
     tool = data.get("tool_name", "")
     tin = data.get("tool_input", {}) or {}
     cwd = Path(data.get("cwd") or os.getcwd())
-    task = cfg.get("task", "bieżące zadanie")
-    hint = (f"Izolacja testów ({task}): agent testów zna tylko kontrakty i specyfikację. "
-            "Czytaj SPEC, sekcje planu Kontrakty/Strategia testów, pliki kontraktów i istniejące testy. "
-            "Jeśli kontrakt jest niewystarczający — zgłoś lukę zamiast czytać implementację.")
+    task = cfg.get("task", "current task")
+    hint = (f"Test isolation ({task}): the test agent knows only the contracts and the specification. "
+            "Read the SPEC, the plan sections Contracts/Test strategy, contract files and existing tests. "
+            "If a contract is insufficient, report the gap instead of reading the implementation.")
 
     if tool in ("Read", "NotebookRead"):
         rel = relative(tin.get("file_path") or tin.get("notebook_path") or "", cwd, root)
         if rel is not None and is_denied(rel, cfg):
-            return f"Odmowa odczytu '{rel}'. {hint}"
+            return f"Refused to read '{rel}'. {hint}"
     elif tool == "Grep":
         rel = relative(tin.get("path") or ".", cwd, root)
         if rel is not None and (is_denied(rel, cfg) or is_ancestor_of_denied(rel, cfg)):
             shown = rel or "."
-            return (f"Odmowa przeszukiwania '{shown}' — obejmuje kod implementacji. "
-                    f"Zawęź 'path' do katalogów testów, dokumentacji lub plików kontraktów. {hint}")
+            return (f"Refused to search '{shown}' — it contains implementation code. "
+                    f"Narrow 'path' to test, documentation or contract directories. {hint}")
     elif tool == "Bash":
         command = tin.get("command", "")
         if GIT_HISTORY_RE.search(command):
-            return f"Odmowa: przeglądanie historii/różnic git jest niedostępne w fazie pisania testów. {hint}"
+            return f"Refused: browsing git history/diffs is not available while writing tests. {hint}"
         try:
             tokens = shlex.split(command, posix=True)
         except ValueError:
@@ -146,7 +146,7 @@ def decide(data: dict, root: Path, cfg: dict) -> str | None:
                 continue
             rel = relative(tok, cwd, root)
             if rel is not None and rel and is_denied(rel, cfg):
-                return f"Odmowa: polecenie odwołuje się do '{rel}'. {hint}"
+                return f"Refused: the command refers to '{rel}'. {hint}"
     return None
 
 
@@ -161,7 +161,7 @@ def main() -> int:
     try:
         cfg = json.loads((root / MARKER).read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
-        print(f"bykai: nieczytelny plik {MARKER}: {exc}", file=sys.stderr)
+        print(f"bykai: unreadable {MARKER}: {exc}", file=sys.stderr)
         return 0
     reason = decide(data, root, cfg)
     if reason:

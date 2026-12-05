@@ -1,12 +1,14 @@
 ---
-description: Wygenerowanie README.md, AGENTS.md i CLAUDE.md dla nowego projektu na podstawie PRD i stosu technologicznego
-argument-hint: "[dodatkowe uwagi]"
+description: Generate README.md, AGENTS.md and CLAUDE.md for a new project based on the PRD and the technology stack
+argument-hint: "[additional notes]"
 ---
 
-Wygeneruj dokumentację startową nowego projektu. Uwagi: $ARGUMENTS
+Generate the initial documentation for a new project. Notes: $ARGUMENTS
 
-1. Wczytaj skill `bykai:project-docs`. Sprawdź dostępność `docs/prd.md` i `docs/tech-stack.md` (wymagane), `docs/adr/*`, `docs/database/*` (opcjonalne). Jeśli w repo jest już istotny kod — zaproponuj zamiast tego `/bykai:analyze-codebase`.
-2. Deleguj do agenta `docs-writer` w trybie `new`.
-3. Pokaż człowiekowi listę plików, komendy oznaczone jako planowane i sekcję `Konfiguracja bykai` do potwierdzenia (szczególnie `autonomy` i komendy testów).
-4. Jeśli brak `docs/architecture.md` / `docs/standards/` — zaproponuj `/bykai:standards`.
-5. Jeśli projekt nie ma jeszcze kodu — zaproponuj utworzenie zadania scaffoldingu (np. przez `/bykai:spec` dla obszaru „Fundamenty projektu” albo bezpośrednio zadanie `infra`).
+1. Load the `bykai:project-docs` skill. Check that `docs/prd.md` and `docs/tech-stack.md` (required), `docs/adr/*`, `docs/database/*` (optional) are available. If the repo already contains substantial code, propose `/bykai:analyze-codebase` instead.
+2. Delegate to the `docs-writer` agent in `new` mode.
+3. Show the human the list of files, the commands marked as planned, and the `bykai configuration` section for confirmation (especially `autonomy` and the test commands).
+4. If `docs/architecture.md` / `docs/standards/` are missing, propose `/bykai:standards-init`.
+5. If the project has no code yet, propose creating a scaffolding task (e.g. via `/bykai:spec` for the "Project foundations" area, or directly as an `infra` task).
+
+Communicate with the user in the project's `communication_language` (bykai configuration in AGENTS.md; default: Polish).

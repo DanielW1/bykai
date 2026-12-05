@@ -1,4 +1,4 @@
-"""Testy hooka izolacji testów (hooks/test_isolation_guard.py) — uruchamiane jak przez Claude Code."""
+"""Tests for the test isolation hook (hooks/test_isolation_guard.py), invoked the way Claude Code runs it."""
 import json
 import os
 import subprocess

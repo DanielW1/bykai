@@ -1,4 +1,4 @@
-"""Spójność wtyczki: frontmatter komponentów i odwołania między nimi."""
+"""Plugin consistency: component frontmatter and cross-references."""
 import json
 import re
 import unittest
@@ -13,7 +13,7 @@ COMMANDS = {p.stem for p in (ROOT / "commands").glob("*.md")}
 def frontmatter(path):
     text = path.read_text(encoding="utf-8")
     m = re.match(r"---\n(.*?)\n---\n", text, re.S)
-    assert m, f"{path}: brak frontmattera"
+    assert m, f"{path}: missing frontmatter"
     return m.group(1), text[m.end():]
 
 
@@ -38,7 +38,7 @@ class Structure(unittest.TestCase):
             with self.subTest(agent=name):
                 self.assertIn(f"name: {name}\n", fm + "\n")
                 listed = re.findall(r"^\s+-\s+([\w-]+)\s*$", fm, re.M)
-                self.assertTrue(listed, "agent powinien wstępnie ładować skille")
+                self.assertTrue(listed, "an agent should preload skills")
                 self.assertLessEqual(set(listed), SKILLS)
 
     def test_commands_reference_existing_agents_skills_and_commands(self):
@@ -60,11 +60,11 @@ class Structure(unittest.TestCase):
             with self.subTest(skill=name):
                 for cmd in re.findall(r"/bykai:([\w-]+)", body):
                     self.assertIn(cmd, COMMANDS)
-                prose = re.sub(r"```.*?```", "", body, flags=re.S)  # przykłady w blokach kodu pomijamy
+                prose = re.sub(r"```.*?```", "", body, flags=re.S)  # skip examples inside code blocks
                 for link in re.findall(r"\]\(([^)#]+)\)", prose):
                     target = (link.replace("${CLAUDE_PLUGIN_ROOT}", str(ROOT))
                               if "${CLAUDE_PLUGIN_ROOT}" in link else skill_dir / link)
-                    self.assertTrue(Path(target).exists(), f"martwy link: {link}")
+                    self.assertTrue(Path(target).exists(), f"dead link: {link}")
 
 
 if __name__ == "__main__":

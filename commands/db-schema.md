@@ -1,12 +1,14 @@
 ---
-description: Utworzenie fizycznego schematu bazy i migracji na podstawie zatwierdzonego planu (docs/database/schema.md)
-argument-hint: "[narzędzie migracji, jeśli inne niż w stosie]"
+description: Create the physical database schema and migrations from the approved plan (docs/database/schema.md)
+argument-hint: "[migration tool, if different from the stack]"
 ---
 
-Wygeneruj schemat bazy danych i migracje. Uwagi: $ARGUMENTS
+Generate the database schema and migrations. Notes: $ARGUMENTS
 
-1. Wczytaj skill `bykai:database-design` (Etap 2). Sprawdź, czy `docs/database/db-plan.md` ma `status: approved`; jeśli nie — zapytaj człowieka, czy kontynuować mimo to.
-2. Ustal narzędzie migracji (istniejące w projekcie > `docs/tech-stack.md` > argument).
-3. Deleguj do agenta `database-architect` w trybie `schema`.
-4. Przedstaw wynik: pliki migracji, wynik weryfikacji (zastosowanie/wycofanie na czystej bazie), odstępstwa od planu.
-5. Zaproponuj commit (`feat(db): initial schema` / `feat(db): ...`) zgodnie z `bykai:code-delivery` — wykonaj go tylko za zgodą człowieka.
+1. Load the `bykai:database-design` skill (Stage 2). Check whether `docs/database/db-plan.md` has `status: approved`; if not, ask the human whether to continue anyway.
+2. Determine the migration tool (existing in the project > `docs/tech-stack.md` > argument).
+3. Delegate to the `database-architect` agent in `schema` mode.
+4. Present the result: migration files, verification result (apply/roll back on a clean database), deviations from the plan.
+5. Propose a commit (`feat(db): initial schema` / `feat(db): ...`) according to `bykai:code-delivery` — make it only with the human's consent.
+
+Communicate with the user in the project's `communication_language` (bykai configuration in AGENTS.md; default: Polish).

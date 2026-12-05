@@ -1,24 +1,24 @@
 ---
 name: tech-stack-analysis
-description: Analiza i wybór stosu technologicznego na podstawie PRD — kryteria ważone, porównanie opcji per warstwa, rekomendacja z uzasadnieniem, architektura wysokopoziomowa, narzędzia jakości i testów, decyzje zapisane jako ADR. Używaj przy wyborze technologii dla nowego projektu, ocenie istniejącego stosu lub decyzji o dodaniu istotnej technologii.
+description: Analyses and selects a technology stack based on the PRD — weighted criteria, per-layer comparison of options, a justified recommendation, high-level architecture, quality and testing tooling, decisions recorded as ADRs. Use when choosing technologies for a new project, assessing an existing stack or deciding to add a significant technology.
 ---
 
-# Analiza stosu technologicznego
+# Technology stack analysis
 
-## Przebieg
+## Flow
 
-1. **Wejście**: `docs/prd.md` (cele, NFR, ograniczenia), ewentualne preferencje i kompetencje zespołu, ograniczenia hostingu/budżetu. Jeśli brakuje — zapytaj (zespół i jego doświadczenie, hosting, budżet, oczekiwany ruch, platformy docelowe).
-2. **Kryteria z wagami (1–5)** wyprowadzone z PRD, typowo: dopasowanie do wymagań funkcjonalnych, NFR (wydajność, skalowalność, bezpieczeństwo), kompetencje zespołu, dojrzałość i ekosystem, koszt (licencje, hosting), łatwość testowania (unit + e2e), wsparcie dla agentów AI (popularność, dobra dokumentacja, silne typowanie), czas do MVP, utrzymanie długoterminowe.
-3. **Opcje per warstwa** (język/runtime, framework backend, frontend, baza danych, ORM/migracje, autoryzacja, testy unit/integration/e2e, CI/CD, hosting, obserwowalność): 2–3 realne opcje, tabela zalet/wad, ocena ważona. Nie porównuj egzotycznych opcji dla samego porównania.
-4. **Weryfikacja faktów**: wersje i status wsparcia (LTS, data końca wsparcia) sprawdź w aktualnych źródłach, jeśli masz dostęp do sieci; w przeciwnym razie oznacz je jako „do weryfikacji”. Nie podawaj wersji z pamięci jako pewnych.
-5. **Rekomendacja**: spójny stos (elementy muszą do siebie pasować), architektura wysokopoziomowa (diagram mermaid) zgodna z `engineering-principles`, narzędzia jakości (linter, formatter, typecheck, pokrycie, skan zależności).
-6. **ADR** dla każdej kluczowej decyzji (język, framework, baza, styl architektury, hosting): `docs/adr/ADR-NNN-<slug>.md` według [references/adr-template.md](references/adr-template.md).
-7. **Zapis**: `docs/tech-stack.md` według schematu [tech-stack](${CLAUDE_PLUGIN_ROOT}/skills/delivery-process/references/schemas/tech-stack.md), walidacja, prośba o akceptację.
-8. **Następny krok**: `/bykai:docs-init` (README + AGENTS.md z komendami stosu), `/bykai:standards` (architektura i konwencje per technologia), `/bykai:db-plan`.
+1. **Input**: `docs/prd.md` (goals, NFRs, constraints), any team preferences and skills, hosting/budget constraints. If missing — ask (the team and its experience, hosting, budget, expected traffic, target platforms).
+2. **Weighted criteria (1–5)** derived from the PRD, typically: fit with functional requirements, NFRs (performance, scalability, security), team skills, maturity and ecosystem, cost (licences, hosting), testability (unit + e2e), support for AI agents (popularity, good documentation, strong typing), time to MVP, long-term maintenance.
+3. **Options per layer** (language/runtime, backend framework, frontend, database, ORM/migrations, authorization, unit/integration/e2e tests, CI/CD, hosting, observability): 2–3 realistic options, a pros/cons table, a weighted score. Do not compare exotic options just for the sake of comparison.
+4. **Fact checking**: check versions and support status (LTS, end-of-support date) in current sources if you have network access; otherwise mark them as "to be verified". Do not state versions from memory as certain.
+5. **Recommendation**: a coherent stack (the pieces must fit together), a high-level architecture (mermaid diagram) consistent with `engineering-principles`, quality tooling (linter, formatter, typecheck, coverage, dependency scanning).
+6. **ADR** for every key decision (language, framework, database, architecture style, hosting): `docs/adr/ADR-NNN-<slug>.md` per [references/adr-template.md](references/adr-template.md).
+7. **Write-up**: `docs/tech-stack.md` following the [tech-stack](${CLAUDE_PLUGIN_ROOT}/skills/delivery-process/references/schemas/tech-stack.md) schema, validation, request for approval.
+8. **Next step**: `/bykai:docs-init` (README + AGENTS.md with the stack's commands), `/bykai:standards-init` (architecture and per-technology conventions), `/bykai:db-plan`.
 
-## Zasady
+## Principles
 
-- Preferuj technologie „nudne” i dojrzałe, chyba że PRD uzasadnia inaczej.
-- Mniej elementów > więcej elementów. Każdy dodatkowy element stosu musi mieć powód w PRD.
-- Stos musi umożliwiać: testy jednostkowe z izolacją I/O, testy e2e, uruchomienie lokalne jedną komendą, CI.
-- Dla istniejącego projektu: nie proponuj wymiany stosu bez wyraźnej prośby — analizuj luki i ryzyka.
+- Prefer "boring", mature technologies unless the PRD justifies otherwise.
+- Fewer pieces > more pieces. Every additional stack element must have a reason in the PRD.
+- The stack must enable: unit tests with I/O isolation, e2e tests, local startup with a single command, CI.
+- For an existing project: do not propose replacing the stack without an explicit request — analyse gaps and risks.

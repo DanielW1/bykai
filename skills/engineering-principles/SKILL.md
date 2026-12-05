@@ -1,63 +1,63 @@
 ---
 name: engineering-principles
-description: Zasady implementacji i architektury obowiązujące w projektach bykai — struktura modułów, granice warstw, obsługa błędów, bezpieczeństwo, konfiguracja, logowanie, zależności, styl kodu i decyzje architektoniczne (ADR). Używaj przy projektowaniu rozwiązania, planowaniu implementacji, pisaniu kodu i przeglądzie kodu.
+description: Implementation and architecture principles for bykai projects — module structure, layer boundaries, error handling, security, configuration, logging, dependencies, code style and architecture decisions (ADR). Use when designing a solution, planning an implementation, writing code and reviewing code.
 ---
 
-# Zasady implementacji i architektury
+# Implementation and architecture principles
 
-Zasady **domyślne i niezależne od technologii**. Konkretną architekturę i konwencje danej technologii definiuje projekt w `docs/architecture.md` i `docs/standards/*.md` (skill `project-standards`) — te dokumenty, ADR i AGENTS.md mają pierwszeństwo. Odstępstwo od zasady w nowym kodzie wymaga uzasadnienia w planie (sekcja „Podejście”) lub ADR.
+These principles are **defaults and technology-agnostic**. A project defines its concrete architecture and technology conventions in `docs/architecture.md` and `docs/standards/*.md` (skill `standards-init`) — those documents, ADRs and AGENTS.md take precedence. Deviating from a principle in new code requires a justification in the plan (section "Approach") or in an ADR.
 
-## Architektura
+## Architecture
 
-1. **Modularność według domeny, nie warstw technicznych.** Kod grupujemy w moduły odpowiadające obszarom biznesowym (`orders/`, `billing/`), a wewnątrz modułu dzielimy na warstwy. Domyślny styl: modularny monolit; mikroserwisy tylko z ADR.
-2. **Zależności skierowane do domeny** (architektura heksagonalna / clean):
-   - `domain` — encje, value objects, reguły biznesowe; zero zależności od frameworków, I/O, bazy.
-   - `application` — przypadki użycia (orkiestracja), porty (interfejsy) do świata zewnętrznego.
-   - `infrastructure` — adaptery: baza, HTTP klienci, kolejki, system plików.
-   - `interface` / `api` — kontrolery, CLI, UI; mapowanie DTO ↔ model aplikacji.
-   Warstwa wewnętrzna nigdy nie importuje zewnętrznej.
-3. **Publiczne API modułu jest jawne** (np. `index.ts`, `__init__.py`, pakiet `api`). Inne moduły nie sięgają do wnętrza modułu. Kontrakty z planu implementacji to właśnie te publiczne API.
-4. **Kontrakt przed implementacją.** Najpierw sygnatury, typy, schematy (OpenAPI/JSON Schema/typy), potem implementacja. Kontrakty są stabilne; zmiana kontraktu to zmiana planu.
-5. **Proste > sprytne.** YAGNI: nie budujemy abstrakcji „na zapas”. Abstrakcję wprowadzamy przy drugim–trzecim powtórzeniu albo przy granicy I/O (port), żeby umożliwić testowanie.
-6. **Decyzje architektoniczne zapisujemy jako ADR** (`docs/adr/ADR-NNN-<slug>.md`: Kontekst, Decyzja, Konsekwencje, Alternatywy, Status). ADR jest wymagany, gdy decyzja: wprowadza nową technologię/zależność istotną, zmienia granice modułów, jest trudna do odwrócenia.
+1. **Modularity by domain, not by technical layer.** Code is grouped into modules matching business areas (`orders/`, `billing/`), and split into layers inside each module. Default style: modular monolith; microservices only with an ADR.
+2. **Dependencies point towards the domain** (hexagonal / clean architecture):
+   - `domain` — entities, value objects, business rules; zero dependencies on frameworks, I/O or the database.
+   - `application` — use cases (orchestration), ports (interfaces) to the outside world.
+   - `infrastructure` — adapters: database, HTTP clients, queues, file system.
+   - `interface` / `api` — controllers, CLI, UI; DTO ↔ application model mapping.
+   An inner layer never imports an outer one.
+3. **A module's public API is explicit** (e.g. `index.ts`, `__init__.py`, an `api` package). Other modules do not reach into a module's internals. The contracts in the implementation plan are exactly these public APIs.
+4. **Contract before implementation.** Signatures, types and schemas (OpenAPI/JSON Schema/types) first, implementation second. Contracts are stable; changing a contract means changing the plan.
+5. **Simple > clever.** YAGNI: we do not build abstractions "just in case". An abstraction is introduced at the second or third repetition, or at an I/O boundary (port) to enable testing.
+6. **Architecture decisions are recorded as ADRs** (`docs/adr/ADR-NNN-<slug>.md`: Context, Decision, Consequences, Alternatives, Status). An ADR is required when a decision introduces a significant new technology/dependency, changes module boundaries, or is hard to reverse.
 
-## Implementacja
+## Implementation
 
-1. **Czytelność:** nazwy z języka domeny (słownik ze SPEC), funkcje robiące jedną rzecz, brak „magicznych liczb” (stałe nazwane, reguły BR jako nazwane stałe/funkcje z komentarzem `BR-NNN`).
-2. **Niemutowalność domyślnie**, efekty uboczne na brzegach (w adapterach), czysta logika w domenie.
-3. **Walidacja na granicy systemu** (API, CLI, import danych) — wewnątrz zakładamy poprawne typy. Używaj schematów (zod, pydantic, itp.) zamiast ręcznych `if`.
-4. **Obsługa błędów:**
-   - błędy domenowe są jawne i typowane (klasy błędów / Result), nazwane językiem domeny,
-   - nie połykamy wyjątków; `catch` tylko tam, gdzie umiemy coś zrobić lub dodajemy kontekst,
-   - błędy techniczne mapujemy na odpowiedzi API w jednym miejscu (middleware/handler),
-   - komunikaty dla użytkownika bez szczegółów technicznych; szczegóły w logach.
-5. **Bezpieczeństwo (zawsze):**
-   - żadnych sekretów w kodzie i repozytorium — konfiguracja przez zmienne środowiskowe / secret manager, plik `.env.example` bez wartości,
-   - zapytania parametryzowane (brak sklejania SQL), escaping wyjścia w UI,
-   - autoryzacja sprawdzana po stronie serwera dla każdego zasobu (deny by default),
-   - hasła: argon2id/bcrypt; tokeny: krótkożyjące, porównania w stałym czasie,
-   - zależności z zaufanych źródeł, przypięte wersje (lockfile), bez nieużywanych pakietów,
-   - dane osobowe minimalizowane i nielogowane.
-6. **Konfiguracja:** 12-factor; walidowana przy starcie (fail fast), jedna warstwa dostępu do konfiguracji.
-7. **Logowanie i obserwowalność:** logi strukturalne (JSON) z poziomami, identyfikator korelacji żądania, bez danych wrażliwych. Kluczowe operacje biznesowe logowane na poziomie `info`, błędy z kontekstem.
-8. **Persistencja:** zmiany schematu wyłącznie przez migracje (wersjonowane, w repo, wsteczne-kompatybilne gdy to możliwe: expand → migrate → contract). Transakcje na granicy przypadku użycia.
-9. **Wydajność:** najpierw poprawność i prostota; optymalizujemy tylko z pomiarem lub wymaganiem NFR. Unikamy N+1, paginujemy listy, indeksy zgodne z db-plan.
-10. **Zależności zewnętrzne:** nowa biblioteka wymaga uzasadnienia (utrzymanie, licencja, rozmiar, bezpieczeństwo). Opakowujemy je adapterem, jeśli są w rdzeniu logiki.
-11. **Kod martwy i TODO:** nie zostawiamy zakomentowanego kodu. `TODO` tylko z odwołaniem do zadania (`TODO(TASK-012): ...`).
-12. **Komentarze** wyjaśniają „dlaczego”, nie „co”. Publiczne API ma dokumentację (docstring/JSDoc) z odwołaniem do FR/BR, jeśli wynika z reguły biznesowej.
+1. **Readability:** names from the domain language (glossary in the SPEC), functions that do one thing, no "magic numbers" (named constants; BR rules as named constants/functions with a `BR-NNN` comment).
+2. **Immutability by default**, side effects at the edges (in adapters), pure logic in the domain.
+3. **Validation at the system boundary** (API, CLI, data import) — inside, correct types are assumed. Use schemas (zod, pydantic, etc.) instead of hand-written `if`s.
+4. **Error handling:**
+   - domain errors are explicit and typed (error classes / Result), named in the domain language,
+   - we do not swallow exceptions; `catch` only where we can do something or add context,
+   - technical errors are mapped to API responses in one place (middleware/handler),
+   - user-facing messages carry no technical details; details go to the logs.
+5. **Security (always):**
+   - no secrets in code or the repository — configuration via environment variables / secret manager, a `.env.example` file without values,
+   - parameterized queries (no SQL string concatenation), output escaping in the UI,
+   - authorization checked server-side for every resource (deny by default),
+   - passwords: argon2id/bcrypt; tokens: short-lived, constant-time comparisons,
+   - dependencies from trusted sources, pinned versions (lockfile), no unused packages,
+   - personal data minimized and never logged.
+6. **Configuration:** 12-factor; validated at startup (fail fast), a single configuration access layer.
+7. **Logging and observability:** structured logs (JSON) with levels, a request correlation ID, no sensitive data. Key business operations logged at `info` level, errors with context.
+8. **Persistence:** schema changes only via migrations (versioned, in the repo, backward compatible where possible: expand → migrate → contract). Transactions at the use-case boundary.
+9. **Performance:** correctness and simplicity first; optimize only with a measurement or an NFR requirement. Avoid N+1, paginate lists, indexes consistent with the db-plan.
+10. **External dependencies:** a new library requires justification (maintenance, license, size, security). Wrap it in an adapter if it sits in core logic.
+11. **Dead code and TODOs:** no commented-out code. `TODO` only with a task reference (`TODO(TASK-012): ...`).
+12. **Comments** explain "why", not "what". Public APIs are documented (docstring/JSDoc) with a reference to the FR/BR if they follow from a business rule.
 
-## Spójność z projektem
+## Consistency with the project
 
-- Zanim napiszesz nowy kod, znajdź 1–2 podobne miejsca w projekcie i naśladuj ich wzorce (nazewnictwo, struktura, obsługa błędów, testy).
-- Formatter i linter projektu są nadrzędne wobec preferencji agenta.
-- Nie refaktoruj „przy okazji” kodu spoza zakresu zadania — zgłoś to jako propozycję nowego zadania.
+- Before writing new code, find 1–2 similar places in the project and follow their patterns (naming, structure, error handling, tests).
+- The project's formatter and linter override the agent's preferences.
+- Do not refactor code outside the task scope "along the way" — report it as a proposal for a new task.
 
-## Lista kontrolna przeglądu architektury (dla planu i review)
+## Architecture review checklist (for the plan and review)
 
-- [ ] Kierunek zależności zgodny z warstwami; domena bez importów infrastruktury
-- [ ] Publiczne API modułu jawne i zgodne z kontraktami z planu
-- [ ] Walidacja wejścia na granicy; błędy domenowe typowane
-- [ ] Brak sekretów, SQL parametryzowany, autoryzacja na serwerze
-- [ ] Zmiany schematu przez migracje
-- [ ] Nowe zależności uzasadnione; decyzje istotne mają ADR
-- [ ] Kod zgodny z istniejącymi wzorcami projektu
+- [ ] Dependency direction consistent with the layers; domain has no infrastructure imports
+- [ ] Module public API explicit and consistent with the plan's contracts
+- [ ] Input validation at the boundary; domain errors typed
+- [ ] No secrets, parameterized SQL, server-side authorization
+- [ ] Schema changes via migrations
+- [ ] New dependencies justified; significant decisions have an ADR
+- [ ] Code consistent with existing project patterns

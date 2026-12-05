@@ -1,57 +1,57 @@
-# <Nazwa projektu>
+# <Project name>
 
-<Jedno-dwuzdaniowy opis: co to jest i dla kogo.>
+<One- or two-sentence description: what it is and who it is for.>
 
-## Funkcje
+## Features
 
-- <kluczowa funkcja>
+- <key feature>
 
-## Wymagania
+## Requirements
 
-- <runtime + wersja, np. Node.js 22 LTS>
-- <usługi, np. PostgreSQL 16 / Docker>
+- <runtime + version, e.g. Node.js 22 LTS>
+- <services, e.g. PostgreSQL 16 / Docker>
 
-## Szybki start
-
-```bash
-<klonowanie / instalacja zależności>
-<konfiguracja: cp .env.example .env>
-<uruchomienie bazy / migracje>
-<uruchomienie aplikacji>
-```
-
-Aplikacja dostępna pod: <adres>
-
-## Konfiguracja
-
-| Zmienna | Opis | Domyślnie |
-|---------|------|-----------|
-
-## Testy
+## Quick start
 
 ```bash
-<testy jednostkowe>
-<testy e2e>
+<clone / install dependencies>
+<configuration: cp .env.example .env>
+<start the database / migrations>
+<start the application>
 ```
 
-## Struktura projektu
+The application is available at: <address>
+
+## Configuration
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+
+## Tests
+
+```bash
+<unit tests>
+<e2e tests>
+```
+
+## Project structure
 
 ```
-<drzewo głównych katalogów z jednozdaniowym opisem>
+<tree of the main directories with a one-sentence description each>
 ```
 
-## Architektura
+## Architecture
 
-<2–5 zdań + odnośnik do docs/tech-stack.md i docs/adr/.>
+<2–5 sentences + a link to docs/tech-stack.md and docs/adr/.>
 
-## Proces wytwórczy
+## Development process
 
-Projekt korzysta z procesu bykai: specyfikacje w `docs/specs/`, zadania w `docs/tasks/`. Szczegóły dla agentów: [AGENTS.md](AGENTS.md).
+The project uses the bykai process: specifications in `docs/specs/`, tasks in `docs/tasks/`. Details for agents: [AGENTS.md](AGENTS.md).
 
-## Współtworzenie
+## Contributing
 
-<gałęzie, commity, PR — skrót; odnośnik do AGENTS.md>
+<branches, commits, PRs — summary; link to AGENTS.md>
 
-## Licencja
+## License
 
-<licencja>
+<license>

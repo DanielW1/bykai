@@ -13,12 +13,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Testy
+      - name: Tests
         run: python3 -m unittest discover -s tests -v
-      - name: Walidacja szablonów i przykładów
+      - name: Validate examples
         run: python3 skills/delivery-process/scripts/validate_docs.py skills/delivery-process/references/examples --strict
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Walidacja wtyczki
+      - name: Validate plugin
         run: npx -y @anthropic-ai/claude-code plugin validate .

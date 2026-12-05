@@ -1,14 +1,16 @@
 ---
-description: Przygotowanie lub aktualizacja dokumentu wymagań produktowych docs/prd.md
-argument-hint: "[ścieżki źródeł, np. docs/brainstorm/BRAIN-...md]"
+description: Prepare or update the product requirements document docs/prd.md
+argument-hint: "[source paths, e.g. docs/brainstorm/BRAIN-...md]"
 ---
 
-Przygotuj PRD. Źródła wskazane przez użytkownika: $ARGUMENTS
+Prepare the PRD. Sources indicated by the user: $ARGUMENTS
 
-1. Wczytaj skille `bykai:prd-authoring` i `bykai:delivery-process`.
-2. Zbierz źródła: wskazane pliki, `docs/brainstorm/*`, istniejące `docs/prd.md` (aktualizacja).
-3. Ustal, czego brakuje (bank pytań w skillu). Zadawaj człowiekowi pytania partiami po 2–4, z propozycjami odpowiedzi, aż informacji wystarczy do napisania PRD. Nie przekraczaj 3 rund — resztę zapisz jako założenia/otwarte pytania.
-4. Przekaż agentowi `product-manager` źródła i wszystkie odpowiedzi. Jeśli agent zwróci pytania — zadaj je człowiekowi i powtórz.
-5. Opcjonalnie (zalecane): agent `artifact-reviewer` recenzuje `docs/prd.md`; poprawki blocker/major wprowadź przez `product-manager`.
-6. Przedstaw podsumowanie PRD, założenia i otwarte pytania. Poproś o akceptację — po zgodzie ustaw `status: approved`.
-7. Następne kroki: `/bykai:stack`, `/bykai:docs-init`, `/bykai:db-plan`, `/bykai:spec`.
+1. Load the `bykai:prd-authoring` and `bykai:delivery-process` skills.
+2. Gather the sources: the indicated files, `docs/brainstorm/*`, an existing `docs/prd.md` (update).
+3. Determine what is missing (question bank in the skill). Ask the human questions in batches of 2–4, with suggested answers, until there is enough information to write the PRD. Do not exceed 3 rounds — record the rest as assumptions/open questions.
+4. Pass the sources and all answers to the `product-manager` agent. If the agent returns questions, ask the human and repeat.
+5. Optionally (recommended): the `artifact-reviewer` agent reviews `docs/prd.md`; apply HIGH/MEDIUM fixes through `product-manager`.
+6. Present the PRD summary, assumptions and open questions. Ask for approval — once agreed, set `status: approved`.
+7. Next steps: `/bykai:stack`, `/bykai:docs-init`, `/bykai:db-plan`, `/bykai:spec`.
+
+Communicate with the user in the project's `communication_language` (bykai configuration in AGENTS.md; default: Polish).

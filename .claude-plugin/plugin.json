@@ -1,10 +1,20 @@
 {
   "name": "bykai",
-  "version": "0.1.0",
-  "description": "Uprząż agentowa do budowania projektów od podstaw: burza mózgów, PRD, stos technologiczny, README/AGENTS.md, projekt bazy danych, specyfikacja, podział na zadania, analiza, plan i implementacja TDD z bramką DoD.",
+  "version": "0.2.0",
+  "description": "Agent harness for building projects from scratch: brainstorming, PRD, tech stack, README/AGENTS.md, project standards, database design, functional specs, task breakdown, analysis, planning, TDD implementation with contract-only test writers, code and security review, and a Definition of Done gate.",
   "author": {
     "name": "DanielW1"
   },
   "repository": "https://github.com/DanielW1/bykai",
-  "keywords": ["harness", "spec-driven", "tdd", "prd", "planning", "agents"]
+  "keywords": [
+    "harness",
+    "spec-driven",
+    "tdd",
+    "prd",
+    "planning",
+    "code-review",
+    "security-review",
+    "agents"
+  ],
+  "license": "MIT"
 }

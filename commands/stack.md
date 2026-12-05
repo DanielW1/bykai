@@ -1,12 +1,14 @@
 ---
-description: Analiza i rekomendacja stosu technologicznego na podstawie PRD (docs/tech-stack.md + ADR)
-argument-hint: "[preferencje/ograniczenia, np. 'zespół zna TypeScript, hosting w AWS']"
+description: Analyze and recommend a technology stack based on the PRD (docs/tech-stack.md + ADR)
+argument-hint: "[preferences/constraints, e.g. 'the team knows TypeScript, hosting on AWS']"
 ---
 
-Przeprowadź analizę stosu technologicznego. Dodatkowe preferencje/ograniczenia: $ARGUMENTS
+Run a technology stack analysis. Additional preferences/constraints: $ARGUMENTS
 
-1. Wczytaj skill `bykai:tech-stack-analysis`. Sprawdź `docs/prd.md` (zalecany status `approved`; jeśli brak PRD — uprzedź, że rekomendacja będzie mniej trafna, i zbierz wymagania w rozmowie).
-2. Jeśli brak kluczowych informacji (kompetencje zespołu, hosting, budżet, skala, platformy) — zapytaj człowieka (max 4 pytania).
-3. Deleguj do agenta `tech-stack-analyst` z PRD, odpowiedziami i preferencjami.
-4. Przedstaw rekomendację (tabela stosu, kompromisy, ADR) i poproś o akceptację lub zmiany.
-5. Po akceptacji: `status: approved` w `docs/tech-stack.md`, ADR → `accepted`. Następne kroki: `/bykai:docs-init`, `/bykai:standards`.
+1. Load the `bykai:tech-stack-analysis` skill. Check `docs/prd.md` (status `approved` recommended; if there is no PRD, warn that the recommendation will be less accurate and gather the requirements in conversation).
+2. If key information is missing (team skills, hosting, budget, scale, platforms), ask the human (max 4 questions).
+3. Delegate to the `tech-stack-analyst` agent with the PRD, the answers and the preferences.
+4. Present the recommendation (stack table, trade-offs, ADRs) and ask for approval or changes.
+5. After approval: `status: approved` in `docs/tech-stack.md`, ADR → `accepted`. Next steps: `/bykai:docs-init`, `/bykai:standards-init`.
+
+Communicate with the user in the project's `communication_language` (bykai configuration in AGENTS.md; default: Polish).

@@ -1,44 +1,44 @@
 ---
 type: tech-stack
-title: Stos technologiczny <projekt>
+title: Tech stack <project>
 version: 0.1.0
 status: draft            # draft | review | approved
 prd: docs/prd.md
 ---
 
-# Stos technologiczny
+# Tech stack
 
-## Wymagania wpływające na wybór
-<Wyciąg z PRD: NFR, ograniczenia, kompetencje zespołu, budżet, hosting, integracje.>
+## Requirements driving the choice
+<Extract from the PRD: NFRs, constraints, team skills, budget, hosting, integrations.>
 
-## Kryteria oceny
-| Kryterium | Waga (1-5) | Uzasadnienie |
-|-----------|------------|--------------|
+## Evaluation criteria
+| Criterion | Weight (1-5) | Rationale |
+|-----------|--------------|-----------|
 
-## Analizowane opcje
-### <Warstwa, np. Backend>
-| Opcja | Zalety | Wady | Ocena ważona |
-|-------|--------|------|--------------|
+## Options considered
+### <Layer, e.g. Backend>
+| Option | Pros | Cons | Weighted score |
+|--------|------|------|----------------|
 
-## Rekomendowany stos
-| Warstwa | Technologia | Wersja | Uzasadnienie | ADR |
-|---------|-------------|--------|--------------|-----|
-| Język | | | | |
+## Recommended stack
+| Layer | Technology | Version | Rationale | ADR |
+|-------|------------|---------|-----------|-----|
+| Language | | | | |
 | Framework | | | | |
-| Baza danych | | | | |
-| Testy jednostkowe | | | | |
-| Testy e2e | | | | |
+| Database | | | | |
+| Unit tests | | | | |
+| E2E tests | | | | |
 | CI/CD | | | | |
 | Hosting | | | | |
 
-## Architektura wysokopoziomowa
-<Styl architektury (np. modularny monolit, heksagonalna), główne moduły, diagram mermaid.>
+## High-level architecture
+<Architecture style (e.g. modular monolith, hexagonal), main modules, mermaid diagram.>
 
-## Narzędzia jakości
-<Linter, formatter, typecheck, analiza statyczna, pokrycie, skanowanie zależności.>
+## Quality tooling
+<Linter, formatter, typecheck, static analysis, coverage, dependency scanning.>
 
-## Ryzyka i kompromisy
-- <ryzyko> — <mitygacja>
+## Risks and trade-offs
+- <risk> — <mitigation>
 
-## Otwarte pytania
-- [ ] <pytanie>
+## Open questions
+- [ ] <question>

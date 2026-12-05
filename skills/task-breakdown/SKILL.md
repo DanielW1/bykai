@@ -1,30 +1,30 @@
 ---
 name: task-breakdown
-description: Podział zatwierdzonej specyfikacji SPEC na zadania implementacyjne TASK-NNN — pionowe wycinki dostarczające wartość, rozmiar S/M, zależności, kolejność, wstępna decyzja TDD/e2e, indeks zadań i uzupełnienie macierzy śledzenia. Używaj po zatwierdzeniu specyfikacji, przy planowaniu iteracji lub ponownym podziale zbyt dużego zadania.
+description: Splitting an approved SPEC into TASK-NNN implementation tasks — value-delivering vertical slices, size S/M, dependencies, ordering, an initial TDD/e2e decision, the task index and completing the traceability matrix. Use after a specification is approved, when planning an iteration or when re-splitting a task that is too large.
 ---
 
-# Podział specyfikacji na zadania
+# Breaking a specification down into tasks
 
-## Warunki wstępne
-- SPEC w statusie `approved` (inaczej: zatrzymaj się i poinformuj człowieka).
-- Przeczytaj AGENTS.md, `docs/tech-stack.md`, `docs/tasks/README.md` (numeracja jest globalna — kontynuuj od najwyższego istniejącego `TASK-NNN`).
+## Preconditions
+- The SPEC has status `approved` (otherwise: stop and inform the human).
+- Read AGENTS.md, `docs/tech-stack.md`, `docs/tasks/README.md` (numbering is global — continue from the highest existing `TASK-NNN`).
 
-## Zasady podziału
+## Breakdown rules
 
-1. **Pionowe wycinki** — zadanie dostarcza obserwowalne zachowanie end-to-end (np. „rejestracja z walidacją e-maila: API + logika + zapis”), a nie warstwę („zrób wszystkie encje”). Wyjątki: zadania fundamentowe (`infra`/`chore`: scaffolding, CI, schemat bazy), gdy są potrzebne przez wiele wycinków.
-2. **Rozmiar** S (< 0,5 dnia) lub M (0,5–2 dni). L jest niedozwolone — dziel dalej (po AC, po regułach, po ścieżce pozytywnej/błędach, po wariantach).
-3. **Kompletność** — każde AC ze SPEC jest przypisane do dokładnie jednego zadania. Każde NFR i BR do co najmniej jednego. Sprawdź to na końcu tabelą.
-4. **Niezależność** — minimalizuj zależności; wskaż je jawnie w `depends_on`. Brak cykli.
-5. **Kolejność** — fundamenty → ścieżka krytyczna (najważniejsze ścieżki użytkownika, MVP Must) → Should → Could. Zadania ryzykowne technicznie wcześnie (lub poprzedzone `spike`).
-6. **Testy** — wstępne `tdd` według tabeli z `testing-strategy` §3; `e2e: required` dla zadania, które domyka scenariusz `E2E-n` ze SPEC (zazwyczaj ostatnie zadanie ścieżki), albo osobne zadanie testów e2e po zbudowaniu ścieżki.
-7. **Tytuł** — czasownik + rezultat obserwowalny („Zablokuj konto po 5 nieudanych logowaniach”).
+1. **Vertical slices** — a task delivers observable end-to-end behavior (e.g. "registration with e-mail validation: API + logic + persistence"), not a layer ("build all the entities"). Exceptions: foundation tasks (`infra`/`chore`: scaffolding, CI, database schema) when many slices need them.
+2. **Size** S (< 0.5 day) or M (0.5–2 days). L is not allowed — split further (by AC, by rule, by happy path/errors, by variant).
+3. **Completeness** — every AC from the SPEC is assigned to exactly one task. Every NFR and BR to at least one. Check this at the end with a table.
+4. **Independence** — minimize dependencies; declare them explicitly in `depends_on`. No cycles.
+5. **Ordering** — foundations → critical path (the most important user journeys, MVP Must) → Should → Could. Technically risky tasks early (or preceded by a `spike`).
+6. **Tests** — initial `tdd` according to the table in `testing-strategy` §3; `e2e: required` for the task that completes an `E2E-n` scenario from the SPEC (usually the last task of the path), or a separate e2e test task once the path is built.
+7. **Title** — verb + observable result ("Lock the account after 5 failed logins").
 
-## Przebieg
+## Workflow
 
-1. Wypisz wszystkie AC/BR/NFR ze SPEC.
-2. Zaproponuj podział (tabela: ID, tytuł, AC, rozmiar, zależności, tdd, e2e) i **pokaż go człowiekowi przed zapisem**, jeśli `autonomy` ≠ `high`.
-3. Utwórz `docs/tasks/TASK-NNN-<slug>/task.md` według schematu [task](${CLAUDE_PLUGIN_ROOT}/skills/delivery-process/references/schemas/task.md), status `todo`.
-4. Zaktualizuj `docs/tasks/README.md` — indeks: tabela zadań (ID, tytuł, SPEC, status, rozmiar, zależności) i graf zależności (mermaid `graph TD`).
-5. Uzupełnij kolumnę TASK w „Macierzy śledzenia” SPEC.
-6. Walidacja wszystkich nowych `task.md`. Sprawdź pokrycie: lista AC bez zadania musi być pusta.
-7. Następny krok: `/bykai:analyze-task TASK-NNN` dla pierwszego zadania bez niezałatwionych zależności.
+1. List all ACs/BRs/NFRs from the SPEC.
+2. Propose a breakdown (table: ID, title, AC, size, dependencies, tdd, e2e) and **show it to the human before saving** if `autonomy` ≠ `high`.
+3. Create `docs/tasks/TASK-NNN-<slug>/task.md` according to the [task](${CLAUDE_PLUGIN_ROOT}/skills/delivery-process/references/schemas/task.md) schema, status `todo`.
+4. Update `docs/tasks/README.md` — the index: a task table (ID, title, SPEC, status, size, dependencies) and a dependency graph (mermaid `graph TD`).
+5. Fill in the TASK column of the SPEC's "Traceability matrix".
+6. Validate all new `task.md` files. Check coverage: the list of ACs without a task must be empty.
+7. Next step: `/bykai:analyze-task TASK-NNN` for the first task with no unresolved dependencies.

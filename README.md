@@ -1,114 +1,125 @@
-# bykai — uprząż agentowa do budowania projektów od podstaw
+# bykai — an agent harness for building projects from scratch
 
-**bykai** to wtyczka Claude Code: zestaw skilli, agentów, komend i hooków, które prowadzą projekt od pierwszego pomysłu do przetestowanego, dostarczonego kodu. Proces opiera się na specyfikacji. Testy powstają z kontraktów, nie z kodu. TDD stosujemy tam, gdzie ma sens, a każde zadanie kończy bramka Definition of Done.
+**bykai** is a Claude Code plugin: a set of skills, agents, commands and hooks that take a project from the first idea to tested, delivered code. The process is specification-driven. Tests are written from contracts, not from code. We use TDD where it makes sense, and every task ends with a Definition of Done gate.
 
 ```
-pomysł ─► burza mózgów ─► PRD ─► stos ─► README/AGENTS.md ─► plan bazy ─► schemat
-                                                                            │
-wymagania biznesowe ─► SPEC (FR + AC Given/When/Then) ─► zadania (TASK) ◄───┘
+idea ─► brainstorm ─► PRD ─► stack ─► README/AGENTS.md ─► db plan ─► schema
+                                                                           │
+business requirements ─► SPEC (FR + AC Given/When/Then) ─► tasks (TASK) ◄──┘
                                                               │
-               ┌──────────────── dla każdego zadania ─────────┘
+               ┌──────────────── for each task ───────────────┘
                ▼
-          analiza ─► plan (kontrakty, AC→test, DoD) ─► RED: testy z kontraktów (izolowany agent)
-                                                    ─► GREEN/REFACTOR: implementacja
-                                                    ─► e2e (kluczowe funkcje)
-                                                    ─► quality-gate: raport DoD ─► PR
+          analysis ─► plan (contracts, AC→test, DoD) ─► RED: tests from contracts (isolated agent)
+                                                     ─► GREEN/REFACTOR: implementation
+                                                     ─► e2e (key features)
+                                                     ─► code review ∥ security review (≤ 3 fix rounds)
+                                                     ─► quality-gate: DoD report ─► PR
 ```
 
-## Instalacja
+## Installation
 
-W Claude Code:
+In Claude Code:
 
 ```
 /plugin marketplace add DanielW1/bykai
 /plugin install bykai@bykai
 ```
 
-Lokalnie, podczas rozwijania wtyczki:
+Locally, while developing the plugin:
 
 ```bash
-claude --plugin-dir /ścieżka/do/bykai
+claude --plugin-dir /path/to/bykai
 ```
 
-Wymagania: Claude Code oraz Python 3.9+ (walidator dokumentów i hook izolacji testów; tylko biblioteka standardowa).
+Requirements: Claude Code and Python 3.9+ (document validator and test isolation hook; standard library only).
 
-## Komendy
+## Commands
 
-| Komenda | Co robi | Wynik |
-|---------|---------|-------|
-| `/bykai:status` | stan projektu w procesie, walidacja artefaktów, następny krok | — |
-| `/bykai:brainstorm <temat>` | ustrukturyzowana burza mózgów | `docs/brainstorm/BRAIN-*.md` |
-| `/bykai:prd` | dokument wymagań produktowych | `docs/prd.md` |
-| `/bykai:stack` | analiza i rekomendacja stosu technologicznego | `docs/tech-stack.md`, `docs/adr/` |
-| `/bykai:docs-init` | README i AGENTS.md dla nowego projektu | `README.md`, `AGENTS.md`, `CLAUDE.md` |
-| `/bykai:standards [obszar]` | architektura i konwencje per technologia, definiowane w projekcie | `docs/architecture.md`, `docs/standards/*.md` |
-| `/bykai:analyze-codebase` | analiza istniejącego projektu + README/AGENTS.md | `docs/codebase/analysis.md`, `README.md`, `AGENTS.md` |
-| `/bykai:db-plan` | asystent planowania bazy danych | `docs/database/db-plan.md` |
-| `/bykai:db-schema` | schemat bazy i migracje | migracje, `docs/database/schema.md` |
-| `/bykai:spec <źródła>` | wymagania biznesowe → specyfikacja funkcjonalna | `docs/specs/SPEC-NNN-*.md` |
-| `/bykai:tasks SPEC-NNN` | podział specyfikacji na zadania | `docs/tasks/TASK-NNN-*/task.md` |
-| `/bykai:analyze-task TASK-NNN` | pogłębiona analiza zadania | `analysis.md` |
-| `/bykai:plan-task TASK-NNN` | plan implementacji z kontraktami i DoD | `plan.md` |
-| `/bykai:implement TASK-NNN` | implementacja: RED → GREEN → REFACTOR → e2e → DoD | kod, testy, `dod-report.md` |
-| `/bykai:dod TASK-NNN` | weryfikacja Definition of Done | `dod-report.md` |
-| `/bykai:review-doc <artefakt>` | niezależna recenzja PRD/SPEC/planu | — |
+| Command | What it does | Output |
+|---------|--------------|--------|
+| `/bykai:status` | project state in the process, artifact validation, next step | — |
+| `/bykai:brainstorm <topic>` | structured brainstorming | `docs/brainstorm/BRAIN-*.md` |
+| `/bykai:prd` | product requirements document | `docs/prd.md` |
+| `/bykai:stack` | technology stack analysis and recommendation | `docs/tech-stack.md`, `docs/adr/` |
+| `/bykai:docs-init` | README and AGENTS.md for a new project | `README.md`, `AGENTS.md`, `CLAUDE.md` |
+| `/bykai:standards-init [area]` | architecture and per-technology conventions, defined in the project | `docs/architecture.md`, `docs/standards/*.md` |
+| `/bykai:analyze-codebase` | analysis of an existing project + README/AGENTS.md | `docs/codebase/analysis.md`, `README.md`, `AGENTS.md` |
+| `/bykai:db-plan` | database planning assistant | `docs/database/db-plan.md` |
+| `/bykai:db-schema` | database schema and migrations | migrations, `docs/database/schema.md` |
+| `/bykai:spec <sources>` | business requirements → functional specification | `docs/specs/SPEC-NNN-*.md` |
+| `/bykai:tasks SPEC-NNN` | breaking a specification down into tasks | `docs/tasks/TASK-NNN-*/task.md` |
+| `/bykai:analyze-task TASK-NNN` | in-depth task analysis | `analysis.md` |
+| `/bykai:plan-task TASK-NNN` | implementation plan with contracts and DoD | `plan.md` |
+| `/bykai:implement TASK-NNN` | implementation: RED → GREEN → REFACTOR → e2e → review → DoD | code, tests, review reports, `implementation-notes.md`, `dod-report.md` |
+| `/bykai:review TASK-NNN` | code review + security review loop (HIGH/MEDIUM fixed, LOW noted, max 3 rounds) | `review-code.md`, `review-security.md`, `implementation-notes.md` |
+| `/bykai:dod TASK-NNN` | Definition of Done verification | `dod-report.md` |
+| `/bykai:review-doc <artifact>` | independent review of a PRD/SPEC/plan | — |
 
-## Skille
+## Skills
 
-| Skill | Rola |
+| Skill | Role |
 |-------|------|
-| `delivery-process` | **zasady całego procesu**: fazy, artefakty, ID i śledzalność, statusy i bramki, schematy dokumentów, walidator |
-| `project-standards` | architektura i konwencje technologiczne definiowane **w projekcie** (zakresy, pierwszeństwo, odkrywanie przez agentów) |
-| `engineering-principles` | domyślne, niezależne od technologii zasady implementacji i architektury |
-| `testing-strategy` | kiedy TDD, testy ze specyfikacji i kontraktów, izolacja agenta testów, kiedy e2e |
-| `code-delivery` | gałęzie, commity, PR, przegląd kodu, Definition of Done |
-| `brainstorming`, `prd-authoring`, `tech-stack-analysis`, `project-docs`, `codebase-analysis`, `database-design` | faza odkrywania |
-| `spec-authoring`, `task-breakdown` | specyfikacja i dekompozycja |
-| `task-analysis`, `implementation-planning`, `tdd-implementation` | realizacja zadania |
+| `delivery-process` | **rules of the whole process**: phases, artifacts, IDs and traceability, statuses and gates, document schemas, validator |
+| `standards-init` | architecture and technology conventions defined **in the project** (scopes, precedence, discovery by agents) |
+| `engineering-principles` | default, technology-agnostic implementation and architecture principles |
+| `testing-strategy` | when to use TDD, tests from the specification and contracts, test agent isolation, when to use e2e |
+| `code-delivery` | branches, commits, PRs, code review, Definition of Done |
+| `brainstorming`, `prd-authoring`, `tech-stack-analysis`, `project-docs`, `codebase-analysis`, `database-design` | discovery phase |
+| `spec-authoring`, `task-breakdown` | specification and decomposition |
+| `implementation-review` | post-implementation code + security review loop, severity HIGH/MEDIUM/LOW, max 3 fix rounds |
+| `task-analysis`, `implementation-planning`, `tdd-implementation` | task delivery |
 
-## Agenci
+## Agents
 
-| Agent | Odpowiedzialność |
-|-------|------------------|
-| `brainstorm-facilitator` | generowanie i ocena opcji, zapis sesji |
+| Agent | Responsibility |
+|-------|----------------|
+| `brainstorm-facilitator` | generating and evaluating options, writing up the session |
 | `product-manager` | PRD |
-| `tech-stack-analyst` | stos technologiczny, ADR |
-| `codebase-analyst` | analiza istniejącego kodu |
+| `tech-stack-analyst` | technology stack, ADRs |
+| `codebase-analyst` | analysis of existing code |
 | `docs-writer` | README.md, AGENTS.md |
-| `database-architect` | plan bazy, schemat, migracje |
-| `spec-writer` | specyfikacje funkcjonalne |
-| `task-planner` | podział na zadania |
-| `task-analyst` | analiza zadania |
-| `implementation-planner` | plan implementacji i kontrakty |
-| `contract-test-writer` | testy unit/integration **tylko z kontraktów i specyfikacji** |
-| `e2e-test-writer` | czarnoskrzynkowe testy e2e ze scenariuszy specyfikacji |
-| `implementer` | kod produkcyjny (nie modyfikuje testów) |
-| `quality-gate` | niezależna weryfikacja DoD z dowodami |
-| `artifact-reviewer` | krytyczna recenzja artefaktów |
+| `database-architect` | database plan, schema, migrations |
+| `spec-writer` | functional specifications |
+| `task-planner` | task breakdown |
+| `task-analyst` | task analysis |
+| `implementation-planner` | implementation plan and contracts |
+| `contract-test-writer` | unit/integration tests **only from contracts and the specification** |
+| `e2e-test-writer` | black-box e2e tests from specification scenarios |
+| `implementer` | production code (does not modify tests) |
+| `code-reviewer` | code review: SPEC/contract conformance, test integrity, architecture, standards, quality |
+| `security-reviewer` | security review: threat model, OWASP-oriented checks, dependency audit |
+| `quality-gate` | independent DoD verification with evidence |
+| `artifact-reviewer` | critical review of artifacts |
 
-## Kluczowe zasady
+## Key principles
 
-- **Specyfikacja jest źródłem prawdy.** Śledzalność `REQ → FR → AC → TASK → test`; każdy test wskazuje AC, które weryfikuje (`[AC-001.2]`).
-- **Testy z kontraktów.** Plan zadania definiuje kontrakty: sygnatury, typy, semantykę błędów i schematy API. Agent testów zna tylko kontrakty i specyfikację. Testy powstają przed implementacją. Hook `test_isolation_guard.py` blokuje agentowi testów dostęp do plików implementacji, dopóki istnieje `.bykai/test-isolation.json`.
-- **TDD, gdy uzasadnione.** Obowiązkowe dla logiki biznesowej, publicznych API i poprawek błędów. Pomijane dla dokumentacji, konfiguracji i drobnych zmian, zawsze z uzasadnieniem w planie.
-- **E2E dla dużych i ważnych funkcji.** Wymagane dla ścieżek krytycznych, przepływów między modułami oraz obszarów pieniędzy, uprawnień i danych.
-- **DoD = ogólne DoD + DoD zadania.** Zadanie wymaga przechodzących testów (unit, e2e), lintu, typechecku i buildu, pokrycia wszystkich AC oraz spełnienia kluczowych wymagań implementacyjnych z planu. Raport sporządza `quality-gate`.
-- **Standardy na poziomie projektu.** bykai nie narzuca technologii. Architektura (`docs/architecture.md`) i konwencje per technologia (`docs/standards/*.md`, każdy z zakresem ścieżek) żyją w projekcie i mają pierwszeństwo przed zasadami domyślnymi. AGENTS.md je indeksuje, plan zadania wskazuje obowiązujące standardy, agenci dostają je w briefie, a `quality-gate` sprawdza zgodność.
-- **Bramki z udziałem człowieka.** PRD, SPEC i plan zatwierdza człowiek. Poziom autonomii ustawia się w AGENTS.md projektu.
+- **The specification is the source of truth.** Traceability `REQ → FR → AC → TASK → test`; every test names the AC it verifies (`[AC-001.2]`).
+- **Tests from contracts.** The task plan defines contracts: signatures, types, error semantics and API schemas. The test agent knows only the contracts and the specification. Tests are written before the implementation. The `test_isolation_guard.py` hook blocks the test agent's access to implementation files while `.bykai/test-isolation.json` exists.
+- **TDD when justified.** Mandatory for business logic, public APIs and bug fixes. Skipped for documentation, configuration and minor changes, always with a rationale in the plan.
+- **E2E for large and important features.** Required for critical paths, cross-module flows, and areas involving money, permissions and data.
+- **Review before the DoD.** Every task gets a code review and a security review. Each report has an overall assessment and findings graded HIGH/MEDIUM/LOW. HIGH and MEDIUM must be fixed; LOW is recorded in `implementation-notes.md`. At most 3 fix rounds — anything still open is escalated and listed in the final summary to the human.
+- **DoD = general DoD + task DoD.** A task requires passing tests (unit, e2e), lint, typecheck and build, coverage of all AC, and fulfilment of the key implementation requirements from the plan. The report is produced by `quality-gate`.
+- **Project-level standards.** bykai does not impose technologies. The architecture (`docs/architecture.md`) and per-technology conventions (`docs/standards/*.md`, each with a path scope) live in the project and take precedence over the default principles. AGENTS.md indexes them, the task plan names the applicable standards, agents receive them in their brief, and `quality-gate` checks compliance.
+- **Human-in-the-loop gates.** The PRD, SPEC and plan are approved by a human. The autonomy level is set in the project's AGENTS.md.
+- **Language.** Communication with the human follows `communication_language` from the project's bykai configuration (default: `pl`, Polish); document prose follows `document_language` (default: `en`); headings, frontmatter, identifiers, code and commit messages are always English.
 
-## Schematy dokumentów
+## Document schemas
 
-Wszystkie artefakty mają frontmatter z polem `type` i obowiązkowe sekcje. Szablony: `skills/delivery-process/references/schemas/`, wypełniony przykład: `skills/delivery-process/references/examples/`. Walidacja:
+All artifacts have frontmatter with a `type` field and mandatory sections. Templates: `skills/delivery-process/references/schemas/`, a filled-in example: `skills/delivery-process/references/examples/`. Validation:
 
 ```bash
 python3 skills/delivery-process/scripts/validate_docs.py docs/ [--strict]
 ```
 
-## Rozwój wtyczki
+## Plugin development
 
-Zobacz [AGENTS.md](AGENTS.md). Testy:
+See [AGENTS.md](AGENTS.md). Tests:
 
 ```bash
 python3 -m unittest discover -s tests
 claude plugin validate .
 ```
+
+## License
+
+[MIT](LICENSE)

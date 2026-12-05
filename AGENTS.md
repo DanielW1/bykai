@@ -1,49 +1,50 @@
 # AGENTS.md
 
-Repozytorium wtyczki Claude Code **bykai**: uprzęży agentowej do budowania projektów od podstaw. Opis dla ludzi: [README.md](README.md).
+Repository of the **bykai** Claude Code plugin: an agent harness for building projects from scratch. Description for humans: [README.md](README.md).
 
-## Komendy
+## Commands
 
 ```bash
-python3 -m unittest discover -s tests                         # wszystkie testy
-python3 -m unittest tests.test_validate_docs                   # jeden moduł testów
+python3 -m unittest discover -s tests                         # all tests
+python3 -m unittest tests.test_validate_docs                   # a single test module
 python3 skills/delivery-process/scripts/validate_docs.py skills/delivery-process/references/ --strict
-claude plugin validate .                                       # walidacja manifestów i komponentów
-claude --plugin-dir .                                          # uruchomienie Claude Code z lokalną wtyczką
+claude plugin validate .                                       # validate manifests and components
+claude --plugin-dir .                                          # run Claude Code with the local plugin
 ```
 
-## Struktura
+## Structure
 
 ```
-.claude-plugin/plugin.json        manifest wtyczki (name, version, description)
-.claude-plugin/marketplace.json   marketplace z jedną wtyczką (source: ./)
-skills/<nazwa>/SKILL.md           skille; materiały pomocnicze w references/, skrypty w scripts/
-skills/delivery-process/          konstytucja procesu + schematy (references/schemas/, schemas.json),
-                                  przykłady (references/examples/), walidator (scripts/validate_docs.py)
-agents/<nazwa>.md                 subagenci (frontmatter: name, description, tools, model, skills)
-commands/<nazwa>.md               komendy /bykai:<nazwa> (frontmatter: description, argument-hint)
-hooks/hooks.json                  hook PreToolUse izolacji testów
-hooks/test_isolation_guard.py     implementacja hooka
-tests/                            testy unittest (walidator, hook, spójność wtyczki)
+.claude-plugin/plugin.json        plugin manifest (name, version, description)
+.claude-plugin/marketplace.json   marketplace with a single plugin (source: ./)
+skills/<name>/SKILL.md            skills; supporting material in references/, scripts in scripts/
+skills/delivery-process/          process constitution + schemas (references/schemas/, schemas.json),
+                                  examples (references/examples/), validator (scripts/validate_docs.py)
+agents/<name>.md                  subagents (frontmatter: name, description, tools, model, skills)
+commands/<name>.md                /bykai:<name> commands (frontmatter: description, argument-hint)
+hooks/hooks.json                  PreToolUse test isolation hook
+hooks/test_isolation_guard.py     hook implementation
+LICENSE                           MIT
+tests/                            unittest tests (validator, hook, plugin consistency)
 ```
 
-## Zasady zmian
+## Change rules
 
-- **Język treści: polski.** Identyfikatory, nazwy plików i pola frontmattera po angielsku (`status: approved`).
-- **Jedno źródło prawdy.** Reguły procesu są w `delivery-process`, testów w `testing-strategy`, architektury w `engineering-principles`, dostarczania i DoD w `code-delivery`. Pozostałe skille, agenci i komendy odwołują się do nich i nie powtarzają ich treści.
-- **Podział ról.** Komendy orkiestrują: prowadzą dialog z człowiekiem i delegują pracę do agentów. Agenci wykonują jedną rolę i nie rozmawiają z człowiekiem; brakujące informacje zwracają jako pytania. Skille opisują metodę.
-- **Zmiana schematu dokumentu** wymaga zmiany w trzech miejscach naraz: szablonu w `references/schemas/<typ>.md`, definicji w `references/schemas.json` i, jeśli trzeba, przykładu w `references/examples/`. Testy pilnują spójności szablonów i przykładów ze schematem.
-- **Nowy skill, agent lub komenda:**
-  - nazwa pliku lub katalogu musi być równa polu `name`,
-  - `description` mówi, co komponent robi i kiedy go użyć,
-  - agenci deklarują `skills:` wyłącznie z istniejących skilli,
-  - komendy odwołują się do istniejących agentów i komend.
-  Pilnuje tego `tests/test_plugin_structure.py`.
-- **Ścieżki do plików wtyczki** w treści skilli i komend zapisuj jako `${CLAUDE_PLUGIN_ROOT}/...`. Linki względne są dopuszczalne tylko w obrębie katalogu skilla.
-- **Skrypty:** Python 3.9+, wyłącznie biblioteka standardowa. Każdy skrypt ma testy w `tests/`.
-- **Wersjonowanie:** SemVer w `.claude-plugin/plugin.json`. Zmiana schematu dokumentów niekompatybilna wstecz podbija wersję minor (przed 1.0) i trafia do opisu zmian.
+- **Content language: English** for all harness content (skills, agents, commands, templates, scripts). The harness talks to the human in the project's `communication_language` (default Polish).
+- **Single source of truth.** Process rules live in `delivery-process`, testing rules in `testing-strategy`, architecture in `engineering-principles`, delivery and DoD in `code-delivery`. Other skills, agents and commands refer to them and do not repeat their content.
+- **Separation of roles.** Commands orchestrate: they run the dialogue with the human and delegate work to agents. Agents perform a single role and do not talk to the human; they return missing information as questions. Skills describe the method.
+- **Changing a document schema** requires changes in three places at once: the template in `references/schemas/<type>.md`, the definition in `references/schemas.json` and, if needed, the example in `references/examples/`. Tests keep the templates and examples consistent with the schema.
+- **New skill, agent or command:**
+  - the file or directory name must equal the `name` field,
+  - `description` says what the component does and when to use it,
+  - agents declare `skills:` only from existing skills,
+  - commands refer to existing agents and commands.
+  This is enforced by `tests/test_plugin_structure.py`.
+- **Paths to plugin files** in the content of skills and commands are written as `${CLAUDE_PLUGIN_ROOT}/...`. Relative links are allowed only within a skill's directory.
+- **Scripts:** Python 3.9+, standard library only. Every script has tests in `tests/`.
+- **Versioning:** SemVer in `.claude-plugin/plugin.json`. A backward-incompatible change to the document schema bumps the minor version (before 1.0) and goes into the changelog.
 
-## Proces w tym repozytorium
+## Process in this repository
 
-- Gałęzie, commity (Conventional Commits) i PR według `skills/code-delivery/SKILL.md`.
-- Przed commitem: testy, `claude plugin validate .` i walidator na `skills/delivery-process/references/`.
+- Branches, commits (Conventional Commits) and PRs according to `skills/code-delivery/SKILL.md`.
+- Before committing: tests, `claude plugin validate .` and the validator on `skills/delivery-process/references/`.

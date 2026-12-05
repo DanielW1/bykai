@@ -6,30 +6,30 @@ status: done             # draft | done
 recommendation: go       # go | go-with-conditions | split | blocked
 ---
 
-# Analiza TASK-001
+# Analysis TASK-001
 
-## Zrozumienie zadania
-<Własnymi słowami: co i dlaczego. Jakie AC/BR/NFR dotyczą zadania.>
+## Understanding of the task
+<In your own words: what and why. Which AC/BR/NFR apply to the task.>
 
-## Kontekst w kodzie
-| Obszar / plik | Rola | Czy zmieniany |
-|---------------|------|---------------|
+## Code context
+| Area / file | Role | Changed? |
+|-------------|------|----------|
 
-## Istniejące wzorce i konwencje
-<Jak podobne rzeczy są zrobione w projekcie; czego należy się trzymać.>
+## Existing patterns and conventions
+<How similar things are done in the project; what must be followed.>
 
-## Zależności i wpływ
-<Moduły, API, dane, migracje, inne zadania; kompatybilność wsteczna.>
+## Dependencies and impact
+<Modules, APIs, data, migrations, other tasks; backward compatibility.>
 
-## Przypadki brzegowe
-- <przypadek> → <oczekiwane zachowanie wg SPEC lub PYTANIE>
+## Edge cases
+- <case> → <expected behavior per SPEC or QUESTION>
 
-## Ryzyka
-| Ryzyko | Wpływ | Mitygacja |
-|--------|-------|-----------|
+## Risks
+| Risk | Impact | Mitigation |
+|------|--------|------------|
 
-## Luki w specyfikacji i pytania
-- [ ] <pytanie> (blokujące: tak/nie)
+## Specification gaps and questions
+- [ ] <question> (blocking: yes/no)
 
-## Rekomendacja
-<go / go-with-conditions / split (propozycja podziału) / blocked (dlaczego). Szacowany rozmiar.>
+## Recommendation
+<go / go-with-conditions / split (proposed split) / blocked (why). Estimated size.>

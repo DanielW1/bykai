@@ -1,43 +1,43 @@
 ---
 name: project-docs
-description: Generowanie i aktualizacja README.md (dla ludzi) oraz AGENTS.md (instrukcje dla agentów AI, z CLAUDE.md wskazującym na AGENTS.md) — zarówno dla nowego projektu (na podstawie PRD i stosu), jak i dla istniejącego (na podstawie analizy kodu). Używaj, gdy trzeba utworzyć, odświeżyć lub poprawić README albo AGENTS.md.
+description: Generates and updates README.md (for humans) and AGENTS.md (instructions for AI agents, with CLAUDE.md pointing to AGENTS.md) — both for a new project (based on the PRD and the stack) and for an existing one (based on code analysis). Use when README or AGENTS.md needs to be created, refreshed or corrected.
 ---
 
-# README.md i AGENTS.md
+# README.md and AGENTS.md
 
-## Podział odpowiedzialności
+## Division of responsibility
 
 | | README.md | AGENTS.md |
 |-|-----------|-----------|
-| Odbiorca | człowiek (nowy członek zespołu, użytkownik) | agent AI pracujący w repo |
-| Cel | zrozumieć, uruchomić, używać | pracować poprawnie bez zgadywania |
-| Ton | opisowy, zwięzły | rozkazujący, precyzyjny, sprawdzalny |
-| Treść | czym jest projekt, jak uruchomić, jak współtworzyć | dokładne komendy, struktura, konwencje, zakazy, proces |
+| Audience | a human (new team member, user) | an AI agent working in the repo |
+| Purpose | understand, run, use | work correctly without guessing |
+| Tone | descriptive, concise | imperative, precise, verifiable |
+| Content | what the project is, how to run it, how to contribute | exact commands, structure, conventions, prohibitions, process |
 
-`CLAUDE.md` zawiera tylko linię `@AGENTS.md` (plus ewentualne uwagi specyficzne dla Claude), żeby uniknąć duplikacji.
+`CLAUDE.md` contains only the line `@AGENTS.md` (plus any Claude-specific notes) to avoid duplication.
 
-## Tryby
+## Modes
 
-### A. Nowy projekt (`/bykai:docs-init`)
-Wejście: `docs/prd.md`, `docs/tech-stack.md`, `docs/adr/*`, `docs/database/*` (jeśli są). Komendy (install, dev, test, lint, build) wyprowadź ze stosu; jeśli projekt nie ma jeszcze kodu — oznacz komendy jako planowane (`<!-- do potwierdzenia po scaffoldingu -->`) i zaproponuj zadanie scaffoldingu.
+### A. New project (`/bykai:docs-init`)
+Input: `docs/prd.md`, `docs/tech-stack.md`, `docs/adr/*`, `docs/database/*` (if present). Derive the commands (install, dev, test, lint, build) from the stack; if the project has no code yet, mark the commands as planned (`<!-- to be confirmed after scaffolding -->`) and propose a scaffolding task.
 
-### B. Istniejący projekt (`/bykai:analyze-codebase`)
-Wejście: `docs/codebase/analysis.md` (skill `codebase-analysis`). **Każda komenda w AGENTS.md musi być zweryfikowana** — znaleziona w `package.json`/`Makefile`/`pyproject.toml`/CI i, jeśli to bezpieczne, uruchomiona. Nie wymyślaj komend. Jeśli README/AGENTS.md już istnieją — aktualizuj, zachowując wartościową treść autorów; pokaż różnice.
+### B. Existing project (`/bykai:analyze-codebase`)
+Input: `docs/codebase/analysis.md` (skill `codebase-analysis`). **Every command in AGENTS.md must be verified** — found in `package.json`/`Makefile`/`pyproject.toml`/CI and, if safe, run. Do not invent commands. If README/AGENTS.md already exist, update them while preserving the authors' valuable content; show the differences.
 
-### C. Standardy (`/bykai:standards`)
-Tworzenie `docs/architecture.md` i `docs/standards/*.md` według skilla `project-standards`, aktualizacja indeksu w AGENTS.md. W trybach A i B zaproponuj ten krok, jeśli standardów brak.
+### C. Standards (`/bykai:standards-init`)
+Create `docs/architecture.md` and `docs/standards/*.md` following the `standards-init` skill, and update the index in AGENTS.md. In modes A and B, propose this step if there are no standards.
 
-## Szablony
+## Templates
 - README: [references/readme-template.md](references/readme-template.md)
 - AGENTS.md: [references/agents-md-template.md](references/agents-md-template.md)
 
-## Zasady pisania AGENTS.md
+## Rules for writing AGENTS.md
 
-1. **Komendy na początku**, w blokach kodu, dokładnie takie, jakie należy uruchomić (w tym uruchomienie pojedynczego testu).
-2. **Konkret zamiast ogólników**: „Testy w `tests/unit/<moduł>/test_*.py`, fixture'y w `tests/conftest.py`” zamiast „pisz dobre testy”.
-3. **Zakazy z powodem**: „Nie edytuj `src/generated/` — generowane przez `make codegen`”.
-4. **Odwołania zamiast kopiowania** — linkuj do `docs/`, ADR i skilli bykai zamiast przepisywać ich treść.
-5. **Sekcja `## Standardy projektu`** — indeks `docs/architecture.md` i `docs/standards/*` z zakresem (format w skillu `project-standards`). AGENTS.md nie powiela treści standardów — tylko je indeksuje.
-6. **Sekcja `## Konfiguracja bykai`** z wartościami dla uprzęży (komendy testów, e2e, lint, typecheck, próg pokrycia, autonomia) — patrz `delivery-process/references/artifacts.md`.
-7. Zwięzłość: AGENTS.md czytany jest w każdej sesji — celuj w ≤ 200 linii; szczegóły w `docs/`.
-8. Po zapisie: sprawdź, czy wszystkie ścieżki i komendy istnieją (Glob/Bash), i popraw rozbieżności.
+1. **Commands first**, in code blocks, exactly as they must be run (including running a single test).
+2. **Specifics instead of generalities**: "Tests in `tests/unit/<module>/test_*.py`, fixtures in `tests/conftest.py`" instead of "write good tests".
+3. **Prohibitions with a reason**: "Do not edit `src/generated/` — generated by `make codegen`".
+4. **References instead of copying** — link to `docs/`, ADRs and bykai skills instead of rewriting their content.
+5. **A `## Project standards` section** — an index of `docs/architecture.md` and `docs/standards/*` with their scope (format in the `standards-init` skill). AGENTS.md does not duplicate the content of the standards — it only indexes them.
+6. **A `## bykai configuration` section** with values for the harness (test, e2e, lint and typecheck commands, coverage threshold, autonomy, communication and document languages) — see `delivery-process/references/artifacts.md`.
+7. Brevity: AGENTS.md is read in every session — aim for ≤ 200 lines; details go in `docs/`.
+8. After writing: check that all paths and commands exist (Glob/Bash) and fix any discrepancies.

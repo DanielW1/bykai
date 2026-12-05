@@ -1,34 +1,34 @@
 ---
 name: spec-authoring
-description: Przekuwanie dokumentów analizy wymagań biznesowych (notatki, BRD, e-maile, transkrypcje, PRD) na specyfikację funkcjonalną SPEC-NNN — ekstrakcja wymagań REQ, wymagania funkcjonalne FR z kryteriami akceptacji Given/When/Then, reguły biznesowe, NFR, przypadki brzegowe, scenariusze e2e i macierz śledzenia. Używaj przy tworzeniu lub aktualizacji specyfikacji w docs/specs/.
+description: Turning business requirements analysis documents (notes, BRDs, e-mails, transcripts, PRDs) into a SPEC-NNN functional specification — extracting REQ requirements, FR functional requirements with Given/When/Then acceptance criteria, business rules, NFRs, edge cases, e2e scenarios and the traceability matrix. Use when creating or updating specifications in docs/specs/.
 ---
 
-# Tworzenie specyfikacji funkcjonalnej
+# Writing a functional specification
 
-Specyfikacja opisuje **obserwowalne zachowanie systemu** — wystarczająco precyzyjnie, by na jej podstawie (bez znajomości kodu) napisać testy. Nie opisuje implementacji.
+A specification describes **observable system behavior** — precisely enough that tests can be written from it (without knowing the code). It does not describe implementation.
 
-## Przebieg
+## Workflow
 
-1. **Wejście**: dokumenty z `docs/requirements/` lub wskazane przez użytkownika (PDF, DOCX, MD, notatki), `docs/prd.md`, słownik i istniejące SPEC (by nie dublować i zachować numerację), `docs/database/db-plan.md`.
-2. **Ekstrakcja wymagań** — przejdź dokument po dokumencie i wypisz każde stwierdzenie wymagające (musi/powinien/może, reguły, liczby, wyjątki) jako `REQ-NNN` ze wskazaniem źródła (plik + sekcja/strona) i streszczeniem. Nic nie pomijaj; to, co poza zakresem, oznacz jako poza zakresem.
-3. **Analiza jakości wymagań** — dla każdego REQ sprawdź: jednoznaczność, kompletność, spójność z innymi REQ i PRD, testowalność, wykonalność. Wykryte problemy → **Otwarte pytania** (z informacją, które FR blokują) albo **Założenia** (gdy rozsądne domniemanie, wyraźnie oznaczone). Sprzeczności między źródłami zawsze jako pytanie.
-4. **Podział na specyfikacje** — jedna SPEC = jeden spójny obszar funkcjonalny (np. „Uwierzytelnianie”, „Koszyk”). Duży dokument → kilka SPEC. Obszar < 3 FR → dołącz do pokrewnej SPEC.
-5. **Wymagania funkcjonalne** `FR-NNN` — każde opisuje **jedno zachowanie**, w formie „System MUSI/POWINIEN ...”, ze źródłem (REQ) i priorytetem MoSCoW.
-6. **Kryteria akceptacji** `AC-NNN.k` (numer FR + kolejny) w formacie Given/When/Then:
-   - co najmniej jedno AC dla ścieżki pozytywnej i jedno dla błędu/brzegu na każde FR typu Must,
-   - konkretne dane w przykładach (wartości graniczne z reguł: „5 nieudanych prób”, „kwota 0,00”),
-   - Then opisuje **obserwowalny** rezultat (odpowiedź, stan widoczny przez API/UI, zdarzenie), nie stan wewnętrzny.
-7. **Reguły biznesowe** `BR-NNN` — formuły, limity, warunki; wskaż FR, których dotyczą.
-8. **NFR** `NFR-NNN` — mierzalne, ze sposobem weryfikacji.
-9. **Przypadki brzegowe i błędy** — tabela sytuacja → zachowanie → AC. Systematycznie: puste/maksymalne wartości, duplikaty, współbieżność, brak uprawnień, niedostępność zależności, strefy czasowe, idempotencja.
-10. **Scenariusze e2e** `E2E-n` — kluczowe ścieżki przechodzące przez wiele FR; ustaw `e2e: required` we frontmatterze zgodnie z regułami z `testing-strategy` §4.
-11. **Macierz śledzenia** REQ → FR → AC (kolumna TASK uzupełniana przy dekompozycji). Każdy REQ w zakresie musi mieć FR.
-12. **Zapis i walidacja**: `docs/specs/SPEC-NNN-<slug>.md` według schematu [spec](${CLAUDE_PLUGIN_ROOT}/skills/delivery-process/references/schemas/spec.md); walidator musi przejść. Status `review`.
-13. **Bramka**: przedstaw człowiekowi podsumowanie (liczba FR/AC, założenia, **otwarte pytania**) i poproś o odpowiedzi/akceptację. `approved` możliwe dopiero bez otwartych pytań `- [ ]` (walidator to sprawdza).
+1. **Input**: documents from `docs/requirements/` or ones pointed to by the user (PDF, DOCX, MD, notes), `docs/prd.md`, the glossary and existing SPECs (to avoid duplication and keep numbering), `docs/database/db-plan.md`.
+2. **Requirement extraction** — go through the documents one by one and list every requirement statement (must/should/may, rules, numbers, exceptions) as `REQ-NNN` with its source (file + section/page) and a summary. Skip nothing; mark what is out of scope as out of scope.
+3. **Requirement quality analysis** — for each REQ check: unambiguity, completeness, consistency with other REQs and the PRD, testability, feasibility. Problems found → **Open questions** (noting which FRs they block) or **Assumptions** (when a reasonable presumption exists, clearly marked). Contradictions between sources are always a question.
+4. **Splitting into specifications** — one SPEC = one coherent functional area (e.g. "Authentication", "Shopping cart"). A large document → several SPECs. An area with < 3 FRs → merge it into a related SPEC.
+5. **Functional requirements** `FR-NNN` — each describes **one behavior**, in the form "The system MUST/SHOULD ...", with its source (REQ) and MoSCoW priority.
+6. **Acceptance criteria** `AC-NNN.k` (FR number + sequence) in Given/When/Then format:
+   - at least one AC for the happy path and one for an error/edge case for every Must FR,
+   - concrete data in examples (boundary values from rules: "5 failed attempts", "amount 0.00"),
+   - Then describes an **observable** result (a response, state visible through the API/UI, an event), not internal state.
+7. **Business rules** `BR-NNN` — formulas, limits, conditions; name the FRs they apply to.
+8. **NFR** `NFR-NNN` — measurable, with a verification method.
+9. **Edge cases and errors** — a table situation → behavior → AC. Systematically: empty/maximum values, duplicates, concurrency, missing permissions, unavailable dependencies, time zones, idempotency.
+10. **End-to-end scenarios** `E2E-n` — key paths spanning multiple FRs; set `e2e: required` in the frontmatter according to the rules in `testing-strategy` §4.
+11. **Traceability matrix** REQ → FR → AC (the TASK column is filled in during breakdown). Every in-scope REQ must have an FR.
+12. **Save and validate**: `docs/specs/SPEC-NNN-<slug>.md` according to the [spec](${CLAUDE_PLUGIN_ROOT}/skills/delivery-process/references/schemas/spec.md) schema; the validator must pass. Status `review`.
+13. **Gate**: present the human with a summary (number of FRs/ACs, assumptions, **open questions**) and ask for answers/approval. `approved` is possible only with no open `- [ ]` questions (the validator checks this).
 
-## Zasady pisania
+## Writing rules
 
-- Język słownika — te same pojęcia zawsze tymi samymi słowami; nowe pojęcie → do słownika.
-- Słowa zakazane bez kryterium: „szybko”, „łatwo”, „intuicyjnie”, „odpowiednio”, „itp.”, „wszystkie możliwe”.
-- Nie opisuj UI piksel po pikselu ani technologii; opisz informację i zachowanie.
-- Aktualizacja zatwierdzonej SPEC: nowa wersja, wpis w historii zmian, ID nie są używane ponownie, zmienione FR oznacz w historii.
+- Glossary language — the same concepts always in the same words; a new concept → into the glossary.
+- Words forbidden without a criterion: "fast", "easy", "intuitive", "appropriate", "etc.", "all possible".
+- Do not describe the UI pixel by pixel or the technology; describe information and behavior.
+- Updating an approved SPEC: new version, an entry in the change history, IDs are never reused, changed FRs are marked in the history.
