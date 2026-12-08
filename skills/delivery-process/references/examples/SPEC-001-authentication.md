@@ -82,7 +82,9 @@ The user logs in with an email address and password. Delivers goal G-02 (account
 | NFR-001 | Security | Passwords stored as an argon2id hash | code review + integration test |
 
 ## Data model (conceptual)
-Account: email, password hash, failed attempts counter, locked until (optional). See docs/database/db-plan.md.
+**Data impact:** new
+
+Account: email (FR-001), password hash (FR-001, NFR-001), failed attempts counter (FR-002, BR-001), locked until — optional (FR-002). Covered by docs/database/db-plan.md.
 
 ## Interfaces and integrations
 `POST /auth/login` — input: email, password; output: token or error `INVALID_CREDENTIALS` / `ACCOUNT_LOCKED`.

@@ -13,6 +13,7 @@ Show the project state in the bykai process. Narrowing (empty = the whole projec
    - tasks: count by status, `blocked` tasks with the reason, tasks ready to work on (dependencies met),
    - tasks in progress/review: review verdicts and rounds (`review-code.md`, `review-security.md`), open HIGH/MEDIUM findings, DoD result,
    - AC coverage by tasks (AC without a TASK),
+   - data model coverage: SPECs with `**Data impact:** new|changed` not listed in `docs/database/db-plan.md` `specs:` (the validator reports them) → propose `/bykai:db-plan update`,
    - blocking open questions,
    - **the recommended next step** — a specific command.
 Do not modify any files.

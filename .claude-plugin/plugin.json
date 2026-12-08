@@ -1,6 +1,6 @@
 {
   "name": "bykai",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Agent harness for building projects from scratch: brainstorming, PRD, tech stack, README/AGENTS.md, project standards, database design, functional specs, task breakdown, analysis, planning, TDD implementation with contract-only test writers, code and security review, and a Definition of Done gate.",
   "author": {
     "name": "DanielW1"

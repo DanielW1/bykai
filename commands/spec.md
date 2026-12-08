@@ -11,6 +11,6 @@ Create (or update) a functional specification. Sources/area: $ARGUMENTS
 4. Delegate the review of each SPEC to the `artifact-reviewer` agent; pass HIGH/MEDIUM issues to `spec-writer` for fixing (max 2 rounds).
 5. Present to the human: the list of SPECs, the number of FR/AC, assumptions and grouped **open questions**. Collect the answers and pass them to `spec-writer` to incorporate.
 6. When there are no open questions and the human approves, set `status: approved` and run the validator.
-7. Next step: `/bykai:tasks SPEC-NNN`.
+7. Next step: if a SPEC declares `**Data impact:** new` or `changed` → `/bykai:db-plan update SPEC-NNN` first; then `/bykai:tasks SPEC-NNN`.
 
 Communicate with the user in the project's `communication_language` (bykai configuration in AGENTS.md; default: Polish).

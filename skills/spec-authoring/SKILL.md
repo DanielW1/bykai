@@ -21,10 +21,11 @@ A specification describes **observable system behavior** — precisely enough th
 7. **Business rules** `BR-NNN` — formulas, limits, conditions; name the FRs they apply to.
 8. **NFR** `NFR-NNN` — measurable, with a verification method.
 9. **Edge cases and errors** — a table situation → behavior → AC. Systematically: empty/maximum values, duplicates, concurrency, missing permissions, unavailable dependencies, time zones, idempotency.
-10. **End-to-end scenarios** `E2E-n` — key paths spanning multiple FRs; set `e2e: required` in the frontmatter according to the rules in `testing-strategy` §4.
-11. **Traceability matrix** REQ → FR → AC (the TASK column is filled in during breakdown). Every in-scope REQ must have an FR.
-12. **Save and validate**: `docs/specs/SPEC-NNN-<slug>.md` according to the [spec](${CLAUDE_PLUGIN_ROOT}/skills/delivery-process/references/schemas/spec.md) schema; the validator must pass. Status `review`.
-13. **Gate**: present the human with a summary (number of FRs/ACs, assumptions, **open questions**) and ask for answers/approval. `approved` is possible only with no open `- [ ]` questions (the validator checks this).
+10. **Data model (conceptual)** — list the stored data the FRs/BRs need (entities and attributes in glossary terms, each with the FR/BR that needs it), compare with `docs/database/db-plan.md` and declare `**Data impact:** none | new | changed`. `new`/`changed` → the data model must be updated (`/bykai:db-plan update`) before task breakdown.
+11. **End-to-end scenarios** `E2E-n` — key paths spanning multiple FRs; set `e2e: required` in the frontmatter according to the rules in `testing-strategy` §4.
+12. **Traceability matrix** REQ → FR → AC (the TASK column is filled in during breakdown). Every in-scope REQ must have an FR.
+13. **Save and validate**: `docs/specs/SPEC-NNN-<slug>.md` according to the [spec](${CLAUDE_PLUGIN_ROOT}/skills/delivery-process/references/schemas/spec.md) schema; the validator must pass. Status `review`.
+14. **Gate**: present the human with a summary (number of FRs/ACs, data impact, assumptions, **open questions**) and ask for answers/approval. `approved` is possible only with no open `- [ ]` questions (the validator checks this).
 
 ## Writing rules
 

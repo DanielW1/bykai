@@ -34,6 +34,7 @@ class Result:
     doc_type: str | None = None
     errors: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
+    parsed: tuple | None = None
 
 
 # --------------------------------------------------------------------------- parsing
@@ -224,6 +225,17 @@ def check_approved_without_blocking_findings(fm, sections, res: Result) -> None:
         res.errors.append("verdict: escalated is allowed only after round 3")
 
 
+def check_entities_have_source(fm, sections, res: Result) -> None:
+    body = section(sections, "Entities")
+    parts = re.split(r"^###\s+(.+?)\s*$", body, flags=re.MULTILINE)
+    for name, content in zip(parts[1::2], parts[2::2]):
+        if PLACEHOLDER_RE.fullmatch(name.strip()):
+            continue
+        m = re.search(r"\*\*Source:\*\*(.*)", content)
+        if not m or not re.search(r"(US|FR|BR|NFR)-\d{3}", m.group(1)):
+            res.errors.append(f"Entity '{name}': missing '**Source:**' with the requirements (US/FR/BR/NFR) that need it")
+
+
 CHECKS = {
     "fr_has_ac": check_fr_has_ac,
     "ac_has_gwt": check_ac_has_gwt,
@@ -234,7 +246,29 @@ CHECKS = {
     "scope_not_empty": check_scope_not_empty,
     "review_findings_valid": check_review_findings_valid,
     "approved_without_blocking_findings": check_approved_without_blocking_findings,
+    "entities_have_source": check_entities_have_source,
 }
+
+
+# --------------------------------------------------------------------------- cross-document checks
+
+def cross_check(docs: list[tuple[Result, dict, dict]]) -> None:
+    """Checks that need several documents (directory mode): data model coverage of specs."""
+    covered = set()
+    plans = []
+    for res, fm, _ in docs:
+        if res.doc_type == "db-plan":
+            plans.append(res)
+            covered.update(fm.get("specs") or [])
+    for res, fm, sections in docs:
+        if res.doc_type != "spec" or fm.get("status") not in ("approved", "review"):
+            continue
+        m = re.search(r"\*\*Data impact:\*\*\s*(none|new|changed)\b", section(sections, "Data model (conceptual)"))
+        if m and m.group(1) != "none" and fm.get("id") not in covered:
+            where = plans[0].path if plans else "docs/database/db-plan.md (missing)"
+            res.warnings.append(
+                f"{fm.get('id')} has data impact '{m.group(1)}' but {where} does not list it in 'specs' — run /bykai:db-plan update"
+            )
 
 
 # --------------------------------------------------------------------------- validation
@@ -305,6 +339,7 @@ def validate_text(text: str, path: Path, schemas: dict, require_type: bool = Tru
 
     for check in schema.get("checks", []):
         CHECKS[check](fm, sections, res)
+    res.parsed = (fm, sections)
     return res
 
 
@@ -338,6 +373,8 @@ def main(argv: list[str] | None = None) -> int:
         res = validate_text(path.read_text(encoding="utf-8"), path, schemas, require_type=explicit)
         if res is not None:
             results.append(res)
+
+    cross_check([(r, *r.parsed) for r in results if r.parsed is not None])
 
     failed = 0
     for res in results:

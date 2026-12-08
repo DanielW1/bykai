@@ -44,7 +44,7 @@ Requirements: Claude Code and Python 3.9+ (document validator and test isolation
 | `/bykai:docs-init` | README and AGENTS.md for a new project | `README.md`, `AGENTS.md`, `CLAUDE.md` |
 | `/bykai:standards-init [area]` | architecture and per-technology conventions, defined in the project | `docs/architecture.md`, `docs/standards/*.md` |
 | `/bykai:analyze-codebase` | analysis of an existing project + README/AGENTS.md | `docs/codebase/analysis.md`, `README.md`, `AGENTS.md` |
-| `/bykai:db-plan` | database planning assistant | `docs/database/db-plan.md` |
+| `/bykai:db-plan [update SPEC-NNN]` | data model assistant: derives the model from the PRD/specs (relational or NoSQL), traced to requirements; `update` brings it in line with new/changed specs | `docs/database/db-plan.md` |
 | `/bykai:db-schema` | database schema and migrations | migrations, `docs/database/schema.md` |
 | `/bykai:spec <sources>` | business requirements → functional specification | `docs/specs/SPEC-NNN-*.md` |
 | `/bykai:tasks SPEC-NNN` | breaking a specification down into tasks | `docs/tasks/TASK-NNN-*/task.md` |
@@ -78,7 +78,7 @@ Requirements: Claude Code and Python 3.9+ (document validator and test isolation
 | `tech-stack-analyst` | technology stack, ADRs |
 | `codebase-analyst` | analysis of existing code |
 | `docs-writer` | README.md, AGENTS.md |
-| `database-architect` | database plan, schema, migrations |
+| `database-architect` | data model (create/update, any paradigm), schema, migrations |
 | `spec-writer` | functional specifications |
 | `task-planner` | task breakdown |
 | `task-analyst` | task analysis |
@@ -97,6 +97,7 @@ Requirements: Claude Code and Python 3.9+ (document validator and test isolation
 - **Tests from contracts.** The task plan defines contracts: signatures, types, error semantics and API schemas. The test agent knows only the contracts and the specification. Tests are written before the implementation. The `test_isolation_guard.py` hook blocks the test agent's access to implementation files while `.bykai/test-isolation.json` exists.
 - **TDD when justified.** Mandatory for business logic, public APIs and bug fixes. Skipped for documentation, configuration and minor changes, always with a rationale in the plan.
 - **E2E for large and important features.** Required for critical paths, cross-module flows, and areas involving money, permissions and data.
+- **Requirements-driven data model.** Every SPEC declares its data impact (`none | new | changed`); the data model plan traces each entity, rule and index to US/FR/BR/NFR and lists the specs it covers. A spec that changes data cannot be broken into tasks until the model is updated — the validator and `/bykai:status` flag the gap.
 - **Review before the DoD.** Every task gets a code review and a security review. Each report has an overall assessment and findings graded HIGH/MEDIUM/LOW. HIGH and MEDIUM must be fixed; LOW is recorded in `implementation-notes.md`. At most 3 fix rounds — anything still open is escalated and listed in the final summary to the human.
 - **DoD = general DoD + task DoD.** A task requires passing tests (unit, e2e), lint, typecheck and build, coverage of all AC, and fulfilment of the key implementation requirements from the plan. The report is produced by `quality-gate`.
 - **Project-level standards.** bykai does not impose technologies. The architecture (`docs/architecture.md`) and per-technology conventions (`docs/standards/*.md`, each with a path scope) live in the project and take precedence over the default principles. AGENTS.md indexes them, the task plan names the applicable standards, agents receive them in their brief, and `quality-gate` checks compliance.

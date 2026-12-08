@@ -36,7 +36,7 @@ PHASE 0 — DISCOVERY (new project)
   /bykai:stack       → docs/tech-stack.md (+ docs/adr/ADR-NNN-*.md)
   /bykai:docs-init   → README.md, AGENTS.md, CLAUDE.md
   /bykai:standards-init   → docs/architecture.md, docs/standards/*.md (+ index in AGENTS.md)
-  /bykai:db-plan     → docs/database/db-plan.md
+  /bykai:db-plan     → docs/database/db-plan.md (data model from PRD/specs, traced to requirements)
   /bykai:db-schema   → docs/database/schema.md + schema/migration files in the code
 
 PHASE 0' — EXISTING PROJECT
@@ -45,6 +45,7 @@ PHASE 0' — EXISTING PROJECT
 PHASE 1 — SPECIFICATION
   docs/requirements/* (business input, any format)
   /bykai:spec        → docs/specs/SPEC-NNN-<slug>.md            [gate: status approved]
+  /bykai:db-plan update SPEC-NNN → db-plan.md covers the SPEC   [gate: when Data impact is new/changed]
 
 PHASE 2 — DECOMPOSITION
   /bykai:tasks       → docs/tasks/TASK-NNN-<slug>/task.md (many) + docs/tasks/README.md (index)
@@ -99,6 +100,7 @@ The validator checks the frontmatter (required fields, allowed values, ID format
 |----------|----------|------------------------|
 | PRD | `draft → review → approved` | `approved` before the specification |
 | SPEC | `draft → review → approved` (`superseded`) | `approved` before `/bykai:tasks` |
+| Data model (`db-plan.md`) | `draft → review → approved` | covers (in `specs:`) every SPEC with `**Data impact:** new/changed` before `/bykai:tasks` for that SPEC; `approved` before `/bykai:db-schema` |
 | TASK | `todo → analyzed → planned → in-progress → review → done` (`blocked`) | `planned` before implementation |
 | Plan | `draft → approved` | `approved` before `/bykai:implement` |
 | Review (code, security) | `changes-requested → approved` (`escalated` after round 3) | both `approved`, or `escalated` and reported, before the DoD |

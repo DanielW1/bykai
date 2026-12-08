@@ -7,7 +7,8 @@ description: Splitting an approved SPEC into TASK-NNN implementation tasks — v
 
 ## Preconditions
 - The SPEC has status `approved` (otherwise: stop and inform the human).
-- Read AGENTS.md, `docs/tech-stack.md`, `docs/tasks/README.md` (numbering is global — continue from the highest existing `TASK-NNN`).
+- Data model in sync: if the SPEC declares `**Data impact:** new|changed`, `docs/database/db-plan.md` must list the SPEC in `specs:` (otherwise stop and propose `/bykai:db-plan update SPEC-NNN`).
+- Read AGENTS.md, `docs/tech-stack.md`, `docs/database/db-plan.md`, `docs/tasks/README.md` (numbering is global — continue from the highest existing `TASK-NNN`).
 
 ## Breakdown rules
 
@@ -16,8 +17,9 @@ description: Splitting an approved SPEC into TASK-NNN implementation tasks — v
 3. **Completeness** — every AC from the SPEC is assigned to exactly one task. Every NFR and BR to at least one. Check this at the end with a table.
 4. **Independence** — minimize dependencies; declare them explicitly in `depends_on`. No cycles.
 5. **Ordering** — foundations → critical path (the most important user journeys, MVP Must) → Should → Could. Technically risky tasks early (or preceded by a `spike`).
-6. **Tests** — initial `tdd` according to the table in `testing-strategy` §3; `e2e: required` for the task that completes an `E2E-n` scenario from the SPEC (usually the last task of the path), or a separate e2e test task once the path is built.
-7. **Title** — verb + observable result ("Lock the account after 5 failed logins").
+6. **Data model changes** — when the SPEC changes stored data, plan the schema/migration work explicitly: either inside the first vertical slice that needs it, or as a separate `infra` task ("Migrate schema for SPEC-NNN") that the slices depend on; breaking changes follow the plan's expand → migrate → contract steps, possibly across several tasks.
+7. **Tests** — initial `tdd` according to the table in `testing-strategy` §3; `e2e: required` for the task that completes an `E2E-n` scenario from the SPEC (usually the last task of the path), or a separate e2e test task once the path is built.
+8. **Title** — verb + observable result ("Lock the account after 5 failed logins").
 
 ## Workflow
 

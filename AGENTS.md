@@ -25,6 +25,7 @@ commands/<name>.md                /bykai:<name> commands (frontmatter: descripti
 hooks/hooks.json                  PreToolUse test isolation hook
 hooks/test_isolation_guard.py     hook implementation
 LICENSE                           MIT
+CHANGELOG.md                      changes per version
 tests/                            unittest tests (validator, hook, plugin consistency)
 ```
 

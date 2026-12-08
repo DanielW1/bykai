@@ -60,7 +60,9 @@ e2e: required            # required | not-required — whether the area requires
 | NFR-001 | Performance | p95 response < 300 ms at 50 rps | load test |
 
 ## Data model (conceptual)
-<Entities and attributes relevant to this specification; reference to docs/database/db-plan.md.>
+**Data impact:** new      <!-- none | new | changed — does this spec add or change stored data? -->
+
+<Entities and attributes this specification needs, in glossary terms, with the FR/BR that need them; what is new or changed vs. docs/database/db-plan.md. With `none`: one sentence why.>
 
 ## Interfaces and integrations
 <Endpoints/commands/events at the behavior level: input, output, errors. No implementation details.>

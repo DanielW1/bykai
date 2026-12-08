@@ -152,6 +152,41 @@ class ReviewRules(unittest.TestCase):
         self.assertTrue(any("open HIGH/MEDIUM" in e for e in validate(text).errors))
 
 
+class DataModelRules(unittest.TestCase):
+    plan = (EXAMPLES / "database" / "db-plan.md").read_text(encoding="utf-8")
+    spec = (EXAMPLES / "SPEC-001-authentication.md").read_text(encoding="utf-8")
+
+    def test_entity_without_source_is_error(self):
+        broken = self.plan.replace("- **Source:** SPEC-001/FR-001, SPEC-001/FR-002, SPEC-001/BR-001, SPEC-001/NFR-001\n", "")
+        self.assertTrue(any("Entity 'Account'" in e for e in validate(broken).errors))
+
+    def test_traceability_and_paradigm_required(self):
+        broken = self.plan.replace("paradigm: relational", "paradigm: spreadsheet")
+        broken = broken.split("## Traceability")[0] + "## Traceability\nTODO\n\n## Open questions\nNone.\n\n## Change history\nNone.\n"
+        errors = validate(broken).errors
+        self.assertTrue(any("paradigm" in e for e in errors), errors)
+        self.assertTrue(any("Traceability" in e for e in errors), errors)
+
+    def test_spec_must_declare_data_impact(self):
+        broken = self.spec.replace("**Data impact:** new", "Data changes: some")
+        self.assertTrue(any("Data impact" in e for e in validate(broken).errors))
+
+    def test_cross_check_reports_uncovered_spec(self):
+        spec = vd.validate_text(self.spec, Path("spec.md"), SCHEMAS)
+        plan = vd.validate_text(self.plan.replace("specs: [SPEC-001]", "specs: [SPEC-002]"), Path("db-plan.md"), SCHEMAS)
+        vd.cross_check([(r, *r.parsed) for r in (spec, plan)])
+        self.assertTrue(any("SPEC-001" in w and "db-plan update" in w for w in spec.warnings), spec.warnings)
+
+    def test_cross_check_quiet_when_covered_or_no_impact(self):
+        spec = vd.validate_text(self.spec, Path("spec.md"), SCHEMAS)
+        plan = vd.validate_text(self.plan, Path("db-plan.md"), SCHEMAS)
+        vd.cross_check([(r, *r.parsed) for r in (spec, plan)])
+        self.assertEqual(spec.warnings, [])
+        none_spec = vd.validate_text(self.spec.replace("**Data impact:** new", "**Data impact:** none"), Path("s.md"), SCHEMAS)
+        vd.cross_check([(none_spec, *none_spec.parsed)])
+        self.assertEqual(none_spec.warnings, [])
+
+
 class Parsing(unittest.TestCase):
     def test_frontmatter_subset(self):
         fm, _ = vd.split_frontmatter("---\na: 1   # comment\nb: [x, y]\nc: []\nd: \"q # r\"\ne:\n  - p\n  - q\n---\n")
