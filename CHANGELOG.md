@@ -6,6 +6,7 @@ All notable changes to the bykai plugin. Versions follow SemVer; before 1.0 a ba
 
 ### Added
 - `--profile balanced|economy|quality|inherit` on every command that delegates to agents: overrides `model_profile` for one invocation or a whole pipeline run; stored in the run report's new optional `profile` field and kept on `--resume`.
+- README: "Project configuration" section with all configuration keys, profiles and how to change the model map.
 
 ## 0.5.0
 

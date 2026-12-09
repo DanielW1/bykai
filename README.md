@@ -109,6 +109,60 @@ Every run writes a report to `docs/runs/RUN-*.md` (stages, tasks, auto-decisions
 | `quality-gate` | independent DoD verification with evidence |
 | `artifact-reviewer` | critical review of artifacts |
 
+## Project configuration
+
+bykai reads its settings from a `## bykai configuration` section in the **project's** `AGENTS.md` (a `key: value` list). Every key is optional; missing keys use the defaults below. `/bykai:docs-init` and `/bykai:analyze-codebase` create the section for you.
+
+```markdown
+## bykai configuration
+
+- docs_dir: docs
+- autonomy: normal
+- run_mode: gated
+- model_profile: balanced
+- model_tool: claude-code
+- model_map: deep=opus, standard=sonnet, light=haiku
+- model_overrides: implementer=deep
+- test_command: npm test
+- e2e_command: npx playwright test
+- lint_command: npm run lint
+- typecheck_command: npx tsc --noEmit
+- coverage_threshold: 80
+- communication_language: pl
+- document_language: en
+```
+
+| Key | Default | Meaning |
+|-----|---------|---------|
+| `docs_dir` | `docs` | where process artifacts live |
+| `autonomy` | `normal` | `low` (ask after every artifact and commit), `normal` (human approves PRD, SPEC, plan), `high` (agent may approve the plan of a size S task and open a PR) |
+| `run_mode` | `gated` | default `--mode` of the pipeline commands: `step`, `gated`, `auto` |
+| `model_profile` | `balanced` | model profile, see below |
+| `model_tool` | `claude-code` | tool that runs the harness; selects the tier → model adapter |
+| `model_map` | adapter default | tier → model, e.g. `deep=opus, standard=sonnet, light=haiku` |
+| `model_overrides` | none | per-role tier, e.g. `implementer=deep, docs-writer=standard` |
+| `test_command`, `e2e_command`, `lint_command`, `typecheck_command` | from AGENTS.md | commands used by the agents and the DoD |
+| `coverage_threshold` | `80` | % line coverage required for changed domain code |
+| `communication_language` | `pl` | language for talking to the human |
+| `document_language` | `en` | language of document prose (headings, IDs and code are always English) |
+
+Full list: `skills/delivery-process/references/artifacts.md` (section "Default configuration").
+
+### Model selection
+
+Each agent role has a capability tier — `deep` (spec, analysis, plan, data model, stack, security review), `standard` (implementation, tests, code and artifact review, breakdown, DoD) or `light` (docs). The profile adjusts the tiers:
+
+| Profile | Effect |
+|---------|--------|
+| `balanced` | tiers as defined per role (default) |
+| `economy` | every role one tier lower, never below its floor (spec, plan, data model and security never drop to `light`) |
+| `quality` | every role on `deep` |
+| `inherit` | no routing — every agent runs on the session's model |
+
+Precedence: `--profile` on the command line > `model_profile` > `balanced`; `model_overrides` set single roles. Large or risky tasks (money, permissions, personal data, migrations), the third review round and retries after a failure are escalated one tier automatically.
+
+**Changing the models.** For Claude Code the default map is `deep=opus, standard=sonnet, light=haiku` (aliases that always point to the newest model, so nothing needs updating on new releases); use these aliases in `model_map`. For another tool or model family set `model_tool` to its name and `model_map` to the identifiers that tool accepts — map by capability, never give a higher tier a weaker model, and use `inherit` if the tool cannot pick a model per agent. Details: skill `model-routing`.
+
 ## Key principles
 
 - **The specification is the source of truth.** Traceability `REQ → FR → AC → TASK → test`; every test names the AC it verifies (`[AC-001.2]`).
