@@ -5,6 +5,7 @@ mode: gated              # step | gated | auto
 scope: spec              # task | spec | requirements
 target: SPEC-001         # TASK-NNN | SPEC-NNN | path(s) of the requirements document(s)
 status: running          # running | paused | completed | stopped
+profile: balanced        # model profile for the run: balanced | economy | quality | inherit
 started: 2026-01-01
 ---
 

@@ -1,6 +1,6 @@
 ---
 description: Create or update project standards — docs/architecture.md and docs/standards/<technology>.md with scopes of application, plus the index in AGENTS.md
-argument-hint: "[technology/area, e.g. 'typescript-react apps/web/**' — empty = all from the stack]"
+argument-hint: "[technology/area, e.g. 'typescript-react apps/web/**' — empty = all from the stack] [--profile balanced|economy|quality|inherit]"
 ---
 
 Create or update the project standards. Scope (empty = architecture + all technologies from the stack): $ARGUMENTS
@@ -11,6 +11,6 @@ Create or update the project standards. Scope (empty = architecture + all techno
 4. Delegate to the `docs-writer` agent in `standards` mode with the findings: write `docs/architecture.md` and `docs/standards/<slug>.md`, update the index in AGENTS.md, validate.
 5. Present the result; after the human approves, set `status: approved` in the accepted documents.
 
-Delegate to agents with the model resolved by skill `bykai:model-routing` (tier → model for the configured tool).
+Delegate to agents with the model resolved by skill `bykai:model-routing` (tier → model for the configured tool). A `--profile balanced|economy|quality|inherit` argument overrides `model_profile` for this invocation; strip it from the arguments before interpreting the rest.
 
 Communicate with the user in the project's `communication_language` (bykai configuration in AGENTS.md; default: Polish).

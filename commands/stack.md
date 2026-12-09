@@ -1,6 +1,6 @@
 ---
 description: Analyze and recommend a technology stack based on the PRD (docs/tech-stack.md + ADR)
-argument-hint: "[preferences/constraints, e.g. 'the team knows TypeScript, hosting on AWS']"
+argument-hint: "[preferences/constraints, e.g. 'the team knows TypeScript, hosting on AWS'] [--profile balanced|economy|quality|inherit]"
 ---
 
 Run a technology stack analysis. Additional preferences/constraints: $ARGUMENTS
@@ -11,6 +11,6 @@ Run a technology stack analysis. Additional preferences/constraints: $ARGUMENTS
 4. Present the recommendation (stack table, trade-offs, ADRs) and ask for approval or changes.
 5. After approval: `status: approved` in `docs/tech-stack.md`, ADR → `accepted`. Next steps: `/bykai:docs-init`, `/bykai:standards-init`.
 
-Delegate to agents with the model resolved by skill `bykai:model-routing` (tier → model for the configured tool).
+Delegate to agents with the model resolved by skill `bykai:model-routing` (tier → model for the configured tool). A `--profile balanced|economy|quality|inherit` argument overrides `model_profile` for this invocation; strip it from the arguments before interpreting the rest.
 
 Communicate with the user in the project's `communication_language` (bykai configuration in AGENTS.md; default: Polish).

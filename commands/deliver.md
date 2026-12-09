@@ -1,6 +1,6 @@
 ---
 description: Run one task end-to-end — analysis, plan, implementation (TDD), code and security review, DoD — in step, gated or auto mode
-argument-hint: "<TASK-NNN> [--mode step|gated|auto] [--pr] [--resume RUN-…]"
+argument-hint: "<TASK-NNN> [--mode step|gated|auto] [--pr] [--resume RUN-…] [--profile balanced|economy|quality|inherit]"
 ---
 
 Deliver a single task end-to-end. Arguments: $ARGUMENTS
@@ -18,6 +18,6 @@ Deliver a single task end-to-end. Arguments: $ARGUMENTS
    Apply the pause/continue behaviour of the chosen mode at every stage and gate; update the run report after each stage.
 5. Finish with the run summary (see the skill), including every unresolved HIGH/MEDIUM finding and every auto-decision.
 
-Delegate to agents with the model resolved by skill `bykai:model-routing` (tier → model for the configured tool).
+Delegate to agents with the model resolved by skill `bykai:model-routing` (tier → model for the configured tool). A `--profile balanced|economy|quality|inherit` argument overrides `model_profile` for this invocation; strip it from the arguments before interpreting the rest.
 
 Communicate with the user in the project's `communication_language` (bykai configuration in AGENTS.md; default: Polish).

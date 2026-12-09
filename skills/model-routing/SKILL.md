@@ -48,7 +48,9 @@ Configured by `model_profile` in the project's bykai configuration:
 - `quality` — every role on `deep`.
 - `inherit` — no routing: every agent runs on the session's model (the behaviour of the agent definitions, `model: inherit`). Use it when the tool cannot select a model per agent or the human wants one model everywhere.
 
-`model_overrides` sets a role's tier directly (`implementer=deep, docs-writer=standard`) and wins over the profile (but not over the floor unless the human set it explicitly).
+**Per invocation:** `--profile <name>` in the arguments of any bykai command overrides `model_profile` for that command — for a pipeline, for the whole run (recorded in the run report's `profile` field and kept on `--resume` unless a new `--profile` is given). Precedence: `--profile` > `model_profile` > `balanced`.
+
+`model_overrides` sets a role's tier directly (`implementer=deep, docs-writer=standard`) and wins over the profile (but not over the floor unless the human set it explicitly). With the `inherit` profile, overrides are ignored — routing is off.
 
 ## 4. Escalation (per invocation)
 
@@ -87,7 +89,7 @@ If `model_map` refers to a tier with no value, fall back to the next higher tier
 
 Before every agent delegation:
 
-1. Read `model_profile`, `model_overrides`, `model_tool`, `model_map` from the bykai configuration (defaults: `balanced`, none, `claude-code`, built-in adapter).
+1. Take the profile from `--profile` if given, else `model_profile`; read `model_overrides`, `model_tool`, `model_map` from the bykai configuration (defaults: `balanced`, none, `claude-code`, built-in adapter).
 2. Tier = override, else role tier adjusted by the profile, clamped to the floor.
 3. Apply escalation (§4).
 4. Resolve the model via the adapter (§5) and pass it with the delegation. With `inherit`, pass nothing.

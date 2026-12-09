@@ -1,6 +1,6 @@
 ---
 description: From a requirements document to working code — specification(s), data model, task breakdown and delivery of every task one by one, in step, gated or auto mode
-argument-hint: "<requirements document path(s)> [--mode step|gated|auto] [--max-tasks N] [--pr] [--resume RUN-…]"
+argument-hint: "<requirements document path(s)> [--mode step|gated|auto] [--max-tasks N] [--pr] [--resume RUN-…] [--profile balanced|economy|quality|inherit]"
 ---
 
 Deliver from business requirements. Arguments: $ARGUMENTS
@@ -12,6 +12,6 @@ Deliver from business requirements. Arguments: $ARGUMENTS
 5. For each approved SPEC in a sensible order (foundations and dependencies first), continue exactly as `/bykai:deliver-spec` describes from its step 4: data model update, breakdown, task loop — same mode, shared `--max-tasks` budget, one run report.
 6. Finish with the run summary across all SPECs: what was delivered, what is blocked and why, assumptions and auto-decisions, unresolved findings, the command to resume.
 
-Delegate to agents with the model resolved by skill `bykai:model-routing` (tier → model for the configured tool).
+Delegate to agents with the model resolved by skill `bykai:model-routing` (tier → model for the configured tool). A `--profile balanced|economy|quality|inherit` argument overrides `model_profile` for this invocation; strip it from the arguments before interpreting the rest.
 
 Communicate with the user in the project's `communication_language` (bykai configuration in AGENTS.md; default: Polish).

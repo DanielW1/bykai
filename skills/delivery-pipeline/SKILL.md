@@ -51,7 +51,7 @@ State lives in the artifacts (statuses of SPEC, db-plan, task, plan, review, DoD
 
 ## Orchestration rules
 
-- Every delegation uses the model resolved by skill `bykai:model-routing` (tier, profile, escalation, adapter); the Stage log records the tier and model of each stage.
+- Every delegation uses the model resolved by skill `bykai:model-routing` (tier, profile, escalation, adapter); `--profile` sets the profile for the whole run and is stored in the run report's `profile` field (kept on `--resume` unless given again); the Stage log records the tier and model of each stage.
 - The main thread only orchestrates: it delegates every stage to the agents, keeps summaries (not file dumps) in context and writes the run report. Large runs rely on the report and the artifacts, not on conversation memory.
 - One task at a time (tasks share the working tree). Before each task: clean working tree, full test suite green.
 - Branching: one branch per run (`feat/<SPEC-NNN or slug>`) with one commit series per task, unless the project standards say one branch per task; an imposed branch (e.g. a cloud session) wins.

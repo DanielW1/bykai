@@ -1,6 +1,6 @@
 ---
 description: Deliver a whole specification — data model update, task breakdown, then every task one by one (analysis → plan → implementation → review → DoD) in step, gated or auto mode
-argument-hint: "<SPEC-NNN> [--mode step|gated|auto] [--max-tasks N] [--pr] [--resume RUN-…]"
+argument-hint: "<SPEC-NNN> [--mode step|gated|auto] [--max-tasks N] [--pr] [--resume RUN-…] [--profile balanced|economy|quality|inherit]"
 ---
 
 Deliver a specification task by task. Arguments: $ARGUMENTS
@@ -13,6 +13,6 @@ Deliver a specification task by task. Arguments: $ARGUMENTS
 6. **Task loop** — repeatedly take the next runnable task (dependencies `done`, order from `docs/tasks/README.md`) and run the single-task pipeline exactly as `/bykai:deliver` describes, with the same mode. Skip tasks whose dependencies are `blocked`. Respect `--max-tasks` and the skill's stop conditions. Update the run report after every stage.
 7. Finish with the run summary: tasks done/blocked/skipped, review and DoD results, unresolved findings, auto-decisions and assumptions, the command to resume if anything is left.
 
-Delegate to agents with the model resolved by skill `bykai:model-routing` (tier → model for the configured tool).
+Delegate to agents with the model resolved by skill `bykai:model-routing` (tier → model for the configured tool). A `--profile balanced|economy|quality|inherit` argument overrides `model_profile` for this invocation; strip it from the arguments before interpreting the rest.
 
 Communicate with the user in the project's `communication_language` (bykai configuration in AGENTS.md; default: Polish).

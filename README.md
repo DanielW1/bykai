@@ -63,7 +63,7 @@ Requirements: Claude Code and Python 3.9+ (document validator and test isolation
 | `/bykai:deliver-spec SPEC-NNN` | a whole specification: data model update → task breakdown → every task in turn |
 | `/bykai:deliver-requirements <docs>` | from a requirements document: specification(s) → data model → tasks → every task in turn |
 
-Options: `--mode step|gated|auto`, `--max-tasks N`, `--pr`, `--resume RUN-…`. Modes:
+Options: `--mode step|gated|auto`, `--max-tasks N`, `--pr`, `--resume RUN-…`, `--profile balanced|economy|quality|inherit` (also accepted by every command that delegates to agents). Modes:
 
 - `step` — pause after every stage and wait for the human,
 - `gated` (default) — pause only at the approval gates (SPEC, data model, breakdown, plan) and on escalations,

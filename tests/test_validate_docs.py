@@ -168,6 +168,10 @@ class RunReportRules(unittest.TestCase):
         self.assertTrue(any("auto" in w for w in validate(text).warnings))
         self.assertFalse(any("auto-approvals" in w for w in validate(text.replace("mode: gated", "mode: auto")).warnings))
 
+    def test_invalid_profile_is_error(self):
+        text = self.template.replace("profile: balanced", "profile: turbo")
+        self.assertTrue(any("turbo" in e for e in validate(text).errors))
+
     def test_invalid_mode_and_id(self):
         text = self.template.replace("mode: gated", "mode: yolo").replace("id: RUN-20260101-0900-spec-001", "id: RUN-1")
         errors = validate(text).errors

@@ -1,6 +1,6 @@
 ---
 description: Implement a task according to the approved plan — contracts, tests from contracts (RED), code (GREEN), refactor, e2e, code and security review, DoD verification
-argument-hint: "<TASK-NNN>"
+argument-hint: "<TASK-NNN> [--profile balanced|economy|quality|inherit]"
 ---
 
 Implement task **$ARGUMENTS**.
@@ -17,6 +17,6 @@ Load the `bykai:tdd-implementation` skill and execute it step by step as the orc
 
 At the end, present a summary: steps completed, tests and AC coverage, review results (rounds, ratings, fixed findings), LOW findings recorded, DoD result, deviations from the plan, out-of-scope proposals and — clearly highlighted — every unresolved HIGH/MEDIUM finding.
 
-Delegate to agents with the model resolved by skill `bykai:model-routing` (tier → model for the configured tool).
+Delegate to agents with the model resolved by skill `bykai:model-routing` (tier → model for the configured tool). A `--profile balanced|economy|quality|inherit` argument overrides `model_profile` for this invocation; strip it from the arguments before interpreting the rest.
 
 Communicate with the user in the project's `communication_language` (bykai configuration in AGENTS.md; default: Polish).

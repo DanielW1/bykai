@@ -1,6 +1,6 @@
 ---
 description: Turn business requirements documents into a SPEC-NNN functional specification (FR, AC Given/When/Then, BR, NFR, E2E)
-argument-hint: "<requirements document paths or area description>"
+argument-hint: "<requirements document paths or area description> [--profile balanced|economy|quality|inherit]"
 ---
 
 Create (or update) a functional specification. Sources/area: $ARGUMENTS
@@ -13,6 +13,6 @@ Create (or update) a functional specification. Sources/area: $ARGUMENTS
 6. When there are no open questions and the human approves, set `status: approved` and run the validator.
 7. Next step: if a SPEC declares `**Data impact:** new` or `changed` → `/bykai:db-plan update SPEC-NNN` first; then `/bykai:tasks SPEC-NNN`.
 
-Delegate to agents with the model resolved by skill `bykai:model-routing` (tier → model for the configured tool).
+Delegate to agents with the model resolved by skill `bykai:model-routing` (tier → model for the configured tool). A `--profile balanced|economy|quality|inherit` argument overrides `model_profile` for this invocation; strip it from the arguments before interpreting the rest.
 
 Communicate with the user in the project's `communication_language` (bykai configuration in AGENTS.md; default: Polish).

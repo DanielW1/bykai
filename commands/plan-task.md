@@ -1,6 +1,6 @@
 ---
 description: Implementation plan for a task — contracts, AC→test strategy, TDD/e2e, test isolation, steps, task DoD
-argument-hint: "<TASK-NNN>"
+argument-hint: "<TASK-NNN> [--profile balanced|economy|quality|inherit]"
 ---
 
 Prepare the implementation plan for task **$ARGUMENTS**.
@@ -12,6 +12,6 @@ Prepare the implementation plan for task **$ARGUMENTS**.
 5. After approval, set `status: approved` in `plan.md` (with `autonomy: high` and size S you may approve it yourself — say so).
 6. Next step: `/bykai:implement $ARGUMENTS`.
 
-Delegate to agents with the model resolved by skill `bykai:model-routing` (tier → model for the configured tool).
+Delegate to agents with the model resolved by skill `bykai:model-routing` (tier → model for the configured tool). A `--profile balanced|economy|quality|inherit` argument overrides `model_profile` for this invocation; strip it from the arguments before interpreting the rest.
 
 Communicate with the user in the project's `communication_language` (bykai configuration in AGENTS.md; default: Polish).

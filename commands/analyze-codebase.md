@@ -1,6 +1,6 @@
 ---
 description: Analyze an existing project and create or update docs/codebase/analysis.md, README.md and AGENTS.md
-argument-hint: "[area/directory to focus on — default: the whole repo]"
+argument-hint: "[area/directory to focus on — default: the whole repo] [--profile balanced|economy|quality|inherit]"
 ---
 
 Analyze the existing project and prepare documentation. Scope (empty = the whole repository): $ARGUMENTS
@@ -11,6 +11,6 @@ Analyze the existing project and prepare documentation. Scope (empty = the whole
 4. Delegate to the `docs-writer` agent in `existing` mode (README.md, AGENTS.md, CLAUDE.md). If the files already exist, show the proposed changes before overwriting substantial content.
 5. Propose `/bykai:standards-init` for areas without standards (describing the actual conventions per technology), and then: filling in `docs/tech-stack.md`/ADRs from existing decisions, `/bykai:spec` for new work, and tasks for critical technical debt.
 
-Delegate to agents with the model resolved by skill `bykai:model-routing` (tier → model for the configured tool).
+Delegate to agents with the model resolved by skill `bykai:model-routing` (tier → model for the configured tool). A `--profile balanced|economy|quality|inherit` argument overrides `model_profile` for this invocation; strip it from the arguments before interpreting the rest.
 
 Communicate with the user in the project's `communication_language` (bykai configuration in AGENTS.md; default: Polish).

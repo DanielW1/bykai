@@ -1,6 +1,6 @@
 ---
 description: Generate README.md, AGENTS.md and CLAUDE.md for a new project based on the PRD and the technology stack
-argument-hint: "[additional notes]"
+argument-hint: "[additional notes] [--profile balanced|economy|quality|inherit]"
 ---
 
 Generate the initial documentation for a new project. Notes: $ARGUMENTS
@@ -11,6 +11,6 @@ Generate the initial documentation for a new project. Notes: $ARGUMENTS
 4. If `docs/architecture.md` / `docs/standards/` are missing, propose `/bykai:standards-init`.
 5. If the project has no code yet, propose creating a scaffolding task (e.g. via `/bykai:spec` for the "Project foundations" area, or directly as an `infra` task).
 
-Delegate to agents with the model resolved by skill `bykai:model-routing` (tier → model for the configured tool).
+Delegate to agents with the model resolved by skill `bykai:model-routing` (tier → model for the configured tool). A `--profile balanced|economy|quality|inherit` argument overrides `model_profile` for this invocation; strip it from the arguments before interpreting the rest.
 
 Communicate with the user in the project's `communication_language` (bykai configuration in AGENTS.md; default: Polish).

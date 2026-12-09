@@ -1,6 +1,6 @@
 ---
 description: Prepare or update the product requirements document docs/prd.md
-argument-hint: "[source paths, e.g. docs/brainstorm/BRAIN-...md]"
+argument-hint: "[source paths, e.g. docs/brainstorm/BRAIN-...md] [--profile balanced|economy|quality|inherit]"
 ---
 
 Prepare the PRD. Sources indicated by the user: $ARGUMENTS
@@ -13,6 +13,6 @@ Prepare the PRD. Sources indicated by the user: $ARGUMENTS
 6. Present the PRD summary, assumptions and open questions. Ask for approval — once agreed, set `status: approved`.
 7. Next steps: `/bykai:stack`, `/bykai:docs-init`, `/bykai:db-plan`, `/bykai:spec`.
 
-Delegate to agents with the model resolved by skill `bykai:model-routing` (tier → model for the configured tool).
+Delegate to agents with the model resolved by skill `bykai:model-routing` (tier → model for the configured tool). A `--profile balanced|economy|quality|inherit` argument overrides `model_profile` for this invocation; strip it from the arguments before interpreting the rest.
 
 Communicate with the user in the project's `communication_language` (bykai configuration in AGENTS.md; default: Polish).

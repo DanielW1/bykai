@@ -1,6 +1,6 @@
 ---
 description: Run the post-implementation review loop for a task — code review and security review, up to 3 fix rounds, LOW findings recorded in implementation notes
-argument-hint: "<TASK-NNN>"
+argument-hint: "<TASK-NNN> [--profile balanced|economy|quality|inherit]"
 ---
 
 Run the review loop for task **$ARGUMENTS**.
@@ -11,6 +11,6 @@ Run the review loop for task **$ARGUMENTS**.
 4. Stop when both verdicts are `approved` or after round 3 (`escalated`).
 5. Summarise: verdicts and ratings, fixed findings per round, LOW findings noted, and **every unresolved HIGH/MEDIUM finding** with its location. Next step: `/bykai:dod $ARGUMENTS`.
 
-Delegate to agents with the model resolved by skill `bykai:model-routing` (tier → model for the configured tool).
+Delegate to agents with the model resolved by skill `bykai:model-routing` (tier → model for the configured tool). A `--profile balanced|economy|quality|inherit` argument overrides `model_profile` for this invocation; strip it from the arguments before interpreting the rest.
 
 Communicate with the user in the project's `communication_language` (bykai configuration in AGENTS.md; default: Polish).

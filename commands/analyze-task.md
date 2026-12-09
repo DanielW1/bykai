@@ -1,6 +1,6 @@
 ---
 description: In-depth analysis of a task before planning (analysis.md with a go/split/blocked recommendation)
-argument-hint: "<TASK-NNN>"
+argument-hint: "<TASK-NNN> [--profile balanced|economy|quality|inherit]"
 ---
 
 Analyze task **$ARGUMENTS**.
@@ -11,6 +11,6 @@ Analyze task **$ARGUMENTS**.
 4. On `split`, propose new tasks and, once accepted, create them through the `task-planner` agent.
 5. Next step on `go`: `/bykai:plan-task $ARGUMENTS`.
 
-Delegate to agents with the model resolved by skill `bykai:model-routing` (tier → model for the configured tool).
+Delegate to agents with the model resolved by skill `bykai:model-routing` (tier → model for the configured tool). A `--profile balanced|economy|quality|inherit` argument overrides `model_profile` for this invocation; strip it from the arguments before interpreting the rest.
 
 Communicate with the user in the project's `communication_language` (bykai configuration in AGENTS.md; default: Polish).

@@ -1,6 +1,6 @@
 ---
 description: Structured brainstorming on an idea — problem framing, generating and evaluating options, decision, saved in docs/brainstorm/
-argument-hint: "<topic or idea>"
+argument-hint: "<topic or idea> [--profile balanced|economy|quality|inherit]"
 ---
 
 Run a brainstorming session on: **$ARGUMENTS**
@@ -13,6 +13,6 @@ Run a brainstorming session on: **$ARGUMENTS**
 6. **Write-up** — the `brainstorm-facilitator` agent (`write` mode) with the full course of the session: decision, rejected options, questions.
 7. Summarize and propose the next step: `/bykai:prd`.
 
-Delegate to agents with the model resolved by skill `bykai:model-routing` (tier → model for the configured tool).
+Delegate to agents with the model resolved by skill `bykai:model-routing` (tier → model for the configured tool). A `--profile balanced|economy|quality|inherit` argument overrides `model_profile` for this invocation; strip it from the arguments before interpreting the rest.
 
 Communicate with the user in the project's `communication_language` (bykai configuration in AGENTS.md; default: Polish).

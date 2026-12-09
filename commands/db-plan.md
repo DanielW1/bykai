@@ -1,6 +1,6 @@
 ---
 description: Data model assistant — derives the data model from the PRD and specs (create) or brings it in line with new/changed specs (update); writes docs/database/db-plan.md with traceability to requirements
-argument-hint: "[update SPEC-NNN ... | area or notes]"
+argument-hint: "[update SPEC-NNN ... | area or notes] [--profile balanced|economy|quality|inherit]"
 ---
 
 Plan the data model. Arguments: $ARGUMENTS
@@ -14,6 +14,6 @@ Plan the data model. Arguments: $ARGUMENTS
 5. Present the diagram, key decisions, breaking changes with their migration approach, traceability gaps and open questions. Ask for approval (`status: approved`).
 6. Next step: `/bykai:db-schema` (new or changed schema), then `/bykai:tasks` for the covered SPECs.
 
-Delegate to agents with the model resolved by skill `bykai:model-routing` (tier → model for the configured tool).
+Delegate to agents with the model resolved by skill `bykai:model-routing` (tier → model for the configured tool). A `--profile balanced|economy|quality|inherit` argument overrides `model_profile` for this invocation; strip it from the arguments before interpreting the rest.
 
 Communicate with the user in the project's `communication_language` (bykai configuration in AGENTS.md; default: Polish).

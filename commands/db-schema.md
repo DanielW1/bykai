@@ -1,6 +1,6 @@
 ---
 description: Create the physical database schema and migrations from the approved plan (docs/database/schema.md)
-argument-hint: "[migration tool, if different from the stack]"
+argument-hint: "[migration tool, if different from the stack] [--profile balanced|economy|quality|inherit]"
 ---
 
 Generate the database schema and migrations. Notes: $ARGUMENTS
@@ -11,6 +11,6 @@ Generate the database schema and migrations. Notes: $ARGUMENTS
 4. Present the result: migration files, verification result (apply/roll back on a clean database), deviations from the plan.
 5. Propose a commit (`feat(db): initial schema` / `feat(db): ...`) according to `bykai:code-delivery` — make it only with the human's consent.
 
-Delegate to agents with the model resolved by skill `bykai:model-routing` (tier → model for the configured tool).
+Delegate to agents with the model resolved by skill `bykai:model-routing` (tier → model for the configured tool). A `--profile balanced|economy|quality|inherit` argument overrides `model_profile` for this invocation; strip it from the arguments before interpreting the rest.
 
 Communicate with the user in the project's `communication_language` (bykai configuration in AGENTS.md; default: Polish).

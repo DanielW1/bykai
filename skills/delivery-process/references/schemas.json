@@ -616,6 +616,12 @@
         "paused",
         "completed",
         "stopped"
+      ],
+      "profile": [
+        "balanced",
+        "economy",
+        "quality",
+        "inherit"
       ]
     },
     "patterns": {
