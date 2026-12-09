@@ -2,6 +2,11 @@
 
 All notable changes to the bykai plugin. Versions follow SemVer; before 1.0 a backward-incompatible change to the document schemas bumps the minor version.
 
+## 0.7.0
+
+### Changed
+- Simpler flow: task analyses and implementation plans are no longer reviewed by `artifact-reviewer`. The independent review (code + security) applies to code only. `/bykai:plan-task` and `/bykai:deliver` skip the plan review; in pipeline `auto` mode a plan is auto-approved once it passes the validator and the planner's self-check. `/bykai:review-doc` still works on request.
+
 ## 0.6.1
 
 ### Fixed

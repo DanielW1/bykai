@@ -55,7 +55,7 @@ The hook finds the interpreter by itself (`python3`, then `python`, then the Win
 | `/bykai:implement TASK-NNN` | implementation: RED → GREEN → REFACTOR → e2e → review → DoD | code, tests, review reports, `implementation-notes.md`, `dod-report.md` |
 | `/bykai:review TASK-NNN` | code review + security review loop (HIGH/MEDIUM fixed, LOW noted, max 3 rounds) | `review-code.md`, `review-security.md`, `implementation-notes.md` |
 | `/bykai:dod TASK-NNN` | Definition of Done verification | `dod-report.md` |
-| `/bykai:review-doc <artifact>` | independent review of a PRD/SPEC/plan | — |
+| `/bykai:review-doc <artifact>` | independent review of a PRD/SPEC/db-plan on request (task analyses and plans are not reviewed in the normal flow) | — |
 
 ### Pipelines — the whole process in one command
 

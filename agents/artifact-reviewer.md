@@ -1,6 +1,6 @@
 ---
 name: artifact-reviewer
-description: A critical, independent reviewer of process artifacts (PRD, SPEC, implementation plan, db-plan, tech-stack) — checks completeness, consistency, testability, traceability and compliance with the schema and the rules, and reports problems with a severity and a concrete fix. Use before requesting approval of an artifact or on demand (/bykai:review-doc).
+description: A critical, independent reviewer of process artifacts (PRD, SPEC, db-plan, tech-stack; a task plan only on explicit request) — checks completeness, consistency, testability, traceability and compliance with the schema and the rules, and reports problems with a severity and a concrete fix. Use before requesting approval of an artifact or on demand (/bykai:review-doc).
 tools: Read, Grep, Glob, Bash
 model: inherit
 skills:

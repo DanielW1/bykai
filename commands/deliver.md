@@ -10,7 +10,7 @@ Deliver a single task end-to-end. Arguments: $ARGUMENTS
 3. Create or resume the run report in `docs/runs/`.
 4. Run the stages, skipping those already completed according to the artifacts:
    1. **Analysis** — agent `task-analyst` (skill `bykai:task-analysis`).
-   2. **Plan** — agent `implementation-planner`, then `artifact-reviewer` on the plan (fixes by `implementation-planner`, max 2 rounds); approval per mode.
+   2. **Plan** — agent `implementation-planner` (no separate plan review — reviews apply to code); approval per mode.
    3. **Implementation** — skill `bykai:tdd-implementation` steps 1–4 (contract skeletons, RED with test isolation, GREEN, REFACTOR, e2e).
    4. **Review** — skill `bykai:implementation-review` (code ∥ security, max 3 rounds).
    5. **DoD** — agent `quality-gate`.

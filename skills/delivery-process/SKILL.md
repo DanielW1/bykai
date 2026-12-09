@@ -116,7 +116,9 @@ The validator checks the frontmatter (required fields, allowed values, ID format
 
 The `approved` status is set by a **human** (or by an agent on the human's explicit instruction). An agent may set at most `review` and ask for approval. If the project's AGENTS.md defines `autonomy: high`, the agent may approve the plan of a size S task by itself — but never a specification.
 
-**Exception — pipeline `auto` mode.** A human who starts a pipeline with an explicit `--mode auto` gives standing approval for that run: an artifact may be set to `approved` with `approved_by: auto (RUN-…)` once `artifact-reviewer` reports no HIGH/MEDIUM issues. This applies only to artifacts created or touched by that run, never weakens the other gates (green tests, review loop, DoD) and is recorded in the run report. Rules: `${CLAUDE_PLUGIN_ROOT}/skills/delivery-pipeline/SKILL.md`.
+**What gets reviewed.** The independent review (`implementation-review`: code + security) applies to **code**. Task analyses and implementation plans are not reviewed by a separate agent — the author's self-check and the validator are enough; their quality is enforced by the code review and the DoD. `/bykai:review-doc` remains available on request for any artifact.
+
+**Exception — pipeline `auto` mode.** A human who starts a pipeline with an explicit `--mode auto` gives standing approval for that run: an artifact may be set to `approved` with `approved_by: auto (RUN-…)` once `artifact-reviewer` reports no HIGH/MEDIUM issues (SPEC, db-plan) or, for a task plan, once it passes the validator and the planner's self-check. This applies only to artifacts created or touched by that run, never weakens the other gates (green tests, review loop, DoD) and is recorded in the run report. Rules: `${CLAUDE_PLUGIN_ROOT}/skills/delivery-pipeline/SKILL.md`.
 
 ## 5. Flow of a single task (summary)
 

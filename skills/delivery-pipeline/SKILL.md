@@ -11,7 +11,7 @@ The pipeline chains the existing stages; it does not replace them. Every stage i
 
 | Command | Scope | Stages |
 |---------|-------|--------|
-| `/bykai:deliver TASK-NNN` | one task | analysis → plan (+ plan review) → implementation (RED/GREEN/REFACTOR/e2e) → code + security review → DoD → delivery |
+| `/bykai:deliver TASK-NNN` | one task | analysis → plan → implementation (RED/GREEN/REFACTOR/e2e) → code + security review → DoD → delivery |
 | `/bykai:deliver-spec SPEC-NNN` | one specification | data model update (if `**Data impact:**` is `new`/`changed`) → schema migration task planning → task breakdown → **task loop** |
 | `/bykai:deliver-requirements <document(s)>` | requirements document(s) | specification(s) (+ spec review) → data model → task breakdown → **task loop** for each SPEC |
 
@@ -25,7 +25,8 @@ Mode from the arguments (`--mode step|gated|auto`), otherwise `run_mode` from th
 |------------------|--------|-------------------|--------|
 | After every stage | **pause**: show the result, wait for "continue" | continue | continue |
 | Open questions in SPEC / analysis | **pause**: ask | **pause**: ask | resolve with the most conservative reasonable assumption, record it (see below) |
-| SPEC / db-plan / plan approval | **pause**: ask | **pause**: ask (size S plans auto-approved with `autonomy: high`) | auto-approve after `artifact-reviewer` verdict without HIGH/MEDIUM (max 2 fix rounds) |
+| SPEC / db-plan approval | **pause**: ask | **pause**: ask | auto-approve after `artifact-reviewer` verdict without HIGH/MEDIUM (max 2 fix rounds) |
+| Plan approval | **pause**: ask | **pause**: ask (size S plans auto-approved with `autonomy: high`) | auto-approve once the plan passes the validator and the planner's self-check (no separate review) |
 | Analysis says `split` | **pause** | **pause**: propose split | split via `task-planner`, continue with the new tasks |
 | Analysis says `blocked` / unsafe assumption | **pause** | **pause** | mark task `blocked`, skip it and its dependents, continue |
 | Review escalation after 3 rounds / DoD failed | **pause** | **pause** | mark task `blocked` (`dod: failed`), skip dependents, continue |
@@ -36,7 +37,7 @@ A pause always tells the human exactly what is needed and how to resume (re-run 
 
 ### Auto mode rules
 The human chose `auto` explicitly by running the command with `--mode auto` (or `run_mode: auto` in the configuration) — this is the human's standing approval for the run, so agents may set `status: approved` on artifacts **within the run's scope**, adding `approved_by: auto (RUN-…)` to the frontmatter. Constraints:
-1. **Independent review replaces human approval.** Every SPEC, db-plan and plan is reviewed by `artifact-reviewer`; HIGH/MEDIUM issues are fixed by the authoring agent (max 2 rounds). Still failing → the artifact stays `review`, the affected work is `blocked` and reported.
+1. **Independent review replaces human approval for SPEC and db-plan.** Each is reviewed by `artifact-reviewer`; HIGH/MEDIUM issues are fixed by the authoring agent (max 2 rounds). Still failing → the artifact stays `review`, the affected work is `blocked` and reported. Task analyses and plans are **not** reviewed: a plan is auto-approved once it passes the validator and the planner's self-check; its quality is enforced downstream by the code and security review and the DoD.
 2. **Open questions become assumptions.** Choose the most conservative reasonable option (least data exposure, least irreversible effect, closest to existing behaviour and the PRD), move the question to "Assumptions" marked `[auto RUN-…]` with the reasoning, and tick it in "Open questions" with a reference. If no safe assumption exists — contradictory sources, legal/compliance, money movement, irreversible data deletion, security policy — do not guess: mark the affected FRs as deferred, block the tasks that need them and report.
 3. **Never weaken quality gates.** Test isolation, TDD, review loop, DoD — unchanged. A failing gate blocks the task; it is never bypassed.
 4. **Stop conditions** (the run status becomes `stopped`): two consecutive tasks blocked by failures of the same cause (e.g. broken environment), the full test suite red outside the current task, `--max-tasks N` reached, or anything requiring credentials, external side effects (deploy, production data, paid services) or destructive git operations.
