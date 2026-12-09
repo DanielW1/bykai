@@ -33,6 +33,8 @@ claude --plugin-dir /path/to/bykai
 
 Requirements: Claude Code and Python 3.9+ (document validator and test isolation hook; standard library only).
 
+The hook finds the interpreter by itself (`python3`, then `python`, then the Windows launcher `py -3`), so it also works on Windows, where the python.org installer provides `python` and `py` but no `python3`. If no Python 3.9+ is found, the hook lets calls through, except for the isolated test agents during the RED phase, which are refused. On Windows, run the validator with `python` or `py -3` instead of `python3`, and turn off the `python.exe` / `python3.exe` App execution aliases if they open the Microsoft Store.
+
 ## Commands
 
 | Command | What it does | Output |

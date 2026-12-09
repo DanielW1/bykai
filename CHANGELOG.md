@@ -2,6 +2,11 @@
 
 All notable changes to the bykai plugin. Versions follow SemVer; before 1.0 a backward-incompatible change to the document schemas bumps the minor version.
 
+## 0.6.1
+
+### Fixed
+- Windows: the test isolation hook no longer depends on a `python3` command. `hooks/run_python.sh` tries `python3`, `python` and `py -3`, accepting only Python 3.9+ (the Microsoft Store alias and Python 2 are skipped). Without Python the hook allows calls, but refuses the isolated test agents while test isolation is active.
+
 ## 0.6.0
 
 ### Added

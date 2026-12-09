@@ -1,6 +1,7 @@
 """Tests for the test isolation hook (hooks/test_isolation_guard.py), invoked the way Claude Code runs it."""
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -75,6 +76,68 @@ class GuardTest(unittest.TestCase):
     def test_no_marker_means_no_restrictions(self):
         (self.root / ".bykai" / "test-isolation.json").unlink()
         self.assertEqual(self.run_hook("Read", {"file_path": str(self.root / "src/auth/domain/x.ts")})[0], 0)
+
+
+LAUNCHER = HOOK.parent / "run_python.sh"
+
+@unittest.skipUnless(shutil.which("sh"), "requires a POSIX shell")
+class LauncherTest(unittest.TestCase):
+    """hooks/run_python.sh: interpreter discovery and fail-closed behaviour without Python."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name) / "project"
+        (self.root / ".bykai").mkdir(parents=True)
+        (self.root / ".bykai" / "test-isolation.json").write_text(json.dumps(CONFIG))
+        self.bin = Path(self.tmp.name) / "bin"
+        self.bin.mkdir()
+        for tool in ("sh", "cat", "dirname", "grep"):
+            (self.bin / tool).symlink_to(shutil.which(tool))
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def fake(self, name, body):
+        path = self.bin / name
+        path.write_text("#!" + shutil.which("sh") + "\n" + body + "\n")
+        path.chmod(0o755)
+
+    def run_launcher(self, payload):
+        payload = {"cwd": str(self.root), **payload}
+        env = {"PATH": str(self.bin), "CLAUDE_PROJECT_DIR": str(self.root)}
+        proc = subprocess.run([str(self.bin / "sh"), str(LAUNCHER), str(HOOK)], input=json.dumps(payload),
+                              capture_output=True, text=True, env=env, cwd=self.root)
+        return proc.returncode, proc.stderr
+
+    def read(self, rel, agent="bykai:contract-test-writer"):
+        return {"tool_name": "Read", "tool_input": {"file_path": str(self.root / rel)}, "agent_type": agent}
+
+    def test_store_alias_is_skipped_and_python_is_used(self):
+        self.fake("python3", "echo 'Python was not found; run without arguments to install from the Microsoft Store' >&2; exit 9009")
+        self.fake("python", f'exec "{sys.executable}" "$@"')
+        self.assertEqual(self.run_launcher(self.read("src/auth/domain/x.ts"))[0], 2)
+        self.assertEqual(self.run_launcher(self.read("src/auth/application/ports.ts"))[0], 0)
+
+    def test_python2_is_skipped_and_py_launcher_is_used(self):
+        self.fake("python", "exit 1")
+        self.fake("py", f'[ "$1" = "-3" ] && shift; exec "{sys.executable}" "$@"')
+        self.assertEqual(self.run_launcher(self.read("src/auth/domain/x.ts"))[0], 2)
+
+    def test_no_python_refuses_isolated_agent_while_isolation_is_active(self):
+        code, err = self.run_launcher(self.read("README.md"))
+        self.assertEqual(code, 2)
+        self.assertIn("no Python", err)
+
+    def test_no_python_allows_other_agents_and_inactive_isolation(self):
+        self.assertEqual(self.run_launcher(self.read("src/auth/domain/x.ts", agent=None))[0], 0)
+        (self.root / ".bykai" / "test-isolation.json").unlink()
+        self.assertEqual(self.run_launcher(self.read("src/auth/domain/x.ts"))[0], 0)
+
+    def test_hooks_json_uses_the_launcher(self):
+        hooks = json.loads((HOOK.parent / "hooks.json").read_text())
+        command = hooks["hooks"]["PreToolUse"][0]["hooks"][0]["command"]
+        self.assertIn("run_python.sh", command)
+        self.assertIn("test_isolation_guard.py", command)
 
 
 if __name__ == "__main__":

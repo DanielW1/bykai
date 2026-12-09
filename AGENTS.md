@@ -23,6 +23,7 @@ skills/delivery-process/          process constitution + schemas (references/sch
 agents/<name>.md                  subagents (frontmatter: name, description, tools, model, skills)
 commands/<name>.md                /bykai:<name> commands (frontmatter: description, argument-hint)
 hooks/hooks.json                  PreToolUse test isolation hook
+hooks/run_python.sh               hook launcher: finds python3 / python / py -3 (Windows), fails closed for isolated agents without Python
 hooks/test_isolation_guard.py     hook implementation
 LICENSE                           MIT
 CHANGELOG.md                      changes per version
@@ -42,7 +43,7 @@ tests/                            unittest tests (validator, hook, plugin consis
   - commands refer to existing agents and commands.
   This is enforced by `tests/test_plugin_structure.py`.
 - **Paths to plugin files** in the content of skills and commands are written as `${CLAUDE_PLUGIN_ROOT}/...`. Relative links are allowed only within a skill's directory.
-- **Scripts:** Python 3.9+, standard library only. Every script has tests in `tests/`.
+- **Scripts:** Python 3.9+, standard library only. Every script has tests in `tests/`. Hooks call Python through `hooks/run_python.sh`, never `python3` directly (Windows has no `python3`).
 - **Versioning:** SemVer in `.claude-plugin/plugin.json`. A backward-incompatible change to the document schema bumps the minor version (before 1.0) and goes into the changelog.
 
 ## Process in this repository
