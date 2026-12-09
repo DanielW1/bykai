@@ -152,6 +152,29 @@ class ReviewRules(unittest.TestCase):
         self.assertTrue(any("open HIGH/MEDIUM" in e for e in validate(text).errors))
 
 
+class RunReportRules(unittest.TestCase):
+    template = (TEMPLATES / "run-report.md").read_text(encoding="utf-8")
+
+    def test_template_is_valid(self):
+        self.assertEqual(validate(self.template).errors, [])
+
+    def test_paused_without_next_steps_is_error(self):
+        text = self.template.replace("status: running", "status: paused").replace(
+            "<Exactly what the human should do next (answer questions, approve, run a command to resume).>", "")
+        self.assertTrue(any("Next steps" in e for e in validate(text).errors))
+
+    def test_auto_approval_in_gated_run_warns(self):
+        text = self.template.replace("approved by human", "approved (auto)")
+        self.assertTrue(any("auto" in w for w in validate(text).warnings))
+        self.assertFalse(any("auto-approvals" in w for w in validate(text.replace("mode: gated", "mode: auto")).warnings))
+
+    def test_invalid_mode_and_id(self):
+        text = self.template.replace("mode: gated", "mode: yolo").replace("id: RUN-20260101-0900-spec-001", "id: RUN-1")
+        errors = validate(text).errors
+        self.assertTrue(any("yolo" in e for e in errors), errors)
+        self.assertTrue(any("RUN-1" in e for e in errors), errors)
+
+
 class DataModelRules(unittest.TestCase):
     plan = (EXAMPLES / "database" / "db-plan.md").read_text(encoding="utf-8")
     spec = (EXAMPLES / "SPEC-001-authentication.md").read_text(encoding="utf-8")

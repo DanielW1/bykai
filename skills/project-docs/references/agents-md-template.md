@@ -56,6 +56,7 @@ No standard for an area → defaults (`bykai:engineering-principles`, `bykai:tes
 
 - docs_dir: docs
 - autonomy: normal
+- run_mode: gated
 - test_command: <...>
 - e2e_command: <...>
 - lint_command: <...>

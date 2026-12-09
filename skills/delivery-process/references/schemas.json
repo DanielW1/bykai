@@ -589,5 +589,51 @@
     "checks": [
       "passed_has_no_unchecked"
     ]
+  },
+  "run-report": {
+    "required_fields": [
+      "type",
+      "id",
+      "mode",
+      "scope",
+      "target",
+      "status",
+      "started"
+    ],
+    "enums": {
+      "mode": [
+        "step",
+        "gated",
+        "auto"
+      ],
+      "scope": [
+        "task",
+        "spec",
+        "requirements"
+      ],
+      "status": [
+        "running",
+        "paused",
+        "completed",
+        "stopped"
+      ]
+    },
+    "patterns": {
+      "id": "^RUN-\\d{8}-\\d{4}(-[a-z0-9-]+)?$",
+      "started": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "sections": [
+      "Summary",
+      "Stage log",
+      "Tasks",
+      "Auto-decisions",
+      "Assumptions made",
+      "Unresolved findings",
+      "Blocked and skipped",
+      "Next steps"
+    ],
+    "checks": [
+      "finished_run_has_next_steps"
+    ]
   }
 }

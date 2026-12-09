@@ -55,6 +55,22 @@ Requirements: Claude Code and Python 3.9+ (document validator and test isolation
 | `/bykai:dod TASK-NNN` | Definition of Done verification | `dod-report.md` |
 | `/bykai:review-doc <artifact>` | independent review of a PRD/SPEC/plan | — |
 
+### Pipelines — the whole process in one command
+
+| Command | What it does |
+|---------|--------------|
+| `/bykai:deliver TASK-NNN` | one task end-to-end: analysis → plan → implementation (TDD) → code + security review → DoD |
+| `/bykai:deliver-spec SPEC-NNN` | a whole specification: data model update → task breakdown → every task in turn |
+| `/bykai:deliver-requirements <docs>` | from a requirements document: specification(s) → data model → tasks → every task in turn |
+
+Options: `--mode step|gated|auto`, `--max-tasks N`, `--pr`, `--resume RUN-…`. Modes:
+
+- `step` — pause after every stage and wait for the human,
+- `gated` (default) — pause only at the approval gates (SPEC, data model, breakdown, plan) and on escalations,
+- `auto` — no human involvement: artifacts are approved by `artifact-reviewer` (`approved_by: auto (RUN-…)`), open questions become recorded assumptions or deferred requirements, and the run stops safely on repeated failures or a red test suite.
+
+Every run writes a report to `docs/runs/RUN-*.md` (stages, tasks, auto-decisions, assumptions, unresolved findings, next steps) and can be resumed.
+
 ## Skills
 
 | Skill | Role |
@@ -68,6 +84,7 @@ Requirements: Claude Code and Python 3.9+ (document validator and test isolation
 | `spec-authoring`, `task-breakdown` | specification and decomposition |
 | `implementation-review` | post-implementation code + security review loop, severity HIGH/MEDIUM/LOW, max 3 fix rounds |
 | `task-analysis`, `implementation-planning`, `tdd-implementation` | task delivery |
+| `delivery-pipeline` | running the phases in sequence for a task, a SPEC or a requirements document; modes step/gated/auto, run report, resume |
 
 ## Agents
 
@@ -101,7 +118,7 @@ Requirements: Claude Code and Python 3.9+ (document validator and test isolation
 - **Review before the DoD.** Every task gets a code review and a security review. Each report has an overall assessment and findings graded HIGH/MEDIUM/LOW. HIGH and MEDIUM must be fixed; LOW is recorded in `implementation-notes.md`. At most 3 fix rounds — anything still open is escalated and listed in the final summary to the human.
 - **DoD = general DoD + task DoD.** A task requires passing tests (unit, e2e), lint, typecheck and build, coverage of all AC, and fulfilment of the key implementation requirements from the plan. The report is produced by `quality-gate`.
 - **Project-level standards.** bykai does not impose technologies. The architecture (`docs/architecture.md`) and per-technology conventions (`docs/standards/*.md`, each with a path scope) live in the project and take precedence over the default principles. AGENTS.md indexes them, the task plan names the applicable standards, agents receive them in their brief, and `quality-gate` checks compliance.
-- **Human-in-the-loop gates.** The PRD, SPEC and plan are approved by a human. The autonomy level is set in the project's AGENTS.md.
+- **Human-in-the-loop gates.** The PRD, SPEC and plan are approved by a human. The autonomy level and the default pipeline mode (`run_mode`) are set in the project's AGENTS.md; an explicit `--mode auto` lets a pipeline run without the human, with every automatic decision recorded in the run report.
 - **Language.** Communication with the human follows `communication_language` from the project's bykai configuration (default: `pl`, Polish); document prose follows `document_language` (default: `en`); headings, frontmatter, identifiers, code and commit messages are always English.
 
 ## Document schemas

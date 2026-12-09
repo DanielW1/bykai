@@ -19,6 +19,7 @@ docs/
   codebase/analysis.md         # analysis of an existing project
   requirements/                # input business documents (any format)
   specs/SPEC-NNN-<slug>.md
+  runs/RUN-YYYYMMDD-HHMM-<slug>.md  # pipeline run reports (/bykai:deliver*)
   tasks/
     README.md                  # task index, order, dependencies
     TASK-NNN-<slug>/
@@ -47,6 +48,7 @@ docs/
 | `BR` | business rule | `BR-001` | SPEC |
 | `TASK` | task | `TASK-001` | `docs/tasks/` (global numbering in the project) |
 | `CR` / `SR` | code / security review finding | `CR-01` | review-code.md / review-security.md |
+| `RUN` | pipeline run | `RUN-20260101-0900-spec-001` | `docs/runs/` |
 | `ADR` | architecture decision | `ADR-001` | `docs/adr/` |
 
 Numbering is continuous and IDs are never reused (removed IDs are marked as `~~FR-004~~ (removed in v1.2)`).
@@ -74,6 +76,7 @@ The `## bykai configuration` section in the project's AGENTS.md may override the
 ```yaml
 docs_dir: docs
 autonomy: normal            # low | normal | high
+run_mode: gated             # default pipeline mode: step | gated | auto
 test_command: <from AGENTS.md> # e.g. npm test / pytest
 e2e_command: <from AGENTS.md>  # e.g. npx playwright test
 lint_command: <from AGENTS.md>
@@ -90,3 +93,4 @@ Headings, frontmatter, identifiers, code and commit messages are always in Engli
 - `autonomy: low` — the agent asks for approval after every artifact and before every commit.
 - `autonomy: normal` — human approval at the gates (PRD, SPEC, plan).
 - `autonomy: high` — the agent may approve the plan of a size S task by itself and open a PR; SPEC and PRD are always approved by a human.
+- `run_mode` — default `--mode` of `/bykai:deliver`, `/bykai:deliver-spec`, `/bykai:deliver-requirements`. `auto` as a default is allowed but discouraged; an explicit `--mode auto` on the command line is the usual way to run without the human.

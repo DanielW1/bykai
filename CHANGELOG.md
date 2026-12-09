@@ -2,6 +2,14 @@
 
 All notable changes to the bykai plugin. Versions follow SemVer; before 1.0 a backward-incompatible change to the document schemas bumps the minor version.
 
+## 0.4.0
+
+### Added
+- Pipeline commands that run the whole process in sequence: `/bykai:deliver TASK-NNN`, `/bykai:deliver-spec SPEC-NNN`, `/bykai:deliver-requirements <docs>`.
+- Run modes `step` (pause after every stage), `gated` (pause at approval gates; default) and `auto` (no human involvement; artifacts approved by `artifact-reviewer` as `approved_by: auto (RUN-…)`, assumptions recorded, safe stop conditions); options `--max-tasks`, `--pr`, `--resume`.
+- Skill `delivery-pipeline`; document schema `run-report` (`docs/runs/RUN-*.md`) with validator check `finished_run_has_next_steps`.
+- Configuration key `run_mode`; `/bykai:status` lists running and paused runs.
+
 ## 0.3.0
 
 ### Changed (breaking for existing `db-plan.md` and SPEC documents)

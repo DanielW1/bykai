@@ -236,6 +236,13 @@ def check_entities_have_source(fm, sections, res: Result) -> None:
             res.errors.append(f"Entity '{name}': missing '**Source:**' with the requirements (US/FR/BR/NFR) that need it")
 
 
+def check_finished_run_has_next_steps(fm, sections, res: Result) -> None:
+    if fm.get("status") in ("paused", "stopped") and not section(sections, "Next steps").strip():
+        res.errors.append(f"Run {fm.get('status')}: 'Next steps' must tell the human what to do to resume")
+    if fm.get("mode") != "auto" and re.search(r"\(auto\)", section(sections, "Stage log")):
+        res.warnings.append("Stage log shows auto-approvals, but the run mode is not 'auto'")
+
+
 CHECKS = {
     "fr_has_ac": check_fr_has_ac,
     "ac_has_gwt": check_ac_has_gwt,
@@ -247,6 +254,7 @@ CHECKS = {
     "review_findings_valid": check_review_findings_valid,
     "approved_without_blocking_findings": check_approved_without_blocking_findings,
     "entities_have_source": check_entities_have_source,
+    "finished_run_has_next_steps": check_finished_run_has_next_steps,
 }
 
 
