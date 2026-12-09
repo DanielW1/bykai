@@ -11,4 +11,6 @@ Generate the initial documentation for a new project. Notes: $ARGUMENTS
 4. If `docs/architecture.md` / `docs/standards/` are missing, propose `/bykai:standards-init`.
 5. If the project has no code yet, propose creating a scaffolding task (e.g. via `/bykai:spec` for the "Project foundations" area, or directly as an `infra` task).
 
+Delegate to agents with the model resolved by skill `bykai:model-routing` (tier → model for the configured tool).
+
 Communicate with the user in the project's `communication_language` (bykai configuration in AGENTS.md; default: Polish).

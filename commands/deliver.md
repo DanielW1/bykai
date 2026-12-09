@@ -18,4 +18,6 @@ Deliver a single task end-to-end. Arguments: $ARGUMENTS
    Apply the pause/continue behaviour of the chosen mode at every stage and gate; update the run report after each stage.
 5. Finish with the run summary (see the skill), including every unresolved HIGH/MEDIUM finding and every auto-decision.
 
+Delegate to agents with the model resolved by skill `bykai:model-routing` (tier → model for the configured tool).
+
 Communicate with the user in the project's `communication_language` (bykai configuration in AGENTS.md; default: Polish).

@@ -9,4 +9,6 @@ Review the artifact: **$ARGUMENTS**
 2. Delegate to the `artifact-reviewer` agent.
 3. Present the issue table and the verdict. Propose which agent/command will apply the fixes — do not fix anything yourself without consent.
 
+Delegate to agents with the model resolved by skill `bykai:model-routing` (tier → model for the configured tool).
+
 Communicate with the user in the project's `communication_language` (bykai configuration in AGENTS.md; default: Polish).

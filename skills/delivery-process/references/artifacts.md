@@ -77,6 +77,10 @@ The `## bykai configuration` section in the project's AGENTS.md may override the
 docs_dir: docs
 autonomy: normal            # low | normal | high
 run_mode: gated             # default pipeline mode: step | gated | auto
+model_profile: balanced     # balanced | economy | quality | inherit (skill model-routing)
+model_tool: claude-code     # tool that runs the harness; selects the tier→model adapter
+model_map: <adapter default> # e.g. deep=opus, standard=sonnet, light=haiku
+model_overrides: <none>     # e.g. implementer=deep, docs-writer=standard
 test_command: <from AGENTS.md> # e.g. npm test / pytest
 e2e_command: <from AGENTS.md>  # e.g. npx playwright test
 lint_command: <from AGENTS.md>

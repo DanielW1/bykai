@@ -12,4 +12,6 @@ Prepare the implementation plan for task **$ARGUMENTS**.
 5. After approval, set `status: approved` in `plan.md` (with `autonomy: high` and size S you may approve it yourself — say so).
 6. Next step: `/bykai:implement $ARGUMENTS`.
 
+Delegate to agents with the model resolved by skill `bykai:model-routing` (tier → model for the configured tool).
+
 Communicate with the user in the project's `communication_language` (bykai configuration in AGENTS.md; default: Polish).

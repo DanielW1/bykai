@@ -11,4 +11,6 @@ Generate the database schema and migrations. Notes: $ARGUMENTS
 4. Present the result: migration files, verification result (apply/roll back on a clean database), deviations from the plan.
 5. Propose a commit (`feat(db): initial schema` / `feat(db): ...`) according to `bykai:code-delivery` — make it only with the human's consent.
 
+Delegate to agents with the model resolved by skill `bykai:model-routing` (tier → model for the configured tool).
+
 Communicate with the user in the project's `communication_language` (bykai configuration in AGENTS.md; default: Polish).

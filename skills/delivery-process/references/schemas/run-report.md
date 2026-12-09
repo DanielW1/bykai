@@ -14,9 +14,9 @@ started: 2026-01-01
 <Outcome in 3–6 sentences: what was delivered, what is blocked, what needs the human. Updated at every pause and at the end.>
 
 ## Stage log
-| # | Time | Stage | Target | Result | Notes |
-|---|------|-------|--------|--------|-------|
-| 1 | 09:00 | data model update | SPEC-001 | approved by human | db-plan v1.1.0 |
+| # | Time | Stage | Target | Model (tier) | Result | Notes |
+|---|------|-------|--------|--------------|--------|-------|
+| 1 | 09:00 | data model update | SPEC-001 | opus (deep) | approved by human | db-plan v1.1.0 |
 
 ## Tasks
 | Task | Title | Status | Review (code / security) | DoD | Notes |

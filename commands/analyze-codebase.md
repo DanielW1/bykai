@@ -11,4 +11,6 @@ Analyze the existing project and prepare documentation. Scope (empty = the whole
 4. Delegate to the `docs-writer` agent in `existing` mode (README.md, AGENTS.md, CLAUDE.md). If the files already exist, show the proposed changes before overwriting substantial content.
 5. Propose `/bykai:standards-init` for areas without standards (describing the actual conventions per technology), and then: filling in `docs/tech-stack.md`/ADRs from existing decisions, `/bykai:spec` for new work, and tasks for critical technical debt.
 
+Delegate to agents with the model resolved by skill `bykai:model-routing` (tier → model for the configured tool).
+
 Communicate with the user in the project's `communication_language` (bykai configuration in AGENTS.md; default: Polish).

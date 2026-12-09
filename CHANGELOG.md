@@ -2,6 +2,13 @@
 
 All notable changes to the bykai plugin. Versions follow SemVer; before 1.0 a backward-incompatible change to the document schemas bumps the minor version.
 
+## 0.5.0
+
+### Added
+- Skill `model-routing`: every agent role has an abstract capability tier (`deep` / `standard` / `light`) with a floor; profiles `balanced`, `economy`, `quality`, `inherit`; per-invocation escalation for large or risky tasks, late review rounds and retries; a tier → model adapter per tool (built-in for Claude Code: opus / sonnet / haiku), so switching the tool or model family changes only the mapping.
+- Configuration keys `model_profile`, `model_tool`, `model_map`, `model_overrides`.
+- Commands and pipelines pass the resolved model when delegating; the run report's Stage log records the model and tier of each stage.
+
 ## 0.4.0
 
 ### Added

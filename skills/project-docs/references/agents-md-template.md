@@ -57,6 +57,8 @@ No standard for an area → defaults (`bykai:engineering-principles`, `bykai:tes
 - docs_dir: docs
 - autonomy: normal
 - run_mode: gated
+- model_profile: balanced
+- model_tool: claude-code
 - test_command: <...>
 - e2e_command: <...>
 - lint_command: <...>

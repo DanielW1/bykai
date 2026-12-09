@@ -13,4 +13,6 @@ Prepare the PRD. Sources indicated by the user: $ARGUMENTS
 6. Present the PRD summary, assumptions and open questions. Ask for approval — once agreed, set `status: approved`.
 7. Next steps: `/bykai:stack`, `/bykai:docs-init`, `/bykai:db-plan`, `/bykai:spec`.
 
+Delegate to agents with the model resolved by skill `bykai:model-routing` (tier → model for the configured tool).
+
 Communicate with the user in the project's `communication_language` (bykai configuration in AGENTS.md; default: Polish).

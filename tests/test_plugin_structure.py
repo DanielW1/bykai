@@ -69,3 +69,28 @@ class Structure(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ModelRouting(unittest.TestCase):
+    """Every agent has exactly one tier and floor in the model-routing table; no model names in process rules."""
+    TIERS = ["light", "standard", "deep"]
+
+    def setUp(self):
+        text = (ROOT / "skills" / "model-routing" / "SKILL.md").read_text(encoding="utf-8")
+        table = text.split("## 2. Role → tier", 1)[1].split("\n## ", 1)[0]
+        self.rows = {m.group(1): (m.group(2), m.group(3))
+                     for m in re.finditer(r"^\|\s*`([a-z0-9-]+)`\s*\|\s*(\w+)\s*\|\s*(\w+)\s*\|", table, re.M)}
+
+    def test_every_agent_has_a_tier(self):
+        self.assertEqual(set(self.rows), AGENTS)
+
+    def test_tiers_and_floors_are_valid(self):
+        for agent, (tier, floor) in self.rows.items():
+            self.assertIn(tier, self.TIERS, agent)
+            self.assertIn(floor, self.TIERS, agent)
+            self.assertLessEqual(self.TIERS.index(floor), self.TIERS.index(tier), agent)
+
+    def test_agents_do_not_pin_a_model(self):
+        for path in (ROOT / "agents").glob("*.md"):
+            fm, _ = frontmatter(path)
+            self.assertIn("model: inherit", fm, f"{path.name}: routing is done by the orchestrator, keep model: inherit")

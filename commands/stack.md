@@ -11,4 +11,6 @@ Run a technology stack analysis. Additional preferences/constraints: $ARGUMENTS
 4. Present the recommendation (stack table, trade-offs, ADRs) and ask for approval or changes.
 5. After approval: `status: approved` in `docs/tech-stack.md`, ADR → `accepted`. Next steps: `/bykai:docs-init`, `/bykai:standards-init`.
 
+Delegate to agents with the model resolved by skill `bykai:model-routing` (tier → model for the configured tool).
+
 Communicate with the user in the project's `communication_language` (bykai configuration in AGENTS.md; default: Polish).

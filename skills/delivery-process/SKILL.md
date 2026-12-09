@@ -27,6 +27,8 @@ bykai is technology-agnostic. Architecture and technology conventions are define
 
 Before working on code or a plan, every agent: (1) reads AGENTS.md, (2) determines the paths being changed, (3) reads `docs/architecture.md` and the standards whose `scope` matches those paths. During task execution, the applicable list of standards is defined by the "Project standards" section in `plan.md`, and the orchestrator passes it in the brief. Precedence: human instruction > SPEC/plan > ADR > architecture.md > standards > AGENTS.md > bykai defaults.
 
+**Model selection.** Whoever delegates to an agent picks its model through skill `model-routing`: each role has an abstract tier (`deep`/`standard`/`light`), the project's configuration maps tiers to the models of the tool in use, and risky or failing work is escalated. Model names never appear in process rules — only tiers.
+
 ## 2. Phases and artifacts
 
 ```

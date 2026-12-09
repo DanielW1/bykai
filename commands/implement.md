@@ -17,4 +17,6 @@ Load the `bykai:tdd-implementation` skill and execute it step by step as the orc
 
 At the end, present a summary: steps completed, tests and AC coverage, review results (rounds, ratings, fixed findings), LOW findings recorded, DoD result, deviations from the plan, out-of-scope proposals and — clearly highlighted — every unresolved HIGH/MEDIUM finding.
 
+Delegate to agents with the model resolved by skill `bykai:model-routing` (tier → model for the configured tool).
+
 Communicate with the user in the project's `communication_language` (bykai configuration in AGENTS.md; default: Polish).

@@ -11,4 +11,6 @@ Run the review loop for task **$ARGUMENTS**.
 4. Stop when both verdicts are `approved` or after round 3 (`escalated`).
 5. Summarise: verdicts and ratings, fixed findings per round, LOW findings noted, and **every unresolved HIGH/MEDIUM finding** with its location. Next step: `/bykai:dod $ARGUMENTS`.
 
+Delegate to agents with the model resolved by skill `bykai:model-routing` (tier → model for the configured tool).
+
 Communicate with the user in the project's `communication_language` (bykai configuration in AGENTS.md; default: Polish).

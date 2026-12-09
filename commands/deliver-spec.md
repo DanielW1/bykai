@@ -13,4 +13,6 @@ Deliver a specification task by task. Arguments: $ARGUMENTS
 6. **Task loop** — repeatedly take the next runnable task (dependencies `done`, order from `docs/tasks/README.md`) and run the single-task pipeline exactly as `/bykai:deliver` describes, with the same mode. Skip tasks whose dependencies are `blocked`. Respect `--max-tasks` and the skill's stop conditions. Update the run report after every stage.
 7. Finish with the run summary: tasks done/blocked/skipped, review and DoD results, unresolved findings, auto-decisions and assumptions, the command to resume if anything is left.
 
+Delegate to agents with the model resolved by skill `bykai:model-routing` (tier → model for the configured tool).
+
 Communicate with the user in the project's `communication_language` (bykai configuration in AGENTS.md; default: Polish).

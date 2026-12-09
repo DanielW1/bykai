@@ -13,4 +13,6 @@ Create (or update) a functional specification. Sources/area: $ARGUMENTS
 6. When there are no open questions and the human approves, set `status: approved` and run the validator.
 7. Next step: if a SPEC declares `**Data impact:** new` or `changed` → `/bykai:db-plan update SPEC-NNN` first; then `/bykai:tasks SPEC-NNN`.
 
+Delegate to agents with the model resolved by skill `bykai:model-routing` (tier → model for the configured tool).
+
 Communicate with the user in the project's `communication_language` (bykai configuration in AGENTS.md; default: Polish).

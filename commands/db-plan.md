@@ -14,4 +14,6 @@ Plan the data model. Arguments: $ARGUMENTS
 5. Present the diagram, key decisions, breaking changes with their migration approach, traceability gaps and open questions. Ask for approval (`status: approved`).
 6. Next step: `/bykai:db-schema` (new or changed schema), then `/bykai:tasks` for the covered SPECs.
 
+Delegate to agents with the model resolved by skill `bykai:model-routing` (tier → model for the configured tool).
+
 Communicate with the user in the project's `communication_language` (bykai configuration in AGENTS.md; default: Polish).

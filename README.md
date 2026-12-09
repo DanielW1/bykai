@@ -84,6 +84,7 @@ Every run writes a report to `docs/runs/RUN-*.md` (stages, tasks, auto-decisions
 | `spec-authoring`, `task-breakdown` | specification and decomposition |
 | `implementation-review` | post-implementation code + security review loop, severity HIGH/MEDIUM/LOW, max 3 fix rounds |
 | `task-analysis`, `implementation-planning`, `tdd-implementation` | task delivery |
+| `model-routing` | tool-agnostic model selection: role → tier (`deep`/`standard`/`light`), profiles, escalation, tier → model adapter per tool |
 | `delivery-pipeline` | running the phases in sequence for a task, a SPEC or a requirements document; modes step/gated/auto, run report, resume |
 
 ## Agents
@@ -118,6 +119,7 @@ Every run writes a report to `docs/runs/RUN-*.md` (stages, tasks, auto-decisions
 - **Review before the DoD.** Every task gets a code review and a security review. Each report has an overall assessment and findings graded HIGH/MEDIUM/LOW. HIGH and MEDIUM must be fixed; LOW is recorded in `implementation-notes.md`. At most 3 fix rounds — anything still open is escalated and listed in the final summary to the human.
 - **DoD = general DoD + task DoD.** A task requires passing tests (unit, e2e), lint, typecheck and build, coverage of all AC, and fulfilment of the key implementation requirements from the plan. The report is produced by `quality-gate`.
 - **Project-level standards.** bykai does not impose technologies. The architecture (`docs/architecture.md`) and per-technology conventions (`docs/standards/*.md`, each with a path scope) live in the project and take precedence over the default principles. AGENTS.md indexes them, the task plan names the applicable standards, agents receive them in their brief, and `quality-gate` checks compliance.
+- **Cost-aware, tool-agnostic model routing.** Each agent role has a capability tier (`deep` for specs, plans, data model and security; `standard` for implementation, tests and reviews; `light` for docs). The project maps tiers to the models of the tool it uses (`model_tool`, `model_map`; built-in Claude Code adapter: opus/sonnet/haiku), picks a profile (`balanced`, `economy`, `quality`, `inherit`) and the orchestrator escalates the tier for large, risky or failing work. Switching tool or model family means changing the mapping, not the process.
 - **Human-in-the-loop gates.** The PRD, SPEC and plan are approved by a human. The autonomy level and the default pipeline mode (`run_mode`) are set in the project's AGENTS.md; an explicit `--mode auto` lets a pipeline run without the human, with every automatic decision recorded in the run report.
 - **Language.** Communication with the human follows `communication_language` from the project's bykai configuration (default: `pl`, Polish); document prose follows `document_language` (default: `en`); headings, frontmatter, identifiers, code and commit messages are always English.
 
