@@ -2,6 +2,11 @@
 
 All notable changes to the bykai plugin. Versions follow SemVer; before 1.0 a backward-incompatible change to the document schemas bumps the minor version.
 
+## 0.8.1
+
+### Changed
+- No full test run before a task starts: the full suite runs only at the end of GREEN and after each review-fix round. Failures found at the end of GREEN only in files the task did not change are checked on the task's base commit; pre-existing ones are recorded as follow-ups, reported and keep the DoD from passing unless the human accepts them.
+
 ## 0.8.0
 
 ### Changed (breaking for existing documents)

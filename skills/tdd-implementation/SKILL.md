@@ -1,6 +1,6 @@
 ---
 name: tdd-implementation
-description: Orchestrating the implementation of a task according to the approved plan — contract skeletons, tests written by an isolated agent that knows only the contracts (RED), implementation (GREEN), refactoring, e2e tests for key features, code and security review (max 3 fix rounds), Definition of Done verification by quality-gate and preparing delivery; with targeted test runs, three full-suite moments, context packs and helper scripts. Use when implementing a task from docs/tasks/ (the /bykai:implement command).
+description: Orchestrating the implementation of a task according to the approved plan — contract skeletons, tests written by an isolated agent that knows only the contracts (RED), implementation (GREEN), refactoring, e2e tests for key features, code and security review (max 3 fix rounds), Definition of Done verification by quality-gate and preparing delivery; with targeted test runs, two full-suite moments (end of GREEN, after review fixes), context packs and helper scripts. Use when implementing a task from docs/tasks/ (the /bykai:implement command).
 ---
 
 # TDD implementation — orchestration
@@ -10,13 +10,13 @@ The main thread (you) is the **orchestrator**: you do not write tests or logic y
 **Helper script** — use it instead of hand-made awk/sed/python edits (it keeps line endings, never introduces CRLF):
 `TOOL = python3 ${CLAUDE_PLUGIN_ROOT}/skills/delivery-process/scripts/bykai_tool.py` (on Windows `python` or `py -3`). Subcommands used below: `isolation-on/off`, `context-pack`, `test-run record/check`, `add-low`, `approve`, `run-log`.
 
-**Test runs** follow `testing-strategy` §7: agents run **targeted** tests while working; the **full suite** runs only at the baseline (if HEAD changed), at the end of GREEN and after each review-fix round, and every full run is recorded with its commit.
+**Test runs** follow `testing-strategy` §7: agents run **targeted** tests while working; the **full suite** runs only at the end of GREEN and after each review-fix round — never before the task starts — and every full run is recorded with its commit.
 
 ## 0. Preconditions (check them; stop if not met)
 - `plan.md` has `status: approved` (or explicit approval from the human in this conversation).
 - Dependencies in `depends_on` have status `done`.
 - Clean working tree (untracked documents of other tasks prepared in parallel — see `delivery-pipeline` — are allowed); branch according to `code-delivery` (create it if needed).
-- **Baseline:** `TOOL test-run check`. Exit 0 → the last green full run is still valid, skip it. Otherwise run the full suite once (plus lint/typecheck) and `TOOL test-run record …` (without `--notes` — the notes do not exist yet; copy the row into "Test runs" when you create them). Report red tests before beginning.
+- **No baseline run.** The full suite is not run before the task starts. Pre-existing failures surface at the end of GREEN and are handled there (step 4).
 - **Context packs:** `TOOL context-pack TASK-NNN --for full` and `--for red` (`.bykai/context/`). Agents get the pack path in the brief and read it instead of the whole SPEC/db-plan/plan; they open a source document only for what the pack lacks. Regenerate the packs when the plan's Contracts change.
 - `task.md` → `status: in-progress`.
 
@@ -52,7 +52,7 @@ With `tdd: not-applicable` → go to step 3 (implementation), then 5 (review) an
 
 ## 4. REFACTOR, end of GREEN and E2E
 1. Refactor (implementer) without changing behaviour; targeted tests green. Commit `refactor(...)` if there were changes.
-2. **End of GREEN — full run #2:** full suite, lint, typecheck on the committed code; create `implementation-notes.md` (schema `implementation-notes`, `status: in-progress`) if it does not exist and `TOOL test-run record --notes <implementation-notes.md> …`. Timeouts only in unchanged files → the machine-load rerun of `testing-strategy` §7.
+2. **End of GREEN — first full run:** full suite, lint, typecheck on the committed code; create `implementation-notes.md` (schema `implementation-notes`, `status: in-progress`) if it does not exist and `TOOL test-run record --notes <implementation-notes.md> …`. Timeouts only in unchanged files → the machine-load rerun of `testing-strategy` §7. Other failures only in files the task did not change → check whether they are **pre-existing** (§7: run those files on the task's base commit); pre-existing → record them in `implementation-notes.md` ("Follow-up proposals"), do not fix them in this task, and report them — they keep the DoD from passing unless the human accepts them. Failures caused by the task → back to GREEN.
 3. If `e2e: required`: invoke `e2e-test-writer` with the `E2E-n` scenarios, the task's ACs, the public entry points (from the contracts) and the e2e standards. Run the e2e tests. Failure → diagnosis: implementation bug (implementer) vs. test bug (e2e-test-writer) vs. environment.
 4. Timing tests (`testing-strategy` §8): run `test_commands.perf` sequentially if the task has timing NFRs; apply the plan's budget and STOP rule.
 5. Commit: `test(<scope>): add e2e tests for E2E-n`.
@@ -64,7 +64,7 @@ Precondition: the end-of-GREEN full run is green and recorded.
 3. Otherwise:
    - every new **LOW** finding → `TOOL add-low <implementation-notes.md> --id … --source … --location … --issue …` and status `noted` in the report,
    - open **HIGH/MEDIUM** findings → `implementer` (code) or `contract-test-writer` (tests; test isolation active as in step 2); targeted tests while fixing; the implementer still must not weaken tests,
-   - commit `fix(<scope>): address review findings (round r)` with `Refs: TASK-NNN`, then **full run #3** (full suite, lint, typecheck) and `TOOL test-run record --notes …`,
+   - commit `fix(<scope>): address review findings (round r)` with `Refs: TASK-NNN`, then a **full run** (full suite, lint, typecheck) and `TOOL test-run record --notes …`,
    - next round (reviewers verify fixes and review the new diff).
 4. **After round 3** with HIGH/MEDIUM still open: the reports carry `verdict: escalated`; copy the findings to "Unresolved findings" in `implementation-notes.md` and continue to step 6. Do not start a 4th round.
 

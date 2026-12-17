@@ -86,12 +86,12 @@ The plan's test strategy contains an AC/BR/NFR → level → contract → test f
 Running the whole suite after every edit is the biggest waste of time in a task. Commands come from the bykai configuration: `test_command` (full suite), `test_commands.targeted` (selected files; `{files}` is replaced by the paths), `test_commands.perf` (timing tests, §8).
 
 - **During work** (skeleton, RED, GREEN steps, REFACTOR, single fixes) agents run **only the targeted tests**: the new/changed test files and the test files of the changed modules. No `test_commands.targeted` configured → derive it from `test_command` plus file paths if the runner accepts them, else use the closest filter the runner offers.
-- **The full suite runs at exactly three moments:**
-  1. **Baseline** before a task starts — **only if HEAD changed since the last green full run** (`bykai_tool.py test-run check`; exit 0 = reuse).
-  2. **End of GREEN** — after the last GREEN step and REFACTOR, before the review loop.
-  3. **After review fixes** — once per fix round, before the next round.
+- **The full suite runs at exactly two moments** — never before a task starts (no baseline run):
+  1. **End of GREEN** — after the last GREEN step and REFACTOR, before the review loop.
+  2. **After review fixes** — once per fix round, before the next round.
 - **Record every full run** with the commit it ran on: `bykai_tool.py test-run record --result passed|failed --command "<cmd>" --summary "<counts>" --notes <implementation-notes.md>` (row in "Test runs" + `.bykai/last-full-run.json`). Commit first — a run on uncommitted code changes is recorded as not reusable.
 - **Reuse as evidence.** `quality-gate` does not rerun the full suite if `bykai_tool.py test-run check` reports the last passing run reusable: only documentation changed since its commit. The DoD requirement "the project's full test suite passes" is unchanged — only how the evidence is delivered changes. Any code change since that commit → a new full run.
+- **Pre-existing failures.** With no baseline run, a failure found at the end of GREEN may predate the task. If it is only in test files the task did not change (and is not a timeout, see below), run those files on the task's base commit (e.g. a temporary `git worktree add .bykai/base <base-sha>`). Failing there too → pre-existing: record it as a follow-up, do not fix it in the task, report it; it keeps the DoD from passing unless the human accepts it. Passing there → the task caused it → fix it.
 - **Machine load.** If a full run fails **only** in test files the task did not change, and only because of **timeouts**, rerun just those files with fewer workers (e.g. `--maxWorkers=2`, `-n 2`, `--workers=1`) and report **both** results. Passing on the rerun → record the run as passed with the note "timeout rerun: <files>, <workers>"; failing again → a real failure. Never rerun failures that are not timeouts, and never rerun files the task changed.
 
 ## 8. Timing tests for NFRs

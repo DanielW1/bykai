@@ -6,7 +6,7 @@ argument-hint: "<TASK-NNN> [--mode step|gated|auto] [--pr] [--resume RUN-…] [-
 Deliver a single task end-to-end. Arguments: $ARGUMENTS
 
 1. Load skill `bykai:delivery-pipeline` and follow it with scope **task**. Parse the arguments: the task ID (required — if missing, list runnable tasks from `docs/tasks/README.md` and stop), `--mode` (default: `run_mode` from the bykai configuration, else `gated`), `--pr`, `--resume`.
-2. Check preconditions: the task exists, its `depends_on` are `done`, its SPEC is `approved`, the working tree is clean, and the suite is green — reuse the last recorded green full run if `bykai_tool.py test-run check` allows it, otherwise run the baseline (`testing-strategy` §7). Report and stop if not.
+2. Check preconditions: the task exists, its `depends_on` are `done`, its SPEC is `approved`, the working tree is clean. No test run before the task (`testing-strategy` §7). Report and stop if not.
 3. Create or resume the run report in `docs/runs/`.
 4. Run the stages, skipping those already completed according to the artifacts:
    1. **Analysis** — agent `task-analyst` (skill `bykai:task-analysis`). **Skipped** when the task qualifies for a combined analysis + plan (`delivery-process` §5: size S/M, known area, no permissions/authentication/personal data/money/data migration, no stored-data change) — then stage 2 does both with `analysis: inline`. Size L and security- or data-sensitive tasks always get a separate analysis.
