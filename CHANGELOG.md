@@ -2,6 +2,11 @@
 
 All notable changes to the bykai plugin. Versions follow SemVer; before 1.0 a backward-incompatible change to the document schemas bumps the minor version.
 
+## 0.8.2
+
+### Changed
+- One full test run per task, after the review loop (before the DoD, which reuses it). The end of GREEN runs targeted tests, the tests of dependent modules and a project-wide lint + typecheck; review-fix rounds run targeted tests only. A failure in the single full run → fix, short re-review of the fix, full run again.
+
 ## 0.8.1
 
 ### Changed

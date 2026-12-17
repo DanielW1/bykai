@@ -5,7 +5,7 @@ description: The bykai post-implementation review loop — code review and secur
 
 # Implementation review (code + security)
 
-The review runs **after implementation** (GREEN, REFACTOR and e2e done, full test suite green) and **before the DoD**:
+The review runs **after implementation** (GREEN, REFACTOR and e2e done; targeted and dependent-module tests, lint and typecheck green — the full suite runs once, after the review loop, `testing-strategy` §7) and **before the DoD**:
 
 ```
 implementation ─► round 1: code review ∥ security review
@@ -47,7 +47,7 @@ When in doubt between two levels, pick the higher one and explain why. Severity 
 3. Otherwise:
    - record every new LOW finding in `implementation-notes.md` (`bykai_tool.py add-low`) → status `noted`,
    - hand the open HIGH/MEDIUM findings to `implementer` (code) — or to `contract-test-writer` when the finding concerns the tests (under test isolation, as in the RED phase); the implementer still must not weaken tests,
-   - while fixing: targeted tests only; after the fixes: commit `fix(<scope>): address review findings (round r) [TASK-NNN]`, then one full run (suite, lint, typecheck) recorded with its commit (`testing-strategy` §7),
+   - while fixing: targeted tests only; after the fixes: lint and typecheck green, commit `fix(<scope>): address review findings (round r) [TASK-NNN]` (no full run — it comes once, after the loop),
    - in the next round the reviewers verify each fix (status `fixed` only after verification) and review the new diff.
 4. **After round 3** with HIGH/MEDIUM still open: the reviewer sets `verdict: escalated`; the orchestrator copies the findings into `implementation-notes.md` → "Unresolved findings", proceeds to the DoD and **reports them to the human in the final summary**. The human may accept a finding (status `accepted`, with the reason in the notes) or ask for more work.
 
