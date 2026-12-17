@@ -24,6 +24,6 @@ Goal: remove uncertainty **before** planning. The analysis does not design the s
 9. **Save**: `docs/tasks/TASK-NNN-<slug>/analysis.md` according to the [analysis](${CLAUDE_PLUGIN_ROOT}/skills/delivery-process/references/schemas/analysis.md) schema; validate; `task.md` → `status: analyzed` (or `blocked`).
 
 ## Rules
-- Facts with a `file:line` reference. Hypotheses marked as such.
+- Facts with a file + symbol reference (`src/auth/login.ts` → `login()`), not line numbers (`delivery-process` §6). Hypotheses marked as such.
 - Do not change code. Running tests and safe diagnostic commands is allowed.
 - Be concise: the analysis should be useful to the planner, not exhaustive for its own sake.

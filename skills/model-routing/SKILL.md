@@ -21,7 +21,7 @@ Goal: pay for strong models only where reasoning quality multiplies downstream (
 |-------|------|-------|-----|
 | `spec-writer` | deep | standard | gaps in the SPEC propagate to every task |
 | `task-analyst` | deep | standard | finds hidden impact and spec gaps |
-| `implementation-planner` | deep | standard | contracts are the only input for the tests |
+| `implementation-planner` | deep | standard | contracts are the only input for the tests; also runs the combined analysis + plan stage for small tasks |
 | `database-architect` | deep | standard | data model mistakes are the costliest to undo |
 | `tech-stack-analyst` | deep | standard | long-lived architectural decision |
 | `security-reviewer` | deep | standard | adversarial reasoning; missed findings are costly |
@@ -61,7 +61,9 @@ Start from the profile tier and raise it by one level (max `deep`) when:
 3. the same agent failed the same step once (tests still red after GREEN, invalid artifact after a fix round) — the retry;
 4. `artifact-reviewer` reported a HIGH issue in an artifact — the author's fix round.
 
-Lower it by one level (not below the floor) for size **S** tasks with `tdd: no` — `implementer` and `code-reviewer` only.
+Lower it by one level (not below the floor) for size **S** tasks with `tdd: not-applicable` — `implementer` and `code-reviewer` only.
+
+**Combined analysis + plan** (small, low-risk tasks — `delivery-process` §5): one `implementation-planner` call at its tier replaces the `task-analyst` + `implementation-planner` pair. Size L or security/data-sensitive tasks keep both stages and both `deep` calls; never combine to save cost on those.
 
 Escalation never lowers a tier the human set explicitly. Record every non-default choice (escalation, override) in the run report's Stage log (`Model` column) or, outside a pipeline, in `implementation-notes.md` → Decisions.
 

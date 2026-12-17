@@ -439,6 +439,10 @@
       "e2e": [
         "required",
         "not-required"
+      ],
+      "analysis": [
+        "separate",
+        "inline"
       ]
     },
     "patterns": {
@@ -462,7 +466,7 @@
       {
         "section": "Project standards",
         "must_match": "docs/|No project standards",
-        "message": "List the applicable standards (docs/architecture.md, docs/standards/*.md) or write 'No project standards — bykai defaults apply'"
+        "message": "List the applicable standards (docs/architecture.md, docs/standards/*.md) or write 'No project standards \u2014 bykai defaults apply'"
       },
       {
         "section": "Test strategy",
@@ -488,10 +492,21 @@
         "section": "Definition of Done",
         "must_match": "- \\[[ xX]\\]",
         "message": "The DoD must be a '- [ ]' checklist"
+      },
+      {
+        "section": "Test strategy",
+        "must_match": "(?im)^#{3,4}\\s*Passing on skeleton",
+        "message": "The test strategy must contain a '### Passing on skeleton' closed list (test names, or 'None') of new tests expected to pass against the skeleton",
+        "unless": {
+          "tdd": [
+            "not-applicable"
+          ]
+        }
       }
     ],
     "checks": [
-      "e2e_has_e2e_tests"
+      "e2e_has_e2e_tests",
+      "inline_analysis_present"
     ]
   },
   "review": {
@@ -553,6 +568,7 @@
       "Summary",
       "Deviations from plan",
       "Decisions",
+      "Test runs",
       "Low-severity findings",
       "Unresolved findings",
       "Follow-up proposals"

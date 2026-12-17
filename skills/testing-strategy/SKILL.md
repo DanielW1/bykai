@@ -1,6 +1,6 @@
 ---
 name: testing-strategy
-description: The bykai testing strategy — when to use TDD and when not; tests derived from the specification and contracts (not from code); isolating the test-writing agent from the implementation; test levels (unit, integration, e2e) and when e2e is mandatory; naming conventions and AC traceability in tests. Use when planning tests, writing tests, deciding on TDD/e2e and assessing test quality.
+description: The bykai testing strategy — when to use TDD and when not; tests derived from the specification and contracts (not from code); isolating the test-writing agent from the implementation; test levels (unit, integration, e2e) and when e2e is mandatory; naming conventions and AC traceability in tests; skeleton stubs and RED quality; the test run policy (targeted vs full runs, reuse of a recorded full run, machine-load reruns); timing tests for NFRs. Use when planning tests, writing tests, deciding on TDD/e2e and assessing test quality.
 ---
 
 # Testing strategy
@@ -45,7 +45,9 @@ If a contract is insufficient to write a test (e.g. missing error semantics), th
 
 Rule: if a change contains a **decision** (an if/calculation/rule) that can be phrased as an AC — TDD. `not-applicable` requires a one-sentence justification in the plan's `tdd_rationale`. No TDD does not exempt you from running the existing tests and the linter.
 
-TDD cycle: **RED** (the test fails for the right reason — an assertion, not a compile/import error) → **GREEN** (minimal code) → **REFACTOR** (no behaviour change, tests green).
+TDD cycle: **RED** (the test fails for the right reason — an assertion or a stub, not a compile/import error) → **GREEN** (minimal code) → **REFACTOR** (no behaviour change, tests green).
+
+**Skeleton stubs.** A contract skeleton compiles and its bodies are stubs: they either **return a neutral value** of the declared type (`[]`, `null`/`None`, `0`, `false`, an empty object) or **throw** (`NotImplemented` or the language's equivalent). A neutral stub can make some new tests pass on the skeleton (e.g. "returns an empty list for a new user"); the plan lists them in a closed list "Passing on skeleton" (§5). A skeleton only adds new symbols or stubs new code paths — it must not change the behaviour of existing code, so **the skeleton commit never breaks the existing full test suite**.
 
 ## 4. Test levels
 
@@ -71,8 +73,31 @@ E2E tests are written from the specification's `E2E-n` scenarios, cover the happ
 - Fast tests: unit < 100 ms each; heavy resources only in integration/e2e.
 - Parameterized tests for case tables (boundary values from BRs).
 - Coverage is a signal, not a goal: **100% AC coverage** is required (every AC has a test), plus the project's configured line-coverage threshold for changed domain code.
+- **RED is meaningful.** Every new test **fails on the skeleton** or is on the plan's closed list "Passing on skeleton" — no other test may pass before the implementation exists.
+- **Negative assertions need a control.** Every negative assertion (result is `null`, `[]`, empty, absent, not called, no event) has, **in the same test**, a positive control proving the setup could have produced the opposite (e.g. the same query for another user returns the item; the fake records calls at all). Without it the test passes vacuously on a stub.
 - Forbidden: tests without assertions, assertions on `toString`/snapshots of internal structures, `skip`/`only` in delivered code, "adjusting" expectations to match the implementation's output.
 
 ## 6. AC → test matrix
 
 The plan's test strategy contains an AC/BR/NFR → level → contract → test file table. `quality-gate` verifies it by grepping for the identifiers in the test directories. An AC without a test = DoD not met (unless the plan justifies manual verification and the human has accepted it).
+
+## 7. Test run policy
+
+Running the whole suite after every edit is the biggest waste of time in a task. Commands come from the bykai configuration: `test_command` (full suite), `test_commands.targeted` (selected files; `{files}` is replaced by the paths), `test_commands.perf` (timing tests, §8).
+
+- **During work** (skeleton, RED, GREEN steps, REFACTOR, single fixes) agents run **only the targeted tests**: the new/changed test files and the test files of the changed modules. No `test_commands.targeted` configured → derive it from `test_command` plus file paths if the runner accepts them, else use the closest filter the runner offers.
+- **The full suite runs at exactly three moments:**
+  1. **Baseline** before a task starts — **only if HEAD changed since the last green full run** (`bykai_tool.py test-run check`; exit 0 = reuse).
+  2. **End of GREEN** — after the last GREEN step and REFACTOR, before the review loop.
+  3. **After review fixes** — once per fix round, before the next round.
+- **Record every full run** with the commit it ran on: `bykai_tool.py test-run record --result passed|failed --command "<cmd>" --summary "<counts>" --notes <implementation-notes.md>` (row in "Test runs" + `.bykai/last-full-run.json`). Commit first — a run on uncommitted code changes is recorded as not reusable.
+- **Reuse as evidence.** `quality-gate` does not rerun the full suite if `bykai_tool.py test-run check` reports the last passing run reusable: only documentation changed since its commit. The DoD requirement "the project's full test suite passes" is unchanged — only how the evidence is delivered changes. Any code change since that commit → a new full run.
+- **Machine load.** If a full run fails **only** in test files the task did not change, and only because of **timeouts**, rerun just those files with fewer workers (e.g. `--maxWorkers=2`, `-n 2`, `--workers=1`) and report **both** results. Passing on the rerun → record the run as passed with the note "timeout rerun: <files>, <workers>"; failing again → a real failure. Never rerun failures that are not timeouts, and never rerun files the task changed.
+
+## 8. Timing tests for NFRs
+
+For NFRs with a time limit (latency, throughput, duration):
+- **Separate run.** Timing tests are tagged (e.g. `perf`) and excluded from the normal suite; they run **sequentially** (one worker, no parallel load) via `test_commands.perf`, on the full-suite moments of §7 when the task touches the measured path, and in the DoD.
+- **Measure, then assert.** Warm up, take N samples (N in the plan), report **p95** (and min/median/max) in the test output; assert p95 against the **threshold from the SPEC NFR** — never a threshold invented in the test.
+- **No retries.** Timing tests are never retried or marked flaky-tolerant; a miss is a result.
+- **Budget and STOP rule in the plan.** The plan's test strategy states for each timing test: the threshold (NFR ID), N, the time budget of the perf run, and the STOP rule — e.g. "p95 above the threshold after the GREEN implementation → stop optimising, report the measurement and the suspected cause to the orchestrator (task `blocked` or a follow-up), do not loosen the threshold". Exceeding the run budget is treated the same way.

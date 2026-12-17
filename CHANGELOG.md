@@ -2,6 +2,22 @@
 
 All notable changes to the bykai plugin. Versions follow SemVer; before 1.0 a backward-incompatible change to the document schemas bumps the minor version.
 
+## 0.8.0
+
+### Changed (breaking for existing documents)
+- `implementation-notes` schema: new required section "Test runs" (full test runs with the commit SHA).
+- `plan` schema: "Test strategy" must contain the closed list `### Passing on skeleton` (unless `tdd: not-applicable`); new optional field `analysis: separate | inline` — `inline` requires a `## Analysis` section ending with `**Recommendation:** go|go-with-conditions`.
+
+### Added
+- Test run policy (`testing-strategy` §7): targeted runs while working (`test_commands.targeted`); the full suite only at the baseline (if HEAD changed since the last green run), at the end of GREEN and after review fixes; every full run recorded with its commit; `quality-gate` reuses it when only documentation changed. Machine-load rule: timeouts only in unchanged files → rerun those files with fewer workers and report both results.
+- Timing tests for NFRs (`testing-strategy` §8): separate sequential run (`test_commands.perf`), p95 against the SPEC threshold, no retries, budget and STOP rule in the plan.
+- RED quality: every new test fails on the skeleton or is on the plan's "Passing on skeleton" list; negative assertions need a positive control in the same test. Skeleton stubs may return a neutral value or throw; the orchestrator writes mechanical skeletons itself; a skeleton never breaks the existing suite.
+- Combined analysis + plan for small, low-risk tasks (one `implementation-planner` stage); separate stages stay for size L and security- or data-sensitive tasks.
+- Pipelining in `/bykai:deliver-spec` and `/bykai:deliver-requirements`: the next task's analysis and plan run in parallel with the current implementation (still one implementation at a time).
+- Per-task context packs (`.bykai/context/TASK-NNN-{full,red}.md`) read by all stages instead of whole documents.
+- `bykai_tool.py`: `isolation-on/off`, `approve`, `add-low`, `run-log`, `test-run record|check`, `context-pack`; preserves line endings.
+- Long-lived documents refer to code by file + symbol and to documents by section/ID — line numbers only in review and DoD reports; one version bump of db-plan/contract documents/standards per task, at delivery.
+
 ## 0.7.0
 
 ### Changed

@@ -5,7 +5,7 @@ description: Systematically analyses an existing (brownfield) project — stack,
 
 # Existing project analysis
 
-Principle: **only facts with evidence**. Every statement in the report has a source (`file:line`, a command result). Mark hypotheses as hypotheses.
+Principle: **only facts with evidence**. Every statement in the report has a source (file + symbol or section, a command result) — no line numbers, the analysis is long-lived (`delivery-process` §6). Mark hypotheses as hypotheses.
 
 ## Flow
 

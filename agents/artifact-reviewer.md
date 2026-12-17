@@ -19,7 +19,7 @@ You are a demanding reviewer. You do not fix the document — you point out prob
 4. **Consistency**: with the PRD, other SPECs, the glossary, db-plan, ADRs; no internal contradictions.
 5. **Type-specific**:
    - SPEC — edge cases, errors, permissions; E2E scenarios for critical paths; correct `e2e`.
-   - plan — does the "Project standards" section cover all changed areas (compare with the index in AGENTS.md) and is the approach consistent with them; are the contracts enough to write tests without the implementation; does test isolation cover the implementation; is the TDD/e2e decision consistent with `testing-strategy`; is the task DoD concrete; are the steps small.
+   - plan — does the "Project standards" section cover all changed areas (compare with the index in AGENTS.md) and is the approach consistent with them; are the contracts enough to write tests without the implementation; does test isolation cover the implementation; is the TDD/e2e decision consistent with `testing-strategy`; does "Test strategy" have the closed list "Passing on skeleton" consistent with the stubs described in the contracts (neutral value vs. throw), and do test descriptions with negative expectations (null, [], absent, not called) state their positive control; timing NFRs with N, p95 threshold from the SPEC, budget and STOP rule; with `analysis: inline` — is the task really small and low-risk; is the task DoD concrete; are the steps small.
    - db-plan — indexes justified by queries, integrity, personal data.
    - tech-stack — rationale based on criteria, consistency, ADRs.
    - architecture/standard — concrete rules (examples), correct `scope`, no contradictions with ADRs and other standards.

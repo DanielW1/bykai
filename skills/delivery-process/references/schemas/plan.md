@@ -6,9 +6,13 @@ status: draft            # draft | approved
 tdd: required            # required | recommended | not-applicable
 tdd_rationale: <why TDD is / is not justified>
 e2e: not-required        # required | not-required
+analysis: separate       # separate (analysis.md) | inline (## Analysis below — small, low-risk tasks only)
 ---
 
 # Implementation plan TASK-001
+
+## Analysis
+<Only with `analysis: inline` — otherwise delete this section. Condensed task analysis (skill task-analysis): requirements understood, code context and the pattern to follow, impact, edge cases, risks, questions. End with a line `**Recommendation:** go` or `go-with-conditions`.>
 
 ## Goal and scope
 <Briefly; reference to task.md and analysis.md.>
@@ -42,6 +46,10 @@ e2e: not-required        # required | not-required
 |---------------|------------------------------|----------|------------------|-----------|
 | AC-001.1 | unit | K-1 | | |
 
+### Passing on skeleton
+<Closed list of new tests that are expected to PASS against the contract skeletons (stubs returning a neutral value such as `[]`/`null`/`0`), each with the reason — e.g. "lists_nothing_for_new_user [AC-003.2] — stub returns []". Every other new test must FAIL on the skeleton. "None" if every new test fails.>
+- None
+
 ## Test isolation
 <Paths the test-writing agent may NOT read (implementation), and exceptions (contract files, test helpers).>
 ```json
@@ -49,7 +57,7 @@ e2e: not-required        # required | not-required
 ```
 
 ## Implementation steps
-1. **Contract skeletons** — <files>; they compile, logic throws NotImplemented.
+1. **Contract skeletons** — <files>; they compile; stubs return a neutral value or throw (see "Passing on skeleton").
 2. **RED** — tests from contracts (contract-test-writer).
 3. **GREEN** — <implementation step> — tests passing: <...>
 4. **REFACTOR** — <what to clean up>

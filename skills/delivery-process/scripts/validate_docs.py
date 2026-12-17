@@ -178,6 +178,18 @@ def check_e2e_has_e2e_tests(fm, sections, res: Result) -> None:
             res.errors.append("e2e: required, but 'Test strategy' has no e2e-level tests")
 
 
+def check_inline_analysis_present(fm, sections, res: Result) -> None:
+    """analysis: inline — the plan carries the task analysis (combined analysis + plan for small, low-risk tasks)."""
+    if fm.get("analysis") != "inline":
+        return
+    text = sections.get(normalize_heading("Analysis"))
+    if text is None:
+        res.errors.append("analysis: inline, but the plan has no '## Analysis' section")
+    elif not re.search(r"\*\*Recommendation:\*\*\s*(go|go-with-conditions)\b", text):
+        res.errors.append("analysis: inline — the '## Analysis' section must end with "
+                          "'**Recommendation:** go' or 'go-with-conditions' (split/blocked → separate analysis)")
+
+
 def check_passed_has_no_unchecked(fm, sections, res: Result) -> None:
     if fm.get("result") != "passed":
         return
@@ -250,6 +262,7 @@ CHECKS = {
     "size_l_warning": check_size_l_warning,
     "e2e_has_e2e_tests": check_e2e_has_e2e_tests,
     "passed_has_no_unchecked": check_passed_has_no_unchecked,
+    "inline_analysis_present": check_inline_analysis_present,
     "scope_not_empty": check_scope_not_empty,
     "review_findings_valid": check_review_findings_valid,
     "approved_without_blocking_findings": check_approved_without_blocking_findings,

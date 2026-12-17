@@ -76,6 +76,20 @@ class TaskAndPlanRules(unittest.TestCase):
     task = (EXAMPLES / "tasks" / "TASK-001-account-lockout" / "task.md").read_text(encoding="utf-8")
     plan = (EXAMPLES / "tasks" / "TASK-001-account-lockout" / "plan.md").read_text(encoding="utf-8")
 
+    def test_plan_needs_passing_on_skeleton_list(self):
+        text = self.plan.replace("### Passing on skeleton", "### Notes")
+        self.assertTrue(any("Passing on skeleton" in e for e in validate(text).errors))
+        relaxed = text.replace("tdd: required", "tdd: not-applicable")
+        self.assertFalse(any("Passing on skeleton" in e for e in validate(relaxed).errors))
+
+    def test_inline_analysis_needs_section_with_go(self):
+        inline = self.plan.replace("analysis: separate", "analysis: inline")
+        self.assertTrue(any("## Analysis" in e for e in validate(inline).errors))
+        with_section = inline.replace("## Goal and scope", "## Analysis\nKnown area.\n\n**Recommendation:** split\n\n## Goal and scope")
+        self.assertTrue(any("Recommendation" in e for e in validate(with_section).errors))
+        ok = with_section.replace("**Recommendation:** split", "**Recommendation:** go")
+        self.assertEqual(validate(ok).errors, [])
+
     def test_size_l_warns(self):
         res = validate(self.task.replace("size: M", "size: L"))
         self.assertEqual(res.errors, [])

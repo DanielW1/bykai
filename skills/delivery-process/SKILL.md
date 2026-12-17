@@ -102,6 +102,8 @@ python3 ${CLAUDE_PLUGIN_ROOT}/skills/delivery-process/scripts/validate_docs.py d
 
 The validator checks the frontmatter (required fields, allowed values, ID format), the presence of sections and content rules (e.g. every `FR` has at least one `AC`). A validation error = the artifact is not ready.
 
+**Orchestrator helper** — `python3 ${CLAUDE_PLUGIN_ROOT}/skills/delivery-process/scripts/bykai_tool.py <command>` replaces hand-made awk/sed/python edits of artifacts (it preserves line endings and never introduces CRLF): `isolation-on <plan>` / `isolation-off` (test isolation lock from the plan), `approve <doc> --by WHO` (status + `approved_by`), `add-low <notes> …` (LOW finding row), `run-log <report> …` (run report stage row), `test-run record|check` (full-run evidence with the commit SHA), `context-pack TASK-NNN [--for red|full]` (per-task context pack). Run it with `--help` for the options. On Windows use `python` or `py -3` instead of `python3`.
+
 ## 4. Statuses and gates
 
 | Artifact | Statuses | Gate to the next phase |
@@ -109,7 +111,7 @@ The validator checks the frontmatter (required fields, allowed values, ID format
 | PRD | `draft → review → approved` | `approved` before the specification |
 | SPEC | `draft → review → approved` (`superseded`) | `approved` before `/bykai:tasks` |
 | Data model (`db-plan.md`) | `draft → review → approved` | covers (in `specs:`) every SPEC with `**Data impact:** new/changed` before `/bykai:tasks` for that SPEC; `approved` before `/bykai:db-schema` |
-| TASK | `todo → analyzed → planned → in-progress → review → done` (`blocked`) | `planned` before implementation |
+| TASK | `todo → analyzed → planned → in-progress → review → done` (`blocked`); `todo → planned` with a combined analysis + plan | `planned` before implementation |
 | Plan | `draft → approved` | `approved` before `/bykai:implement` |
 | Review (code, security) | `changes-requested → approved` (`escalated` after round 3) | both `approved`, or `escalated` and reported, before the DoD |
 | DoD report | `passed` / `failed` | `passed` before PR / `done` |
@@ -123,20 +125,25 @@ The `approved` status is set by a **human** (or by an agent on the human's expli
 ## 5. Flow of a single task (summary)
 
 1. **Analysis** (`task-analyst`): understanding requirements, code context, impact, risks, questions.
-2. **Plan** (`implementation-planner`): approach, **contracts**, test strategy (AC → test), TDD/e2e decision, steps, task DoD, test isolation rules.
-3. **Implementation** (skill `tdd-implementation`):
-   1. contracts → skeletons (signatures/types without logic),
+2. **Plan** (`implementation-planner`): approach, **contracts**, test strategy (AC → test, closed list "Passing on skeleton"), TDD/e2e decision, steps, task DoD, test isolation rules.
+
+   **Combined analysis + plan** — one stage, one agent (`implementation-planner`, analysis as the plan's `## Analysis` section, `analysis: inline`) when **all** hold: size S or M; a known area (an analogous feature/pattern already exists in the code); no permissions, authentication, personal data, money or data migration; the task changes no stored data (no new or changed entity, attribute or migration); no open questions in the SPEC touching the task. Otherwise (size L, security- or data-sensitive, new area) the two stages stay separate. The orchestrator decides and records the decision (run report or the plan).
+3. **Context pack** — once per task the orchestrator generates `.bykai/context/TASK-NNN-{full,red}.md` (`bykai_tool.py context-pack`): the task's ACs/BRs/NFRs, the relevant db-plan part and the plan's contracts. Agents of all later stages read the pack instead of whole documents (the `red` variant has no approach — it is the test agent's input).
+4. **Implementation** (skill `tdd-implementation`; test runs per `testing-strategy` §7 — targeted while working, the full suite only at the baseline, the end of GREEN and after review fixes, recorded with the commit SHA):
+   1. contracts → skeletons (signatures/types, stubs returning a neutral value or throwing; never breaks the existing suite),
    2. `contract-test-writer` writes tests from ACs + contracts (isolated from the implementation) → **RED**,
    3. `implementer` writes minimal code → **GREEN**, then refactors; does not modify tests,
    4. for critical features `e2e-test-writer` writes e2e tests from the specification's scenarios,
    5. **review loop** (skill `implementation-review`): `code-reviewer` ∥ `security-reviewer` → findings HIGH/MEDIUM/LOW; HIGH and MEDIUM fixed, LOW recorded in `implementation-notes.md`; at most 3 rounds, then unresolved findings are escalated,
    6. `quality-gate` verifies the DoD (including review status) and writes `dod-report.md`,
    7. the final summary to the human lists every unresolved finding.
-4. **Delivery** (skill `code-delivery`): commits, PR with the DoD checklist, status `review`/`done`.
+5. **Delivery** (skill `code-delivery`): commits, PR with the DoD checklist, status `review`/`done`.
 
 ## 6. Rules for changes along the way
 
 - Discovering during implementation that the specification is wrong/incomplete → stop, add a question to `Open questions` in the SPEC, set the task to `blocked`, report to the human.
+- **References in long-lived documents** (SPEC, db-plan, contract documents, architecture, standards, codebase analysis): point to code by **file and symbol** (`src/auth/login.ts` → `login()`) and to documents by **section or ID** (`db-plan § Access patterns, AP-02`) — never by line number, which goes stale with the next edit. Line numbers are allowed only in review and DoD reports, which describe one moment in time.
+- **One version bump per task.** db-plan, contract documents and standards edited during a task get their `version` bump and "Change history" entry **once, at the task's delivery step** — not after every edit.
 - Change to an approved specification → new version (`version` +1 in the minor/major part), an entry in `Change history`, review of the tasks affected by the change.
 - A test "fails because it is wrong" → the implementer **does not fix the test on its own**. It reports the discrepancy; the test is fixed by `contract-test-writer` after checking it against the contract/specification.
 

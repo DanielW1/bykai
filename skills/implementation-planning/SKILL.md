@@ -6,7 +6,7 @@ description: Preparing the implementation plan for a TASK-NNN — approach and a
 # Task implementation plan
 
 ## Preconditions
-- `task.md` has status `analyzed` with a `go` / `go-with-conditions` recommendation (otherwise run `/bykai:analyze-task` first).
+- `task.md` has status `analyzed` with a `go` / `go-with-conditions` recommendation (otherwise run `/bykai:analyze-task` first) — **or** the task qualifies for a combined analysis + plan (`delivery-process` §5: size S/M, known area, no permissions/authentication/personal data/money/data migration, no data impact). Then the planner writes the analysis as the plan's `## Analysis` section (`analysis: inline`), following `task-analysis` in condensed form, and no `analysis.md` is created.
 - Read: `task.md`, `analysis.md`, the relevant parts of the SPEC, AGENTS.md, the `engineering-principles` and `testing-strategy` skills.
 
 ## Plan sections ([plan](${CLAUDE_PLUGIN_ROOT}/skills/delivery-process/references/schemas/plan.md) schema)
@@ -33,6 +33,10 @@ A contract **does not contain** the algorithm, internal structures or private fu
 ### Test strategy
 A table AC/BR/NFR → level (unit/integration/e2e) → contract → description → test file. Every AC from `task.md` must appear in it. The TDD decision (`tdd` + `tdd_rationale`) and e2e according to `testing-strategy` §3–4.
 
+**Passing on skeleton** (mandatory subsection, a closed list): for each contract decide the stub — a neutral value of the declared type or a throw (`testing-strategy` §3) — and list exactly the new tests that will pass against the skeleton, each with the reason; "None" if all fail. For tests with a negative expectation (`null`, `[]`, absent, not called) describe the positive control in the test description.
+
+**Timing NFRs** (`testing-strategy` §8): for each timing test — the NFR ID with its threshold, the number of samples N, p95 as the asserted statistic, the time budget of the perf run and the STOP rule.
+
 ### Test isolation
 A JSON block `{"deny": [...], "allow": [...]}` with path globs relative to the repository root:
 - `deny` — the implementation: usually the source directories of the modules the task touches (or all of `src/**`),
@@ -41,7 +45,7 @@ The orchestrator copies this block to `.bykai/test-isolation.json` while tests a
 
 ### Implementation steps
 Numbered, small, each with verification. A typical TDD layout:
-1. Contract skeletons (compile, methods throw `NotImplemented`).
+1. Contract skeletons (compile; stubs return a neutral value or throw, matching "Passing on skeleton"; the existing full suite stays green).
 2. RED — tests from the contracts (test agent).
 3. GREEN — successive implementation steps, each naming the tests that should start passing.
 4. REFACTOR.
@@ -56,5 +60,6 @@ A `- [ ]` checklist **specific to the task**: key implementation requirements (e
 
 ## After saving
 1. Validate the plan with the script from `delivery-process`.
-2. Self-review: does every AC have a test? are the contracts enough to write the tests? are the steps small? does the plan stay within the task's scope?
-3. `task.md` → `status: planned`; plan `status: draft`. Ask the human for approval (`approved`), unless `autonomy: high` and size S.
+2. Self-review: does every AC have a test? are the contracts enough to write the tests? is "Passing on skeleton" consistent with the stubs, and do negative expectations have a control? do timing NFRs have a budget and a STOP rule? are the steps small? does the plan stay within the task's scope? (There is no separate plan review — this self-check and the validator are the gate.)
+3. Refer to code by file and symbol (`src/auth/login.ts` → `login()`), never by line number (`delivery-process` §6).
+4. `task.md` → `status: planned`; plan `status: draft`. Ask the human for approval (`approved`), unless `autonomy: high` and size S.

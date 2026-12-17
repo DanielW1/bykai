@@ -45,9 +45,9 @@ When in doubt between two levels, pick the higher one and explain why. Severity 
 1. **Round r** (r = 1..3): run `code-reviewer` and `security-reviewer` **in parallel**. The brief contains: task ID, round number, base commit (start of the task), SPEC/AC, `plan.md`, the project standards listed in the plan, and in rounds 2–3 the existing report to update.
 2. If both reports are `approved` → close the loop and go to the DoD.
 3. Otherwise:
-   - record every new LOW finding in `implementation-notes.md` → status `noted`,
+   - record every new LOW finding in `implementation-notes.md` (`bykai_tool.py add-low`) → status `noted`,
    - hand the open HIGH/MEDIUM findings to `implementer` (code) — or to `contract-test-writer` when the finding concerns the tests (under test isolation, as in the RED phase); the implementer still must not weaken tests,
-   - after the fixes: full test suite, lint, typecheck green; commit `fix(<scope>): address review findings (round r) [TASK-NNN]`,
+   - while fixing: targeted tests only; after the fixes: commit `fix(<scope>): address review findings (round r) [TASK-NNN]`, then one full run (suite, lint, typecheck) recorded with its commit (`testing-strategy` §7),
    - in the next round the reviewers verify each fix (status `fixed` only after verification) and review the new diff.
 4. **After round 3** with HIGH/MEDIUM still open: the reviewer sets `verdict: escalated`; the orchestrator copies the findings into `implementation-notes.md` → "Unresolved findings", proceeds to the DoD and **reports them to the human in the final summary**. The human may accept a finding (status `accepted`, with the reason in the notes) or ask for more work.
 

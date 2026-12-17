@@ -32,6 +32,8 @@ docs/
       dod-report.md
 .bykai/                        # harness working state (gitignore)
   test-isolation.json          # active test isolation lock
+  last-full-run.json           # last recorded full test run (commit SHA, result) — bykai_tool.py test-run
+  context/TASK-NNN-{full,red}.md  # per-task context packs — bykai_tool.py context-pack
 ```
 
 ## Identifiers
@@ -81,7 +83,9 @@ model_profile: balanced     # balanced | economy | quality | inherit (skill mode
 model_tool: claude-code     # tool that runs the harness; selects the tier→model adapter
 model_map: <adapter default> # e.g. deep=opus, standard=sonnet, light=haiku
 model_overrides: <none>     # e.g. implementer=deep, docs-writer=standard
-test_command: <from AGENTS.md> # e.g. npm test / pytest
+test_command: <from AGENTS.md> # full suite, e.g. npm test / pytest
+test_commands.targeted: <derived> # selected files; {files} = paths, e.g. npx vitest run {files} / pytest {files}
+test_commands.perf: <none>  # timing tests, run sequentially, e.g. npx vitest run --project perf --no-file-parallelism
 e2e_command: <from AGENTS.md>  # e.g. npx playwright test
 lint_command: <from AGENTS.md>
 typecheck_command: <from AGENTS.md>
@@ -97,4 +101,5 @@ Headings, frontmatter, identifiers, code and commit messages are always in Engli
 - `autonomy: low` — the agent asks for approval after every artifact and before every commit.
 - `autonomy: normal` — human approval at the gates (PRD, SPEC, plan).
 - `autonomy: high` — the agent may approve the plan of a size S task by itself and open a PR; SPEC and PRD are always approved by a human.
+- `test_command` / `test_commands.targeted` / `test_commands.perf` — the test run policy (`testing-strategy` §7–8): targeted runs while working, the full suite at the baseline (only if HEAD changed), at the end of GREEN and after review fixes; timing tests in their own sequential run.
 - `run_mode` — default `--mode` of `/bykai:deliver`, `/bykai:deliver-spec`, `/bykai:deliver-requirements`. `auto` as a default is allowed but discouraged; an explicit `--mode auto` on the command line is the usual way to run without the human.

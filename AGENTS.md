@@ -19,7 +19,8 @@ claude --plugin-dir .                                          # run Claude Code
 .claude-plugin/marketplace.json   marketplace with a single plugin (source: ./)
 skills/<name>/SKILL.md            skills; supporting material in references/, scripts in scripts/
 skills/delivery-process/          process constitution + schemas (references/schemas/, schemas.json),
-                                  examples (references/examples/), validator (scripts/validate_docs.py)
+                                  examples (references/examples/), validator (scripts/validate_docs.py),
+                                  orchestrator helper (scripts/bykai_tool.py)
 agents/<name>.md                  subagents (frontmatter: name, description, tools, model, skills)
 commands/<name>.md                /bykai:<name> commands (frontmatter: description, argument-hint)
 hooks/hooks.json                  PreToolUse test isolation hook

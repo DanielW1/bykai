@@ -22,7 +22,7 @@ commit: <sha of the analysed commit>
 <Directory tree with roles, architecture style, mermaid diagram of modules and dependencies.>
 
 ## Key flows
-<1–3 flows with file:line references.>
+<1–3 flows with file + symbol references (no line numbers — this document is long-lived).>
 
 ## Data model
 <Entities, relationships, migrations; ERD diagram.>

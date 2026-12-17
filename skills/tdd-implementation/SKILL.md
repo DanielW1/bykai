@@ -1,75 +1,86 @@
 ---
 name: tdd-implementation
-description: Orchestrating the implementation of a task according to the approved plan — contract skeletons, tests written by an isolated agent that knows only the contracts (RED), implementation (GREEN), refactoring, e2e tests for key features, code and security review (max 3 fix rounds), Definition of Done verification by quality-gate and preparing delivery. Use when implementing a task from docs/tasks/ (the /bykai:implement command).
+description: Orchestrating the implementation of a task according to the approved plan — contract skeletons, tests written by an isolated agent that knows only the contracts (RED), implementation (GREEN), refactoring, e2e tests for key features, code and security review (max 3 fix rounds), Definition of Done verification by quality-gate and preparing delivery; with targeted test runs, three full-suite moments, context packs and helper scripts. Use when implementing a task from docs/tasks/ (the /bykai:implement command).
 ---
 
 # TDD implementation — orchestration
 
-The main thread (you) is the **orchestrator**: you do not write tests or logic yourself, you drive the loop, delegating to agents and enforcing the gates. Exception: `tdd: not-applicable` tasks of size S you may implement yourself, still finishing with the review loop and DoD verification.
+The main thread (you) is the **orchestrator**: you do not write tests or logic yourself, you drive the loop, delegating to agents and enforcing the gates. Exceptions: the **mechanical skeleton** (step 1) and `tdd: not-applicable` tasks of size S, which you may implement yourself, still finishing with the review loop and DoD verification.
+
+**Helper script** — use it instead of hand-made awk/sed/python edits (it keeps line endings, never introduces CRLF):
+`TOOL = python3 ${CLAUDE_PLUGIN_ROOT}/skills/delivery-process/scripts/bykai_tool.py` (on Windows `python` or `py -3`). Subcommands used below: `isolation-on/off`, `context-pack`, `test-run record/check`, `add-low`, `approve`, `run-log`.
+
+**Test runs** follow `testing-strategy` §7: agents run **targeted** tests while working; the **full suite** runs only at the baseline (if HEAD changed), at the end of GREEN and after each review-fix round, and every full run is recorded with its commit.
 
 ## 0. Preconditions (check them; stop if not met)
 - `plan.md` has `status: approved` (or explicit approval from the human in this conversation).
 - Dependencies in `depends_on` have status `done`.
-- Clean working tree; branch according to `code-delivery` (create it if needed).
-- Test/lint commands from AGENTS.md (`## bykai configuration`) work — run the full test suite to know the baseline. Report red tests at the start before beginning.
+- Clean working tree (untracked documents of other tasks prepared in parallel — see `delivery-pipeline` — are allowed); branch according to `code-delivery` (create it if needed).
+- **Baseline:** `TOOL test-run check`. Exit 0 → the last green full run is still valid, skip it. Otherwise run the full suite once (plus lint/typecheck) and `TOOL test-run record …` (without `--notes` — the notes do not exist yet; copy the row into "Test runs" when you create them). Report red tests before beginning.
+- **Context packs:** `TOOL context-pack TASK-NNN --for full` and `--for red` (`.bykai/context/`). Agents get the pack path in the brief and read it instead of the whole SPEC/db-plan/plan; they open a source document only for what the pack lacks. Regenerate the packs when the plan's Contracts change.
 - `task.md` → `status: in-progress`.
 
 ## 1. Contract skeletons
-Create the files from the plan's "Contracts" section: types, interfaces, signatures with a body that throws `NotImplemented` (or an equivalent), API schemas. The code compiles/imports. Commit: `chore(<scope>): add contract skeletons` (or combine with the test commit).
+Create the files from the plan's "Contracts" section: types, interfaces, signatures, API schemas, with **stub bodies** (`testing-strategy` §3): a neutral value of the declared type (`[]`, `null`, `0`, empty object) or a throw (`NotImplemented` or equivalent), exactly as the plan's "Passing on skeleton" list assumes.
+- **Who:** when the skeleton is mechanical (copying signatures and types from the contracts) do it yourself — no agent needed. When it needs design decisions (wiring into existing modules, generics, framework registration), delegate it to `implementer` with the plan's step 1 only.
+- **Rule:** the skeleton only adds new symbols / stubs new paths; it must not change existing behaviour. **The skeleton commit must not break the existing full suite.** If a stub replaces or wraps existing code, keep the old behaviour behind it.
+- **Verify:** compile/typecheck + targeted tests of the touched modules (not the full suite).
+- Commit: `chore(<scope>): add contract skeletons` (or combine with the test commit).
 
 With `tdd: not-applicable` → go to step 3 (implementation), then 5 (review) and 6 (DoD).
 
 ## 2. RED — tests from contracts (agent `contract-test-writer`)
-1. Create `.bykai/test-isolation.json` from the JSON block in the plan's "Test isolation" section, adding the field `"task": "TASK-NNN"`. Make sure `.bykai/` is in `.gitignore`.
-2. Invoke the `contract-test-writer` agent with a brief containing **only**:
-   - the SPEC path and the task's list of ACs/BRs/NFRs,
-   - the `plan.md` path with an instruction to read only the sections: Contracts, Test strategy, Test isolation,
-   - the paths of the contract/skeleton files,
-   - the standards from the plan's "Project standards" section (especially test standards) and the location of helpers/fixtures,
-   - the test run command.
-   Do **not** pass the implementation, the approach or the implementation steps.
-3. When it finishes: delete `.bykai/test-isolation.json`.
-4. Verify RED: run the new tests — they must **fail because of assertions / NotImplemented**, not syntax/import errors. Every AC in the strategy has a test (grep for `AC-`).
-5. If the agent reported gaps in the contracts → complete the plan (Contracts section, an entry in the plan) and repeat step 2 for the missing tests.
+1. `TOOL isolation-on <plan.md>` (writes `.bykai/test-isolation.json` with the task ID, makes sure `.bykai/` is gitignored).
+2. Invoke `contract-test-writer` with a brief containing **only**: the **red context pack** path, the paths of the contract/skeleton files, the standards from the plan's "Project standards" section (especially test standards), the location of helpers/fixtures, the targeted test command. Do **not** pass the implementation, the approach or the implementation steps.
+3. When it finishes: `TOOL isolation-off`.
+4. **Verify RED** (targeted run of the new tests):
+   - nothing fails because of syntax/import/configuration errors,
+   - the new tests that **pass** on the skeleton are **exactly** the plan's "Passing on skeleton" list — an unexpected pass means a vacuous test (or a stub doing real work) → back to `contract-test-writer`; an expected pass that fails is fine only if the plan is corrected,
+   - every AC in the strategy has a test (grep for `AC-`),
+   - negative assertions have a positive control in the same test (spot-check).
+5. If the agent reported gaps in the contracts → complete the plan (Contracts section, an entry in the plan), regenerate the packs and repeat step 2 for the missing tests.
 6. Commit: `test(<scope>): add contract tests for TASK-NNN [RED]`.
 
 ## 3. GREEN — implementation (agent `implementer`)
-1. Invoke `implementer` with: the plan path (all of it), the analysis, the SPEC, the list of standards from the plan, the list of tests to turn green, the commands.
-2. Rules for the implementer (contained in its definition): minimal code to pass the tests, plan steps in order, **no modifying the tests** from the RED phase, compliance with `engineering-principles`.
+1. Invoke `implementer` with: the full context pack, the plan path (all of it), the analysis (or the plan's inline Analysis), the list of standards from the plan, the list of tests to turn green, the targeted and full test commands.
+2. Rules for the implementer (in its definition): minimal code to pass the tests, plan steps in order, **targeted tests after each step**, **no modifying the tests** from the RED phase, compliance with `engineering-principles`.
 3. If the implementer reports that a test is wrong: assess the report against the SPEC and the contract.
    - test inconsistent with the SPEC/contract → `contract-test-writer` fixes the test (again with isolation),
    - test consistent, contract insufficient/wrong → update the plan (Contracts), then the tests, then the code,
    - SPEC unclear/wrong → `task.md: blocked`, a question for the human. Stop.
-4. After GREEN: full test suite, lint, typecheck. Commit(s): `feat(<scope>): ... ` with `Refs: TASK-NNN`.
+4. Commit(s): `feat(<scope>): ... ` with `Refs: TASK-NNN`.
 
-## 4. REFACTOR and E2E
-1. Refactor (implementer) without changing behavior; tests green. Commit `refactor(...)` if there were changes.
-2. If `e2e: required`: invoke `e2e-test-writer` with the `E2E-n` scenarios from the SPEC, the task's ACs, a description of the public entry points (URLs, endpoints, CLI commands — from the contracts) and the e2e standards from the plan/AGENTS.md. The agent writes black-box tests; run them. Failure → diagnosis: implementation bug (implementer) vs. test bug (e2e-test-writer) vs. environment.
-3. Commit: `test(<scope>): add e2e tests for E2E-n`.
+## 4. REFACTOR, end of GREEN and E2E
+1. Refactor (implementer) without changing behaviour; targeted tests green. Commit `refactor(...)` if there were changes.
+2. **End of GREEN — full run #2:** full suite, lint, typecheck on the committed code; create `implementation-notes.md` (schema `implementation-notes`, `status: in-progress`) if it does not exist and `TOOL test-run record --notes <implementation-notes.md> …`. Timeouts only in unchanged files → the machine-load rerun of `testing-strategy` §7.
+3. If `e2e: required`: invoke `e2e-test-writer` with the `E2E-n` scenarios, the task's ACs, the public entry points (from the contracts) and the e2e standards. Run the e2e tests. Failure → diagnosis: implementation bug (implementer) vs. test bug (e2e-test-writer) vs. environment.
+4. Timing tests (`testing-strategy` §8): run `test_commands.perf` sequentially if the task has timing NFRs; apply the plan's budget and STOP rule.
+5. Commit: `test(<scope>): add e2e tests for E2E-n`.
 
 ## 5. Code review and security review (skill `implementation-review`)
-Precondition: full test suite, lint and typecheck green. Create `implementation-notes.md` (schema `implementation-notes`, `status: in-progress`) if it does not exist yet.
-1. **Round r = 1..3:** invoke `code-reviewer` and `security-reviewer` **in parallel** (brief: task ID, round, base commit, SPEC, `plan.md`, standards from the plan, existing report in rounds 2–3). They write `review-code.md` and `review-security.md`.
+Precondition: the end-of-GREEN full run is green and recorded.
+1. **Round r = 1..3:** invoke `code-reviewer` and `security-reviewer` **in parallel** (brief: task ID, round, base commit, full context pack, `plan.md`, standards from the plan, existing report in rounds 2–3). They write `review-code.md` and `review-security.md`.
 2. Both verdicts `approved` → step 6.
 3. Otherwise:
-   - every new **LOW** finding → "Low-severity findings" in `implementation-notes.md`, status `noted` in the report,
-   - open **HIGH/MEDIUM** findings → `implementer` (code) or `contract-test-writer` (tests; test isolation active as in step 2); the implementer still must not weaken tests,
-   - full test suite, lint, typecheck green → commit `fix(<scope>): address review findings (round r)` with `Refs: TASK-NNN`,
+   - every new **LOW** finding → `TOOL add-low <implementation-notes.md> --id … --source … --location … --issue …` and status `noted` in the report,
+   - open **HIGH/MEDIUM** findings → `implementer` (code) or `contract-test-writer` (tests; test isolation active as in step 2); targeted tests while fixing; the implementer still must not weaken tests,
+   - commit `fix(<scope>): address review findings (round r)` with `Refs: TASK-NNN`, then **full run #3** (full suite, lint, typecheck) and `TOOL test-run record --notes …`,
    - next round (reviewers verify fixes and review the new diff).
 4. **After round 3** with HIGH/MEDIUM still open: the reports carry `verdict: escalated`; copy the findings to "Unresolved findings" in `implementation-notes.md` and continue to step 6. Do not start a 4th round.
 
 ## 6. DoD verification (agent `quality-gate`)
-1. Invoke `quality-gate` with the task ID. The agent runs the commands, builds the AC→test matrix, checks the review reports and implementation notes, reviews the diff against the plan and the rules, assesses the general DoD + task DoD and writes `dod-report.md`.
-2. `result: failed` because of tests/implementation/documentation → go back to the relevant step with the "Required actions" list (at most 3 DoD iterations; changes to code after the review loop get a short re-review of that diff by both reviewers, without starting a new round count). `result: failed` only because of **unresolved review findings** → do not loop; go to step 7 and report them to the human, who may accept them (status `accepted` + reason in the notes, then `/bykai:dod` again) or ask for more work.
+1. Invoke `quality-gate` with the task ID and the full context pack. It reuses the last recorded full run when `TOOL test-run check` says only documentation changed since; otherwise it runs the full suite itself. It builds the AC→test matrix, checks the review reports and implementation notes, reviews the diff against the plan and the rules, assesses the general DoD + task DoD and writes `dod-report.md`.
+2. `result: failed` because of tests/implementation/documentation → go back to the relevant step with the "Required actions" list (at most 3 DoD iterations; code changes after the review loop get a short re-review of that diff by both reviewers, without starting a new round count, and a new recorded full run). `result: failed` only because of **unresolved review findings** → do not loop; go to step 7 and report them to the human, who may accept them (status `accepted` + reason in the notes, then `/bykai:dod` again) or ask for more work.
 3. `result: passed` → step 7.
 
 ## 7. Delivery
-1. Documentation: README/AGENTS.md/ADR/standards if the plan requires it; complete the traceability matrix in the SPEC. `implementation-notes.md` → `status: final`.
+1. Documentation: README/AGENTS.md/ADR/standards if the plan requires it; complete the traceability matrix in the SPEC. **Version bumps once, here:** long-lived documents changed by the task (db-plan, contract documents, standards) get one `version` bump and one "Change history" entry for the whole task (`delivery-process` §6). `implementation-notes.md` → `status: final`.
 2. `task.md` → `status: review` (only with DoD `passed`; otherwise leave `in-progress`). Update `docs/tasks/README.md`.
 3. Push and PR according to `code-delivery` (only if the human asks for it or `autonomy: high`). PR description from the template, with the review and DoD results.
-4. **Summary for the human** (in the configured `communication_language`): what was done, tests (count, ACs covered), review results (rounds, ratings, fixed findings), LOW findings recorded, DoD result, deviations from the plan and — prominently — **every unresolved HIGH/MEDIUM finding** with location and recommendation.
+4. **Summary for the human** (in the configured `communication_language`): what was done, tests (count, ACs covered, full runs with their commits), review results (rounds, ratings, fixed findings), LOW findings recorded, DoD result, deviations from the plan and — prominently — **every unresolved HIGH/MEDIUM finding** with location and recommendation.
 
 ## Loop rules
 - Record every deviation from the plan in `implementation-notes.md` ("Deviations from plan") with the reason.
 - Do not expand the scope. Problems found outside the task → propose a new TASK.
 - Never disable or "loosen" a test to get a green result.
+- Stage files explicitly by path when committing (another task's documents may be prepared in parallel in the working tree).

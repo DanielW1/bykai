@@ -126,6 +126,8 @@ bykai reads its settings from a `## bykai configuration` section in the **projec
 - model_map: deep=opus, standard=sonnet, light=haiku
 - model_overrides: implementer=deep
 - test_command: npm test
+- test_commands.targeted: npx vitest run {files}
+- test_commands.perf: npx vitest run --project perf --no-file-parallelism
 - e2e_command: npx playwright test
 - lint_command: npm run lint
 - typecheck_command: npx tsc --noEmit
@@ -143,7 +145,9 @@ bykai reads its settings from a `## bykai configuration` section in the **projec
 | `model_tool` | `claude-code` | tool that runs the harness; selects the tier → model adapter |
 | `model_map` | adapter default | tier → model, e.g. `deep=opus, standard=sonnet, light=haiku` |
 | `model_overrides` | none | per-role tier, e.g. `implementer=deep, docs-writer=standard` |
-| `test_command`, `e2e_command`, `lint_command`, `typecheck_command` | from AGENTS.md | commands used by the agents and the DoD |
+| `test_command`, `e2e_command`, `lint_command`, `typecheck_command` | from AGENTS.md | commands used by the agents and the DoD (`test_command` = the full suite) |
+| `test_commands.targeted` | derived from `test_command` | runs selected test files (`{files}` = paths); used while working instead of the full suite |
+| `test_commands.perf` | none | timing tests for NFRs, run sequentially in their own run |
 | `coverage_threshold` | `80` | % line coverage required for changed domain code |
 | `communication_language` | `pl` | language for talking to the human |
 | `document_language` | `en` | language of document prose (headings, IDs and code are always English) |
@@ -176,6 +180,7 @@ Precedence: `--profile` on the command line > `model_profile` > `balanced`; `mod
 - **DoD = general DoD + task DoD.** A task requires passing tests (unit, e2e), lint, typecheck and build, coverage of all AC, and fulfilment of the key implementation requirements from the plan. The report is produced by `quality-gate`.
 - **Project-level standards.** bykai does not impose technologies. The architecture (`docs/architecture.md`) and per-technology conventions (`docs/standards/*.md`, each with a path scope) live in the project and take precedence over the default principles. AGENTS.md indexes them, the task plan names the applicable standards, agents receive them in their brief, and `quality-gate` checks compliance.
 - **Cost-aware, tool-agnostic model routing.** Each agent role has a capability tier (`deep` for specs, plans, data model and security; `standard` for implementation, tests and reviews; `light` for docs). The project maps tiers to the models of the tool it uses (`model_tool`, `model_map`; built-in Claude Code adapter: opus/sonnet/haiku), picks a profile (`balanced`, `economy`, `quality`, `inherit`) and the orchestrator escalates the tier for large, risky or failing work. Switching tool or model family means changing the mapping, not the process.
+- **Fast feedback, one proof.** Agents run only the affected tests while working. The full suite runs at three moments — baseline (only if HEAD changed since the last green run), end of GREEN, after review fixes — and each run is recorded with its commit SHA; the DoD reuses it when only documentation changed since. Analysis and plan of small, low-risk tasks are one stage; the next task can be analysed and planned while the current one is implemented; agents read a per-task context pack instead of whole documents.
 - **Human-in-the-loop gates.** The PRD, SPEC and plan are approved by a human. The autonomy level and the default pipeline mode (`run_mode`) are set in the project's AGENTS.md; an explicit `--mode auto` lets a pipeline run without the human, with every automatic decision recorded in the run report.
 - **Language.** Communication with the human follows `communication_language` from the project's bykai configuration (default: `pl`, Polish); document prose follows `document_language` (default: `en`); headings, frontmatter, identifiers, code and commit messages are always English.
 
@@ -186,6 +191,19 @@ All artifacts have frontmatter with a `type` field and mandatory sections. Templ
 ```bash
 python3 skills/delivery-process/scripts/validate_docs.py docs/ [--strict]
 ```
+
+## Orchestrator helper
+
+`skills/delivery-process/scripts/bykai_tool.py` (Python 3.9+, standard library) does the mechanical edits the orchestrator used to do with awk/sed — keeping each file's line endings (no CRLF slips in):
+
+| Command | What it does |
+|---------|--------------|
+| `isolation-on <plan.md>` / `isolation-off` | test isolation lock `.bykai/test-isolation.json` from the plan's "Test isolation" JSON |
+| `approve <doc> --by WHO` | `status: approved` + `approved_by` |
+| `add-low <implementation-notes.md> --id … --source … --location … --issue …` | LOW finding row |
+| `run-log <run-report.md> --stage … --target … --result …` | numbered Stage log row |
+| `test-run record --result … --command … [--notes …]` / `test-run check` | full-run evidence with the commit SHA; exit 0 = reusable (only docs changed) |
+| `context-pack TASK-NNN [--for red\|full]` | per-task pack: ACs/BRs/NFRs, relevant db-plan part, plan contracts |
 
 ## Plugin development
 

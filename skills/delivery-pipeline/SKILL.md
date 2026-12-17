@@ -11,11 +11,20 @@ The pipeline chains the existing stages; it does not replace them. Every stage i
 
 | Command | Scope | Stages |
 |---------|-------|--------|
-| `/bykai:deliver TASK-NNN` | one task | analysis → plan → implementation (RED/GREEN/REFACTOR/e2e) → code + security review → DoD → delivery |
+| `/bykai:deliver TASK-NNN` | one task | analysis → plan (one combined stage for small, low-risk tasks) → implementation (RED/GREEN/REFACTOR/e2e) → code + security review → DoD → delivery |
 | `/bykai:deliver-spec SPEC-NNN` | one specification | data model update (if `**Data impact:**` is `new`/`changed`) → schema migration task planning → task breakdown → **task loop** |
 | `/bykai:deliver-requirements <document(s)>` | requirements document(s) | specification(s) (+ spec review) → data model → task breakdown → **task loop** for each SPEC |
 
 **Task loop:** take the next task whose `depends_on` are all `done`, in the order of `docs/tasks/README.md`, and run the single-task pipeline on it. Tasks whose dependencies ended `blocked` are skipped (reported). The loop ends when no runnable task is left.
+
+**Analysis and plan: separate or combined.** Per task the orchestrator applies the rule of `delivery-process` §5: small (S/M), known area, no permissions/authentication/personal data/money/data migration, no stored-data change, no open questions → **one combined stage** (`implementation-planner` with `analysis: inline`); otherwise (size L, security- or data-sensitive, new area) analysis and plan stay **separate**. The decision is logged in the Stage log. If the planner reports during a combined stage that the task is riskier than it looked, fall back to a separate analysis.
+
+**Pipelining (spec and requirements scopes).** While task N is being implemented, the analysis and plan of the **next** task may run in parallel (background agents), because they only write documents in that task's own folder:
+- prefetch only the next runnable task — its dependencies are `done`, or the only open dependency is task N (then its plan is **provisional**);
+- the prefetch never commits; the orchestrator stages files by explicit path, so task N's commits contain none of the prefetched documents;
+- before task N+1 starts implementation, re-check its analysis/plan against what task N changed (`git diff` of task N vs. the plan's "Files to change" and "Contracts"); provisional or affected → a short refresh by `implementation-planner` (the plan goes back to `draft` and through approval per mode);
+- in `step`/`gated` mode the prefetched plan still waits for the human's approval; in `auto` mode it is approved per the auto rules only when task N+1 starts;
+- **still one implementation at a time** (see Orchestration rules).
 
 ## Run modes
 
@@ -26,7 +35,7 @@ Mode from the arguments (`--mode step|gated|auto`), otherwise `run_mode` from th
 | After every stage | **pause**: show the result, wait for "continue" | continue | continue |
 | Open questions in SPEC / analysis | **pause**: ask | **pause**: ask | resolve with the most conservative reasonable assumption, record it (see below) |
 | SPEC / db-plan approval | **pause**: ask | **pause**: ask | auto-approve after `artifact-reviewer` verdict without HIGH/MEDIUM (max 2 fix rounds) |
-| Plan approval | **pause**: ask | **pause**: ask (size S plans auto-approved with `autonomy: high`) | auto-approve once the plan passes the validator and the planner's self-check (no separate review) |
+| Plan approval (also of a combined analysis + plan) | **pause**: ask | **pause**: ask (size S plans auto-approved with `autonomy: high`) | auto-approve once the plan passes the validator and the planner's self-check (no separate review) |
 | Analysis says `split` | **pause** | **pause**: propose split | split via `task-planner`, continue with the new tasks |
 | Analysis says `blocked` / unsafe assumption | **pause** | **pause** | mark task `blocked`, skip it and its dependents, continue |
 | Review escalation after 3 rounds / DoD failed | **pause** | **pause** | mark task `blocked` (`dod: failed`), skip dependents, continue |
@@ -54,6 +63,7 @@ State lives in the artifacts (statuses of SPEC, db-plan, task, plan, review, DoD
 
 - Every delegation uses the model resolved by skill `bykai:model-routing` (tier, profile, escalation, adapter); `--profile` sets the profile for the whole run and is stored in the run report's `profile` field (kept on `--resume` unless given again); the Stage log records the tier and model of each stage.
 - The main thread only orchestrates: it delegates every stage to the agents, keeps summaries (not file dumps) in context and writes the run report. Large runs rely on the report and the artifacts, not on conversation memory.
-- One task at a time (tasks share the working tree). Before each task: clean working tree, full test suite green.
+- One **implementation** at a time (tasks share the working tree; only analysis/plan of the next task may run in parallel, see Pipelining). Before each task: clean working tree (prefetched documents of the next task excepted); the baseline full run only if `bykai_tool.py test-run check` says HEAD changed since the last green full run (`testing-strategy` §7).
+- Use `bykai_tool.py` (skill `delivery-process`) for the mechanical edits: `run-log` for Stage log rows, `approve` for (auto-)approvals with `approved_by`, `context-pack` once per task, `test-run record|check` for the full-run evidence.
 - Branching: one branch per run (`feat/<SPEC-NNN or slug>`) with one commit series per task, unless the project standards say one branch per task; an imposed branch (e.g. a cloud session) wins.
 - At the end (or at a pause/stop) present the summary in the configured `communication_language`: tasks done/blocked/skipped, DoD results, review results, **every unresolved HIGH/MEDIUM finding**, every auto-decision and assumption, and the next command to run.

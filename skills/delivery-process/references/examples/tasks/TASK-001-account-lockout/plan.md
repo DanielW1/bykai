@@ -6,6 +6,7 @@ status: approved
 tdd: required
 tdd_rationale: Business rule (BR-001) and authentication security — decision logic with unambiguous ACs.
 e2e: required
+analysis: separate
 ---
 
 # Implementation plan TASK-001
@@ -59,6 +60,9 @@ As in task.md; analysis in analysis.md.
 | AC-002.2, AC-002.3 | unit | K-1, K-2 | lockout and expiry (fake clock) | tests/unit/auth/login.test.ts |
 | NFR-001 | integration | K-2 | argon2id hash in the repository | tests/integration/auth/account-repo.test.ts |
 | E2E-1 | e2e | K-3 | lockout scenario via the API | tests/e2e/auth-lockout.spec.ts |
+
+### Passing on skeleton
+- None — the `login` stub throws `NotImplemented`, so every new unit test fails on the skeleton; the repository adapter test fails because the adapter stub stores no hash.
 
 ## Test isolation
 ```json

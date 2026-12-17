@@ -15,6 +15,11 @@ status: in-progress      # in-progress | final
 ## Decisions
 <Decisions taken during implementation that are not in the plan (and are too small for an ADR).>
 
+## Test runs
+<Full test-suite runs of this task (policy: skill testing-strategy §7) — recorded with `bykai_tool.py test-run record`. quality-gate reuses the last passing run when only documentation changed since its commit.>
+| Date | Commit | Scope | Command | Result | Notes |
+|------|--------|-------|---------|--------|-------|
+
 ## Low-severity findings
 <LOW findings from code and security reviews — recorded, not fixed in this task.>
 | ID | Source | Location | Issue | Proposed follow-up |

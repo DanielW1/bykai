@@ -60,6 +60,8 @@ No standard for an area → defaults (`bykai:engineering-principles`, `bykai:tes
 - model_profile: balanced
 - model_tool: claude-code
 - test_command: <...>
+- test_commands.targeted: <... {files}>
+- test_commands.perf: <... or none>
 - e2e_command: <...>
 - lint_command: <...>
 - typecheck_command: <...>
