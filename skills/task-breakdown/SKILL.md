@@ -1,6 +1,6 @@
 ---
 name: task-breakdown
-description: Splitting an approved SPEC into TASK-NNN implementation tasks — value-delivering vertical slices, size S/M, dependencies, ordering, an initial TDD/e2e decision, the task index and completing the traceability matrix. Use after a specification is approved, when planning an iteration or when re-splitting a task that is too large.
+description: Split an approved SPEC into TASK-NNN vertical slices (S/M) with dependencies, order, initial TDD/e2e decision and index. Use after a SPEC is approved or to re-split a large task.
 ---
 
 # Breaking a specification down into tasks

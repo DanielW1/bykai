@@ -1,6 +1,6 @@
 ---
 name: database-design
-description: Data model assistant — derives the data model from the PRD and specifications (domain model, entities, relationships, access patterns, integrity, indexes, security) for relational and non-relational stores, traces every model element to requirements, keeps the model in sync when new specs change data (update mode), and turns the approved plan into a physical schema and migrations. Use when designing a new database, when a SPEC adds or changes stored data, or when reviewing an existing schema.
+description: Data model from the PRD and specs (relational or NoSQL) traced to requirements, kept in sync with new specs, turned into schema and migrations. Use when designing a database or when a SPEC changes stored data.
 ---
 
 # Data model design

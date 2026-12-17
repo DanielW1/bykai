@@ -1,10 +1,9 @@
 ---
 name: contract-test-writer
-description: Writes unit and integration tests SOLELY from the specification (AC/BR/NFR) and the contracts in the implementation plan — without access to the implementation. Used in the RED phase, for review findings about tests of the TDD cycle and to fix tests after an approved discrepancy report. Do not use for writing production code.
+description: Writes unit and integration tests only from the SPEC and the plan's contracts, without access to the implementation (RED phase, test fixes). Never writes production code.
 tools: Read, Grep, Glob, Write, Edit, Bash
 model: inherit
 skills:
-  - standards-init
   - testing-strategy
   - delivery-process
 ---

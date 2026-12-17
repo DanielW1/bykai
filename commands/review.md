@@ -1,6 +1,7 @@
 ---
 description: Run the post-implementation review loop for a task — code review and security review, up to 3 fix rounds, LOW findings recorded in implementation notes
 argument-hint: "<TASK-NNN> [--profile balanced|economy|quality|inherit]"
+disable-model-invocation: true
 ---
 
 Run the review loop for task **$ARGUMENTS**.

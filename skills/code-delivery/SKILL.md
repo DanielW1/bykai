@@ -1,6 +1,6 @@
 ---
 name: code-delivery
-description: The bykai code delivery method — branches, commits (Conventional Commits), the TDD cycle in git history, pull requests with a checklist, code review and the Definition of Done (general DoD + task DoD). Use when creating a branch, committing, preparing a PR, verifying the DoD and closing a task.
+description: bykai code delivery — branches, Conventional Commits, TDD history, PRs, code review and the Definition of Done. Use when branching, committing, preparing a PR or closing a task.
 ---
 
 # Code delivery

@@ -1,12 +1,12 @@
 ---
 name: implementation-planning
-description: Preparing the implementation plan for a TASK-NNN — approach and architectural decisions, contracts (public API, types, errors) as the only input for the test agent, AC→test strategy, the TDD/e2e decision with rationale, test isolation rules, RED/GREEN/REFACTOR steps, files to change, migrations, risks and the task's Definition of Done. Use after task analysis, before implementation.
+description: Implementation plan for a TASK — approach, contracts for the test agent, AC→test strategy, TDD/e2e decision, test isolation, steps, risks, task DoD. Use after task analysis, before implementation.
 ---
 
 # Task implementation plan
 
 ## Preconditions
-- `task.md` has status `analyzed` with a `go` / `go-with-conditions` recommendation (otherwise run `/bykai:analyze-task` first) — **or** the task qualifies for a combined analysis + plan (`delivery-process` §5: size S/M, known area, no permissions/authentication/personal data/money/data migration, no data impact). Then the planner writes the analysis as the plan's `## Analysis` section (`analysis: inline`), following `task-analysis` in condensed form, and no `analysis.md` is created.
+- `task.md` has status `analyzed` with a `go` / `go-with-conditions` recommendation (otherwise run `/bykai:analyze-task` first) — **or** the task qualifies for a combined analysis + plan (the process map §4 (`delivery-process/references/process-map.md`): size S/M, known area, no permissions/authentication/personal data/money/data migration, no data impact). Then the planner writes the analysis as the plan's `## Analysis` section (`analysis: inline`), following `task-analysis` in condensed form, and no `analysis.md` is created.
 - Read: `task.md`, `analysis.md`, the relevant parts of the SPEC, AGENTS.md, the `engineering-principles` and `testing-strategy` skills.
 
 ## Plan sections ([plan](${CLAUDE_PLUGIN_ROOT}/skills/delivery-process/references/schemas/plan.md) schema)
@@ -35,7 +35,7 @@ A table AC/BR/NFR → level (unit/integration/e2e) → contract → description 
 
 **Passing on skeleton** (mandatory subsection, a closed list): for each contract decide the stub — a neutral value of the declared type or a throw (`testing-strategy` §3) — and list exactly the new tests that will pass against the skeleton, each with the reason; "None" if all fail. For tests with a negative expectation (`null`, `[]`, absent, not called) describe the positive control in the test description.
 
-**Timing NFRs** (`testing-strategy` §8): for each timing test — the NFR ID with its threshold, the number of samples N, p95 as the asserted statistic, the time budget of the perf run and the STOP rule.
+**Timing NFRs** (`${CLAUDE_PLUGIN_ROOT}/skills/testing-strategy/references/timing-tests.md`): for each timing test — the NFR ID with its threshold, the number of samples N, p95 as the asserted statistic, the time budget of the perf run and the STOP rule.
 
 ### Test isolation
 A JSON block `{"deny": [...], "allow": [...]}` with path globs relative to the repository root:
@@ -61,5 +61,5 @@ A `- [ ]` checklist **specific to the task**: key implementation requirements (e
 ## After saving
 1. Validate the plan with the script from `delivery-process`.
 2. Self-review: does every AC have a test? are the contracts enough to write the tests? is "Passing on skeleton" consistent with the stubs, and do negative expectations have a control? do timing NFRs have a budget and a STOP rule? are the steps small? does the plan stay within the task's scope? (There is no separate plan review — this self-check and the validator are the gate.)
-3. Refer to code by file and symbol (`src/auth/login.ts` → `login()`), never by line number (`delivery-process` §6).
+3. Refer to code by file and symbol (`src/auth/login.ts` → `login()`), never by line number (`delivery-process` §4).
 4. `task.md` → `status: planned`; plan `status: draft`. Ask the human for approval (`approved`), unless `autonomy: high` and size S.

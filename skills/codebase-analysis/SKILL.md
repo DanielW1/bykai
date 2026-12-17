@@ -1,11 +1,11 @@
 ---
 name: codebase-analysis
-description: Systematically analyses an existing (brownfield) project — stack, structure, architecture, data flows, data model, tests, CI/CD, conventions, technical debt and risks — ending with a docs/codebase/analysis.md report that serves as the basis for generating README and AGENTS.md. Use when entering an unfamiliar repository, before the first task in an existing project, or to refresh its documentation.
+description: Evidence-based analysis of an existing repository (stack, architecture, flows, data, tests, conventions, debt) into docs/codebase/analysis.md. Use when entering an unfamiliar repo or before the first task in it.
 ---
 
 # Existing project analysis
 
-Principle: **only facts with evidence**. Every statement in the report has a source (file + symbol or section, a command result) — no line numbers, the analysis is long-lived (`delivery-process` §6). Mark hypotheses as hypotheses.
+Principle: **only facts with evidence**. Every statement in the report has a source (file + symbol or section, a command result) — no line numbers, the analysis is long-lived (`delivery-process` §4). Mark hypotheses as hypotheses.
 
 ## Flow
 

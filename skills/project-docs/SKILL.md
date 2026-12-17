@@ -1,6 +1,6 @@
 ---
 name: project-docs
-description: Generates and updates README.md (for humans) and AGENTS.md (instructions for AI agents, with CLAUDE.md pointing to AGENTS.md) — both for a new project (based on the PRD and the stack) and for an existing one (based on code analysis). Use when README or AGENTS.md needs to be created, refreshed or corrected.
+description: README.md and AGENTS.md (plus CLAUDE.md) for a new project from PRD and stack, or for an existing one from code analysis. Use when they need creating or refreshing.
 ---
 
 # README.md and AGENTS.md

@@ -77,7 +77,7 @@ Every run writes a report to `docs/runs/RUN-*.md` (stages, tasks, auto-decisions
 
 | Skill | Role |
 |-------|------|
-| `delivery-process` | **rules of the whole process**: phases, artifacts, IDs and traceability, statuses and gates, document schemas, validator |
+| `delivery-process` | **rules of the whole process**: principles, project context, artifacts and validation, change rules, configuration; process map (phases, statuses and gates, schemas, task flow) in `references/process-map.md` |
 | `standards-init` | architecture and technology conventions defined **in the project** (scopes, precedence, discovery by agents) |
 | `engineering-principles` | default, technology-agnostic implementation and architecture principles |
 | `testing-strategy` | when to use TDD, tests from the specification and contracts, test agent isolation, when to use e2e |

@@ -1,10 +1,9 @@
 ---
 name: e2e-test-writer
-description: Writes end-to-end (black-box) tests for key and large features from the E2E scenarios and acceptance criteria in the specification and the public entry points (UI, API, CLI). Used when a task or specification has e2e: required. Does not know or read the implementation.
+description: Black-box e2e tests from the SPEC's E2E scenarios and public entry points, without reading the implementation. Used for tasks with e2e required.
 tools: Read, Grep, Glob, Write, Edit, Bash
 model: inherit
 skills:
-  - standards-init
   - testing-strategy
   - delivery-process
 ---

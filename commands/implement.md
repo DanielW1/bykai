@@ -1,6 +1,7 @@
 ---
 description: Implement a task according to the approved plan — contracts, tests from contracts (RED), code (GREEN), refactor, e2e, code and security review, DoD verification
 argument-hint: "<TASK-NNN> [--profile balanced|economy|quality|inherit]"
+disable-model-invocation: true
 ---
 
 Implement task **$ARGUMENTS**.

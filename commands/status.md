@@ -5,7 +5,7 @@ argument-hint: "[TASK-NNN | SPEC-NNN — optional]"
 
 Show the project state in the bykai process. Narrowing (empty = the whole project): $ARGUMENTS
 
-1. Load the `bykai:delivery-process` skill.
+1. Load the `bykai:delivery-process` skill and read its process map (`${CLAUDE_PLUGIN_ROOT}/skills/delivery-process/references/process-map.md`).
 2. Inventory the artifacts (README.md, AGENTS.md, `docs/brainstorm`, `docs/prd.md`, `docs/tech-stack.md`, `docs/adr`, `docs/database`, `docs/codebase`, `docs/specs`, `docs/tasks`, `docs/runs`) and read their frontmatter (status).
 3. Run the validator on `docs/` and collect the errors.
 4. Display concisely:

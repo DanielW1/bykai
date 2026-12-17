@@ -1,6 +1,6 @@
 ---
 name: standards-init
-description: The project standards layer — the architecture chosen for the project (docs/architecture.md) and per-technology/area conventions (docs/standards/*.md) with a scope of application (path globs), the index in AGENTS.md, the order of precedence relative to bykai defaults and how agents find the right standards for the files they change. Use when creating or updating standards, when setting up a project, when analyzing existing code, and always before planning, writing tests and implementing, to establish the conventions in force.
+description: Project standards — docs/architecture.md and docs/standards/*.md with path scopes, indexed in AGENTS.md. Use when creating or updating standards or setting up a project's conventions.
 ---
 
 # Project standards
@@ -17,19 +17,9 @@ bykai is technology-agnostic. The `engineering-principles` and `testing-strategy
 
 Typical standards: `typescript-react.md`, `python-fastapi.md`, `api-rest.md`, `database-postgres.md`, `testing-backend.md`, `testing-e2e-playwright.md`. The split is up to you, but every standard has a **scope** (`scope`): the path globs it applies to, e.g. `["apps/web/**", "packages/ui/**"]`.
 
-## Order of precedence
+## Order of precedence and selection
 
-From most important:
-
-1. an explicit instruction from the human in the current conversation,
-2. the approved SPEC and task plan (within the scope of that task),
-3. ADRs with status `accepted`,
-4. `docs/architecture.md`,
-5. `docs/standards/*.md` whose scope matches the changed files,
-6. AGENTS.md (commands, prohibitions),
-7. bykai defaults (`engineering-principles`, `testing-strategy`, `code-delivery`).
-
-If the project has no standard for a given area, the defaults and the patterns visible in existing code apply. The agent then reports the gap as a suggestion: "no standard for `apps/mobile/**` — worth creating one (`/bykai:standards-init`)".
+Defined once in `delivery-process` §2 (precedence: human > SPEC/plan > ADR > architecture.md > matching standards > AGENTS.md > bykai defaults; selection: `docs/architecture.md` + standards with `scope: ["**"]` + standards whose scope matches the changed paths). No standard for an area → defaults and existing patterns apply, and the gap is reported as a suggestion to run `/bykai:standards-init`.
 
 ## How agents discover standards (mandatory)
 
@@ -41,7 +31,6 @@ The project's AGENTS.md contains a `## Project standards` section: an index of a
 4. **Agents** read AGENTS.md and the documents on this list before starting work. When working outside a plan, they select standards by the scope of the files they change.
 5. **`quality-gate`** verifies that the changes comply with the standards from the plan. A standards violation is a finding of severity at least `MEDIUM`.
 
-Selection algorithm: for every file the task creates or changes, pick the standards whose `scope` matches the path. Plus, always, `docs/architecture.md` and standards with `scope: ["**"]`.
 
 ## Creating and updating standards (`/bykai:standards-init`)
 

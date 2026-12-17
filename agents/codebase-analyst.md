@@ -1,6 +1,6 @@
 ---
 name: codebase-analyst
-description: Analyzes an existing repository or a given area of it — stack, commands (verified), structure and architecture, flows, data model, tests, conventions, technical debt — based solely on evidence (file + symbol, command output). Writes docs/codebase/analysis.md or returns a partial report for an area. Used by /bykai:analyze-codebase.
+description: Evidence-based analysis of an existing repository or area; writes docs/codebase/analysis.md. Used by /bykai:analyze-codebase.
 tools: Read, Grep, Glob, Bash, Write
 model: inherit
 skills:

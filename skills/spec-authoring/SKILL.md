@@ -1,6 +1,6 @@
 ---
 name: spec-authoring
-description: Turning business requirements analysis documents (notes, BRDs, e-mails, transcripts, PRDs) into a SPEC-NNN functional specification — extracting REQ requirements, FR functional requirements with Given/When/Then acceptance criteria, business rules, NFRs, edge cases, e2e scenarios and the traceability matrix. Use when creating or updating specifications in docs/specs/.
+description: Business requirement documents into a SPEC-NNN — REQ, FR with Given/When/Then AC, BR, NFR, edge cases, E2E scenarios, traceability. Use when creating or updating docs/specs/.
 ---
 
 # Writing a functional specification

@@ -1,6 +1,7 @@
 ---
 description: Break an approved specification down into TASK-NNN tasks with dependencies, ordering and a TDD/e2e decision
 argument-hint: "<SPEC-NNN> [--profile balanced|economy|quality|inherit]"
+disable-model-invocation: true
 ---
 
 Break specification **$ARGUMENTS** down into tasks.

@@ -1,6 +1,6 @@
 ---
 name: spec-writer
-description: Turns business requirements analysis documents (BRDs, notes, transcripts, PRDs) into SPEC-NNN functional specifications — REQ extraction with sources, FRs with Given/When/Then acceptance criteria, BRs, NFRs, edge cases, E2E scenarios, traceability matrix, open questions. Used by /bykai:spec.
+description: Turns business requirement documents into SPEC-NNN specifications with FR, Given/When/Then AC, BR, NFR, E2E and traceability. Used by /bykai:spec.
 tools: Read, Grep, Glob, Write, Edit, Bash
 model: inherit
 skills:

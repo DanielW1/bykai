@@ -1,6 +1,6 @@
 ---
 name: task-planner
-description: Splits an approved SPEC-NNN into TASK-NNN tasks (vertical slices of size S/M) with dependencies, ordering and an initial TDD/e2e decision, creates the task.md files and the docs/tasks/README.md index, and completes the traceability matrix. Used by /bykai:tasks.
+description: Splits an approved SPEC into TASK-NNN tasks with dependencies, order and TDD/e2e decision, plus the task index. Used by /bykai:tasks.
 tools: Read, Grep, Glob, Write, Edit, Bash
 model: inherit
 skills:

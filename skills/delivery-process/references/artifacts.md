@@ -101,5 +101,5 @@ Headings, frontmatter, identifiers, code and commit messages are always in Engli
 - `autonomy: low` — the agent asks for approval after every artifact and before every commit.
 - `autonomy: normal` — human approval at the gates (PRD, SPEC, plan).
 - `autonomy: high` — the agent may approve the plan of a size S task by itself and open a PR; SPEC and PRD are always approved by a human.
-- `test_command` / `test_commands.targeted` / `test_commands.perf` — the test run policy (`testing-strategy` §7–8): targeted runs while working, the full suite once per task after the review loop; timing tests in their own sequential run.
+- `test_command` / `test_commands.targeted` / `test_commands.perf` — the test run policy (`${CLAUDE_PLUGIN_ROOT}/skills/testing-strategy/references/test-run-policy.md`, `${CLAUDE_PLUGIN_ROOT}/skills/testing-strategy/references/timing-tests.md`): targeted runs while working, the full suite once per task after the review loop; timing tests in their own sequential run.
 - `run_mode` — default `--mode` of `/bykai:deliver`, `/bykai:deliver-spec`, `/bykai:deliver-requirements`. `auto` as a default is allowed but discouraged; an explicit `--mode auto` on the command line is the usual way to run without the human.

@@ -94,3 +94,37 @@ class ModelRouting(unittest.TestCase):
         for path in (ROOT / "agents").glob("*.md"):
             fm, _ = frontmatter(path)
             self.assertIn("model: inherit", fm, f"{path.name}: routing is done by the orchestrator, keep model: inherit")
+
+
+class ContextBudget(unittest.TestCase):
+    """Guards for the token-lean layout: what agents preload and that moved content stays reachable."""
+
+    def test_every_agent_preloads_the_process_core(self):
+        # codebase-analyst works outside the process artifacts (free-form analysis of foreign code)
+        for path in (p for p in (ROOT / "agents").glob("*.md") if p.stem != "codebase-analyst"):
+            fm, _ = frontmatter(path)
+            with self.subTest(agent=path.stem):
+                self.assertRegex(fm, r"(?m)^\s+-\s+delivery-process\s*$")
+
+    def test_plugin_root_paths_exist(self):
+        files = [*ROOT.glob("skills/**/*.md"), *ROOT.glob("agents/*.md"), *ROOT.glob("commands/*.md")]
+        for path in files:
+            for ref in re.findall(r"\$\{CLAUDE_PLUGIN_ROOT\}/([\w./-]+[\w/])", path.read_text(encoding="utf-8")):
+                with self.subTest(file=str(path.relative_to(ROOT)), ref=ref):
+                    self.assertTrue((ROOT / ref).exists(), f"missing: {ref}")
+
+    def test_relative_links_in_references_resolve(self):
+        for path in ROOT.glob("skills/*/references/**/*.md"):
+            rel = path.relative_to(ROOT).as_posix()
+            if "/schemas/" in rel or "/examples/" in rel or "template" in path.name:
+                continue  # templates and examples link to files of the target project
+            prose = re.sub(r"```.*?```", "", path.read_text(encoding="utf-8"), flags=re.S)
+            for link in re.findall(r"\]\(([^)#:]+)\)", prose):
+                with self.subTest(file=str(path.relative_to(ROOT)), link=link):
+                    self.assertTrue((path.parent / link).exists(), f"dead link: {link}")
+
+    def test_core_skills_stay_small(self):
+        """The skills preloaded by most agents must stay lean (chars; ~4 chars per token)."""
+        for name, limit in (("delivery-process", 8000), ("testing-strategy", 9000)):
+            with self.subTest(skill=name):
+                self.assertLess(len((ROOT / "skills" / name / "SKILL.md").read_text(encoding="utf-8")), limit)

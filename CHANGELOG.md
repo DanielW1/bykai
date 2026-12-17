@@ -2,6 +2,17 @@
 
 All notable changes to the bykai plugin. Versions follow SemVer; before 1.0 a backward-incompatible change to the document schemas bumps the minor version.
 
+## 0.9.0
+
+### Changed — leaner context (no rule removed, only where it is read)
+- `delivery-process` split into a lean core preloaded by agents (principles, project context with standards precedence and selection, artifact/validation/approval rules, change rules, configuration) and `references/process-map.md` for orchestrators (phases, schema table, statuses and gates, task flow). Section numbers changed: core §1–§5, process map §1–§4.
+- `testing-strategy` keeps the core rules; test isolation, the test run policy and timing tests moved to `references/` with pointers.
+- Agents preload only what they use: `standards-init` dropped from 7 agents that only read standards (the discovery rule lives in `delivery-process` §2), `implementation-review` dropped from `implementer`.
+- Skill and agent descriptions shortened (about half); `disable-model-invocation: true` on `deliver`, `deliver-spec`, `deliver-requirements`, `implement`, `review`, `db-schema`, `tasks` (user-triggered; their descriptions leave the context).
+- Duplicates removed (standards precedence/selection, model-routing rationale column and adapter text).
+- Estimated effect: agent preload in a typical task about 92k → 55k tokens; always-loaded descriptions about 4k → 2k tokens per turn.
+- Tests guard the layout: agents preload the process core, `${CLAUDE_PLUGIN_ROOT}` paths and reference links exist, core skills stay small.
+
 ## 0.8.2
 
 ### Changed

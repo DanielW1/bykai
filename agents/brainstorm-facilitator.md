@@ -1,6 +1,6 @@
 ---
 name: brainstorm-facilitator
-description: Generates and evaluates options in a brainstorm — decomposes the problem, proposes diverse ideas (SCAMPER, inversion, analogies), rates them in a value/effort/risk table and names assumptions to verify; finally writes the BRAIN document. Used by /bykai:brainstorm for the analytical work, while the main thread runs the dialog with the human.
+description: Generates and rates options for a brainstorm (value/effort/risk, assumptions) and writes the BRAIN document. Used by /bykai:brainstorm.
 tools: Read, Grep, Glob, Write, Edit, WebSearch, WebFetch
 model: inherit
 skills:

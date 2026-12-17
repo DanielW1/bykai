@@ -1,6 +1,6 @@
 ---
 name: tdd-implementation
-description: Orchestrating the implementation of a task according to the approved plan — contract skeletons, tests written by an isolated agent that knows only the contracts (RED), implementation (GREEN), refactoring, e2e tests for key features, code and security review (max 3 fix rounds), Definition of Done verification by quality-gate and preparing delivery; with targeted test runs, one full-suite run per task (after the review loop), context packs and helper scripts. Use when implementing a task from docs/tasks/ (the /bykai:implement command).
+description: Orchestrates a task's implementation — skeletons, isolated contract tests (RED), GREEN, refactor, e2e, review loop, one full test run, DoD, delivery. Use for /bykai:implement or a task from docs/tasks/.
 ---
 
 # TDD implementation — orchestration
@@ -10,7 +10,7 @@ The main thread (you) is the **orchestrator**: you do not write tests or logic y
 **Helper script** — use it instead of hand-made awk/sed/python edits (it keeps line endings, never introduces CRLF):
 `TOOL = python3 ${CLAUDE_PLUGIN_ROOT}/skills/delivery-process/scripts/bykai_tool.py` (on Windows `python` or `py -3`). Subcommands used below: `isolation-on/off`, `context-pack`, `test-run record/check`, `add-low`, `approve`, `run-log`.
 
-**Test runs** follow `testing-strategy` §7: agents run **targeted** tests while working; the **full suite** runs **once**, after the review loop (step 5a) — not before the task, not at the end of GREEN, not per fix round — and it is recorded with its commit.
+**Test runs** follow `${CLAUDE_PLUGIN_ROOT}/skills/testing-strategy/references/test-run-policy.md`: agents run **targeted** tests while working; the **full suite** runs **once**, after the review loop (step 5a) — not before the task, not at the end of GREEN, not per fix round — and it is recorded with its commit.
 
 ## 0. Preconditions (check them; stop if not met)
 - `plan.md` has `status: approved` (or explicit approval from the human in this conversation).
@@ -54,7 +54,7 @@ With `tdd: not-applicable` → go to step 3 (implementation), then 5 (review) an
 1. Refactor (implementer) without changing behaviour; targeted tests green. Commit `refactor(...)` if there were changes.
 2. **End of GREEN (no full run):** on the committed code run the targeted tests plus the tests of the modules that depend on the changed code, and lint + typecheck of the whole project. Red → back to GREEN. Create `implementation-notes.md` (schema `implementation-notes`, `status: in-progress`) if it does not exist.
 3. If `e2e: required`: invoke `e2e-test-writer` with the `E2E-n` scenarios, the task's ACs, the public entry points (from the contracts) and the e2e standards. Run the e2e tests. Failure → diagnosis: implementation bug (implementer) vs. test bug (e2e-test-writer) vs. environment.
-4. Timing tests (`testing-strategy` §8): run `test_commands.perf` sequentially if the task has timing NFRs; apply the plan's budget and STOP rule.
+4. Timing tests (`${CLAUDE_PLUGIN_ROOT}/skills/testing-strategy/references/timing-tests.md`): run `test_commands.perf` sequentially if the task has timing NFRs; apply the plan's budget and STOP rule.
 5. Commit: `test(<scope>): add e2e tests for E2E-n`.
 
 ## 5. Code review and security review (skill `implementation-review`)
@@ -71,8 +71,8 @@ Precondition: the end-of-GREEN checks (step 4.2) are green.
 ## 5a. The single full run
 After the review loop (approved or escalated), on the committed code: the full suite, lint, typecheck → `TOOL test-run record --notes <implementation-notes.md> …`.
 - Green → step 6 (`quality-gate` reuses this run).
-- Timeouts only in unchanged files → the machine-load rerun (`testing-strategy` §7).
-- Other failures only in files the task did not change → check whether they are **pre-existing** (§7: run those files on the task's base commit); pre-existing → record them in `implementation-notes.md` ("Follow-up proposals"), do not fix them in this task, report them — they keep the DoD from passing unless the human accepts them.
+- Timeouts only in unchanged files → the machine-load rerun (`${CLAUDE_PLUGIN_ROOT}/skills/testing-strategy/references/test-run-policy.md`).
+- Other failures only in files the task did not change → check whether they are **pre-existing** (test run policy: run those files on the task's base commit); pre-existing → record them in `implementation-notes.md` ("Follow-up proposals"), do not fix them in this task, report them — they keep the DoD from passing unless the human accepts them.
 - Failures caused by the task → `implementer` fixes them (targeted tests), commit, a **short re-review of that fix** by both reviewers (no new round count), then this step again.
 
 ## 6. DoD verification (agent `quality-gate`)
@@ -81,7 +81,7 @@ After the review loop (approved or escalated), on the committed code: the full s
 3. `result: passed` → step 7.
 
 ## 7. Delivery
-1. Documentation: README/AGENTS.md/ADR/standards if the plan requires it; complete the traceability matrix in the SPEC. **Version bumps once, here:** long-lived documents changed by the task (db-plan, contract documents, standards) get one `version` bump and one "Change history" entry for the whole task (`delivery-process` §6). `implementation-notes.md` → `status: final`.
+1. Documentation: README/AGENTS.md/ADR/standards if the plan requires it; complete the traceability matrix in the SPEC. **Version bumps once, here:** long-lived documents changed by the task (db-plan, contract documents, standards) get one `version` bump and one "Change history" entry for the whole task (`delivery-process` §4). `implementation-notes.md` → `status: final`.
 2. `task.md` → `status: review` (only with DoD `passed`; otherwise leave `in-progress`). Update `docs/tasks/README.md`.
 3. Push and PR according to `code-delivery` (only if the human asks for it or `autonomy: high`). PR description from the template, with the review and DoD results.
 4. **Summary for the human** (in the configured `communication_language`): what was done, tests (count, ACs covered, full runs with their commits), review results (rounds, ratings, fixed findings), LOW findings recorded, DoD result, deviations from the plan and — prominently — **every unresolved HIGH/MEDIUM finding** with location and recommendation.

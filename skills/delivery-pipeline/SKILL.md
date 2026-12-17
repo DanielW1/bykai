@@ -1,6 +1,6 @@
 ---
 name: delivery-pipeline
-description: Runs the bykai process end-to-end as one pipeline — for a single task (analysis → plan → implementation → review → DoD), for a whole specification (data model update → task breakdown → tasks one by one in dependency order) or from a requirements document (specification → data model → tasks → delivery) — in one of three run modes: step (pause after every stage), gated (pause only at decision gates) or auto (no human involvement, decisions recorded in a run report). Use for /bykai:deliver, /bykai:deliver-spec and /bykai:deliver-requirements, or when the human asks to run several process stages in a row.
+description: Runs bykai stages in sequence for a task, a SPEC or a requirements document, in step, gated or auto mode, with a run report. Use for /bykai:deliver, deliver-spec, deliver-requirements or several stages in a row.
 ---
 
 # Delivery pipeline
@@ -17,7 +17,7 @@ The pipeline chains the existing stages; it does not replace them. Every stage i
 
 **Task loop:** take the next task whose `depends_on` are all `done`, in the order of `docs/tasks/README.md`, and run the single-task pipeline on it. Tasks whose dependencies ended `blocked` are skipped (reported). The loop ends when no runnable task is left.
 
-**Analysis and plan: separate or combined.** Per task the orchestrator applies the rule of `delivery-process` §5: small (S/M), known area, no permissions/authentication/personal data/money/data migration, no stored-data change, no open questions → **one combined stage** (`implementation-planner` with `analysis: inline`); otherwise (size L, security- or data-sensitive, new area) analysis and plan stay **separate**. The decision is logged in the Stage log. If the planner reports during a combined stage that the task is riskier than it looked, fall back to a separate analysis.
+**Analysis and plan: separate or combined.** Per task the orchestrator applies the rule of the process map §4 (`delivery-process/references/process-map.md`): small (S/M), known area, no permissions/authentication/personal data/money/data migration, no stored-data change, no open questions → **one combined stage** (`implementation-planner` with `analysis: inline`); otherwise (size L, security- or data-sensitive, new area) analysis and plan stay **separate**. The decision is logged in the Stage log. If the planner reports during a combined stage that the task is riskier than it looked, fall back to a separate analysis.
 
 **Pipelining (spec and requirements scopes).** While task N is being implemented, the analysis and plan of the **next** task may run in parallel (background agents), because they only write documents in that task's own folder:
 - prefetch only the next runnable task — its dependencies are `done`, or the only open dependency is task N (then its plan is **provisional**);
@@ -63,7 +63,7 @@ State lives in the artifacts (statuses of SPEC, db-plan, task, plan, review, DoD
 
 - Every delegation uses the model resolved by skill `bykai:model-routing` (tier, profile, escalation, adapter); `--profile` sets the profile for the whole run and is stored in the run report's `profile` field (kept on `--resume` unless given again); the Stage log records the tier and model of each stage.
 - The main thread only orchestrates: it delegates every stage to the agents, keeps summaries (not file dumps) in context and writes the run report. Large runs rely on the report and the artifacts, not on conversation memory.
-- One **implementation** at a time (tasks share the working tree; only analysis/plan of the next task may run in parallel, see Pipelining). Before each task: clean working tree (prefetched documents of the next task excepted). No full test run before a task (`testing-strategy` §7) — the previous task ended with its single recorded green full run.
+- One **implementation** at a time (tasks share the working tree; only analysis/plan of the next task may run in parallel, see Pipelining). Before each task: clean working tree (prefetched documents of the next task excepted). No full test run before a task (`${CLAUDE_PLUGIN_ROOT}/skills/testing-strategy/references/test-run-policy.md`) — the previous task ended with its single recorded green full run.
 - Use `bykai_tool.py` (skill `delivery-process`) for the mechanical edits: `run-log` for Stage log rows, `approve` for (auto-)approvals with `approved_by`, `context-pack` once per task, `test-run record|check` for the full-run evidence.
 - Branching: one branch per run (`feat/<SPEC-NNN or slug>`) with one commit series per task, unless the project standards say one branch per task; an imposed branch (e.g. a cloud session) wins.
 - At the end (or at a pause/stop) present the summary in the configured `communication_language`: tasks done/blocked/skipped, DoD results, review results, **every unresolved HIGH/MEDIUM finding**, every auto-decision and assumption, and the next command to run.

@@ -1,10 +1,9 @@
 ---
 name: database-architect
-description: Designs the data model from the PRD and specifications — in plan mode creates docs/database/db-plan.md (domain model, entities, relationships, access patterns, integrity, indexes, security, migrations, diagram, traceability to requirements) for relational or non-relational stores; in update mode brings the model in line with a new or changed SPEC; in schema mode generates the physical schema and migrations and docs/database/schema.md. Used by /bykai:db-plan and /bykai:db-schema.
+description: Data model design — db-plan (plan mode), sync with a new or changed SPEC (update mode), physical schema and migrations (schema mode). Used by /bykai:db-plan and /bykai:db-schema.
 tools: Read, Grep, Glob, Write, Edit, Bash
 model: inherit
 skills:
-  - standards-init
   - database-design
   - engineering-principles
   - delivery-process

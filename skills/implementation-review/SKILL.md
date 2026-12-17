@@ -1,11 +1,11 @@
 ---
 name: implementation-review
-description: The bykai post-implementation review loop — code review and security review run after implementation and before the Definition of Done, findings graded HIGH/MEDIUM/LOW, HIGH and MEDIUM fixed in at most 3 rounds, LOW recorded in implementation notes, unresolved findings escalated to the human. Use when reviewing an implemented task, fixing review findings, or deciding whether a task may proceed to the DoD.
+description: Post-implementation code and security review loop — HIGH/MEDIUM/LOW findings, HIGH and MEDIUM fixed in max 3 rounds, LOW noted, rest escalated. Use when reviewing a task or fixing review findings.
 ---
 
 # Implementation review (code + security)
 
-The review runs **after implementation** (GREEN, REFACTOR and e2e done; targeted and dependent-module tests, lint and typecheck green — the full suite runs once, after the review loop, `testing-strategy` §7) and **before the DoD**:
+The review runs **after implementation** (GREEN, REFACTOR and e2e done; targeted and dependent-module tests, lint and typecheck green — the full suite runs once, after the review loop, `${CLAUDE_PLUGIN_ROOT}/skills/testing-strategy/references/test-run-policy.md`) and **before the DoD**:
 
 ```
 implementation ─► round 1: code review ∥ security review

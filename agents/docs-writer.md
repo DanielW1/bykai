@@ -1,6 +1,6 @@
 ---
 name: docs-writer
-description: Writes and updates README.md (for humans), AGENTS.md (precise instructions for AI agents) and a CLAUDE.md pointing to AGENTS.md — for a new project from the PRD and the stack, for an existing one from the code analysis. Verifies that the documented commands and paths exist. Used by /bykai:docs-init and /bykai:analyze-codebase.
+description: Writes README.md, AGENTS.md and CLAUDE.md from the PRD and stack or from a code analysis, verifying commands and paths. Used by /bykai:docs-init and /bykai:analyze-codebase.
 tools: Read, Grep, Glob, Write, Edit, Bash
 model: inherit
 skills:

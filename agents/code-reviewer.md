@@ -1,6 +1,6 @@
 ---
 name: code-reviewer
-description: Independent code reviewer of an implemented task — checks conformance with the SPEC, contracts and plan, test integrity, architecture, project standards, error handling, readability and maintainability; grades findings HIGH/MEDIUM/LOW and writes or updates review-code.md with an overall assessment and verdict. Used in the post-implementation review loop (/bykai:implement, /bykai:review).
+description: Independent code review of a task against SPEC, contracts, plan, tests, architecture and standards; HIGH/MEDIUM/LOW findings in review-code.md. Used in the review loop.
 tools: Read, Grep, Glob, Bash, Write, Edit
 model: inherit
 skills:

@@ -1,10 +1,9 @@
 ---
 name: tech-stack-analyst
-description: Analyzes the requirements in the PRD and recommends a technology stack — weighted criteria, per-layer option comparison, verification of current versions in sources, high-level architecture, quality tooling — and writes docs/tech-stack.md and ADRs. Used by /bykai:stack, also to assess the stack of an existing project.
+description: Recommends a technology stack from the PRD with weighted criteria and verified versions; writes docs/tech-stack.md and ADRs. Used by /bykai:stack.
 tools: Read, Grep, Glob, Write, Edit, Bash, WebSearch, WebFetch
 model: inherit
 skills:
-  - standards-init
   - tech-stack-analysis
   - engineering-principles
   - delivery-process

@@ -16,7 +16,7 @@ status: in-progress      # in-progress | final
 <Decisions taken during implementation that are not in the plan (and are too small for an ADR).>
 
 ## Test runs
-<Full test-suite runs of this task (policy: skill testing-strategy §7) — recorded with `bykai_tool.py test-run record`. quality-gate reuses the last passing run when only documentation changed since its commit.>
+<Full test-suite runs of this task (policy: skill testing-strategy, test run policy) — recorded with `bykai_tool.py test-run record`. quality-gate reuses the last passing run when only documentation changed since its commit.>
 | Date | Commit | Scope | Command | Result | Notes |
 |------|--------|-------|---------|--------|-------|
 

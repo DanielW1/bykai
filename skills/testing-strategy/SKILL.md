@@ -1,6 +1,6 @@
 ---
 name: testing-strategy
-description: The bykai testing strategy — when to use TDD and when not; tests derived from the specification and contracts (not from code); isolating the test-writing agent from the implementation; test levels (unit, integration, e2e) and when e2e is mandatory; naming conventions and AC traceability in tests; skeleton stubs and RED quality; the test run policy (targeted vs full runs, reuse of a recorded full run, machine-load reruns); timing tests for NFRs. Use when planning tests, writing tests, deciding on TDD/e2e and assessing test quality.
+description: bykai testing rules — tests from spec and contracts, test-agent isolation, when TDD and e2e, test quality and RED rules, test run policy, timing tests. Use when planning, writing or assessing tests.
 ---
 
 # Testing strategy
@@ -16,22 +16,7 @@ The principles below are technology-agnostic. Frameworks, test locations, fixtur
 
 ## 2. Isolating the test-writing agent
 
-The `contract-test-writer` agent (and `e2e-test-writer`) **knows only the contracts**:
-
-| May read | May not read |
-|----------|--------------|
-| SPEC (AC, BR, NFR, edge cases, glossary) | implementation files (`src/**` except contracts) |
-| `task.md`, plan sections: Contracts, Test strategy, Test isolation | plan sections: Approach, Implementation steps, Files to change |
-| contract/skeleton files listed in the plan (signatures, types, schemas) | git history of implementation changes |
-| existing helpers, fixtures, test configuration, AGENTS.md, `docs/architecture.md`, `docs/standards/*` | |
-
-Enforcement:
-1. **Order** — tests are written *before* the implementation (RED phase), so there is nothing to peek at.
-2. **The `.bykai/test-isolation.json` lock** — the orchestrator (skill `tdd-implementation`) creates the file with the `deny`/`allow` lists from the plan's "Test isolation" section; the plugin's hook blocks reads of forbidden paths while the file exists. After the test phase the orchestrator deletes the file.
-3. **Brief** — the orchestrator passes the agent only the allowed paths.
-4. **Four-eyes principle** — the `implementer` does not modify tests. If it considers a test wrong, it reports this with a justification referring to the SPEC/contract; the orchestrator decides and `contract-test-writer` makes the fix.
-
-If a contract is insufficient to write a test (e.g. missing error semantics), the test agent **does not guess**: it reports the gap and the planner completes the contract.
+The test agents (`contract-test-writer`, `e2e-test-writer`) know **only the contracts**: the SPEC, the plan's Contracts / Test strategy / Test isolation sections, the contract files, test helpers and standards — never the implementation, the approach or its git history. Enforced by the order (tests before code), the `.bykai/test-isolation.json` lock with the plugin hook, the brief, and the four-eyes rule: the `implementer` never edits tests, it reports a suspected wrong test and `contract-test-writer` fixes it. An insufficient contract is reported, never guessed. Full rules: [references/test-isolation.md](references/test-isolation.md).
 
 ## 3. When to use TDD
 
@@ -83,21 +68,8 @@ The plan's test strategy contains an AC/BR/NFR → level → contract → test f
 
 ## 7. Test run policy
 
-Running the whole suite after every edit is the biggest waste of time in a task. Commands come from the bykai configuration: `test_command` (full suite), `test_commands.targeted` (selected files; `{files}` is replaced by the paths), `test_commands.perf` (timing tests, §8).
-
-- **During work** (skeleton, RED, GREEN steps, REFACTOR, single fixes) agents run **only the targeted tests**: the new/changed test files and the test files of the changed modules. No `test_commands.targeted` configured → derive it from `test_command` plus file paths if the runner accepts them, else use the closest filter the runner offers.
-- **End of GREEN** (before the review loop) — **no full run**: targeted tests **plus the tests of the modules that depend on the changed code** (modules importing what changed), and **lint + typecheck of the whole project** (the typecheck catches most cross-module breakage cheaply).
-- **Review-fix rounds** — targeted tests only.
-- **The full suite runs once per task: after the review loop ends**, before the DoD (after the last fix round, or right after round 1 if it approved). Never before a task starts (no baseline run). A failure there → fix, a short re-review of that fix by both reviewers (no new round), and the full run again.
-- **Record every full run** with the commit it ran on: `bykai_tool.py test-run record --result passed|failed --command "<cmd>" --summary "<counts>" --notes <implementation-notes.md>` (row in "Test runs" + `.bykai/last-full-run.json`). Commit first — a run on uncommitted code changes is recorded as not reusable.
-- **Reuse as evidence.** `quality-gate` does not rerun the full suite if `bykai_tool.py test-run check` reports the last passing run reusable: only documentation changed since its commit. The DoD requirement "the project's full test suite passes" is unchanged — only how the evidence is delivered changes. Any code change since that commit → a new full run.
-- **Pre-existing failures.** With no baseline run, a failure found in the full run may predate the task. If it is only in test files the task did not change (and is not a timeout, see below), run those files on the task's base commit (e.g. a temporary `git worktree add .bykai/base <base-sha>`). Failing there too → pre-existing: record it as a follow-up, do not fix it in the task, report it; it keeps the DoD from passing unless the human accepts it. Passing there → the task caused it → fix it.
-- **Machine load.** If a full run fails **only** in test files the task did not change, and only because of **timeouts**, rerun just those files with fewer workers (e.g. `--maxWorkers=2`, `-n 2`, `--workers=1`) and report **both** results. Passing on the rerun → record the run as passed with the note "timeout rerun: <files>, <workers>"; failing again → a real failure. Never rerun failures that are not timeouts, and never rerun files the task changed.
+While working: **targeted tests only** (`test_commands.targeted`). End of GREEN: targeted tests + tests of dependent modules + project-wide lint and typecheck. **The full suite runs once per task, after the review loop**, recorded with its commit SHA and reused by the DoD. Pre-existing failures, machine-load (timeout) reruns and reuse rules: [references/test-run-policy.md](references/test-run-policy.md).
 
 ## 8. Timing tests for NFRs
 
-For NFRs with a time limit (latency, throughput, duration):
-- **Separate run.** Timing tests are tagged (e.g. `perf`) and excluded from the normal suite; they run **sequentially** (one worker, no parallel load) via `test_commands.perf`, on the full-suite moments of §7 when the task touches the measured path, and in the DoD.
-- **Measure, then assert.** Warm up, take N samples (N in the plan), report **p95** (and min/median/max) in the test output; assert p95 against the **threshold from the SPEC NFR** — never a threshold invented in the test.
-- **No retries.** Timing tests are never retried or marked flaky-tolerant; a miss is a result.
-- **Budget and STOP rule in the plan.** The plan's test strategy states for each timing test: the threshold (NFR ID), N, the time budget of the perf run, and the STOP rule — e.g. "p95 above the threshold after the GREEN implementation → stop optimising, report the measurement and the suspected cause to the orchestrator (task `blocked` or a follow-up), do not loosen the threshold". Exceeding the run budget is treated the same way.
+Separate sequential run (`test_commands.perf`), p95 against the SPEC threshold, no retries, a budget and a STOP rule in the plan: [references/timing-tests.md](references/timing-tests.md).

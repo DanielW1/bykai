@@ -18,7 +18,9 @@ claude --plugin-dir .                                          # run Claude Code
 .claude-plugin/plugin.json        plugin manifest (name, version, description)
 .claude-plugin/marketplace.json   marketplace with a single plugin (source: ./)
 skills/<name>/SKILL.md            skills; supporting material in references/, scripts in scripts/
-skills/delivery-process/          process constitution + schemas (references/schemas/, schemas.json),
+skills/delivery-process/          process constitution (SKILL.md, preloaded by agents — keep it lean),
+                                  process map for orchestrators (references/process-map.md),
+                                  schemas (references/schemas/, schemas.json),
                                   examples (references/examples/), validator (scripts/validate_docs.py),
                                   orchestrator helper (scripts/bykai_tool.py)
 agents/<name>.md                  subagents (frontmatter: name, description, tools, model, skills)
@@ -43,6 +45,7 @@ tests/                            unittest tests (validator, hook, plugin consis
   - agents declare `skills:` only from existing skills,
   - commands refer to existing agents and commands.
   This is enforced by `tests/test_plugin_structure.py`.
+- **Context budget.** Skills listed in an agent's `skills:` are loaded on every call of that agent, and every description is loaded in every turn. Keep preloaded skills to the rules the agent needs; move orchestrator-only or situational detail to `references/` with an explicit pointer; keep descriptions short; user-triggered heavy commands use `disable-model-invocation: true`. `tests/test_plugin_structure.py` (ContextBudget) guards this.
 - **Paths to plugin files** in the content of skills and commands are written as `${CLAUDE_PLUGIN_ROOT}/...`. Relative links are allowed only within a skill's directory.
 - **Scripts:** Python 3.9+, standard library only. Every script has tests in `tests/`. Hooks call Python through `hooks/run_python.sh`, never `python3` directly (Windows has no `python3`).
 - **Versioning:** SemVer in `.claude-plugin/plugin.json`. A backward-incompatible change to the document schema bumps the minor version (before 1.0) and goes into the changelog.

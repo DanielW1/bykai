@@ -1,6 +1,6 @@
 ---
 name: model-routing
-description: Tool-agnostic model selection for bykai agents — every role has an abstract capability tier (deep, standard, light), the project maps tiers to concrete models of the tool it uses (Claude Code, another agent CLI, another model family), and the orchestrator escalates the tier for risky or failing work. Use whenever a command or pipeline delegates work to an agent, when configuring cost/quality trade-offs, or when the project switches its tool or model family.
+description: Tool-agnostic model selection — role tiers (deep/standard/light), profiles, escalation, tier→model adapter per tool. Use whenever delegating to an agent or configuring model cost and quality.
 ---
 
 # Model routing
@@ -17,25 +17,27 @@ Goal: pay for strong models only where reasoning quality multiplies downstream (
 
 ## 2. Role → tier (single source of truth)
 
-| Agent | Tier | Floor | Why |
-|-------|------|-------|-----|
-| `spec-writer` | deep | standard | gaps in the SPEC propagate to every task |
-| `task-analyst` | deep | standard | finds hidden impact and spec gaps |
-| `implementation-planner` | deep | standard | contracts are the only input for the tests; also runs the combined analysis + plan stage for small tasks |
-| `database-architect` | deep | standard | data model mistakes are the costliest to undo |
-| `tech-stack-analyst` | deep | standard | long-lived architectural decision |
-| `security-reviewer` | deep | standard | adversarial reasoning; missed findings are costly |
-| `implementer` | standard | standard | follows the approved plan; tests define success |
-| `contract-test-writer` | standard | standard | derives tests from contracts and AC |
-| `e2e-test-writer` | standard | standard | black-box scenarios from the SPEC |
-| `code-reviewer` | standard | standard | structured checklist against SPEC, plan and standards |
-| `artifact-reviewer` | standard | standard | schema- and rule-driven review |
-| `task-planner` | standard | light | slicing an approved SPEC |
-| `product-manager` | standard | light | structured PRD from collected answers |
-| `brainstorm-facilitator` | standard | light | option generation and evaluation |
-| `codebase-analyst` | standard | light | evidence gathering in an existing repository |
-| `quality-gate` | standard | light | runs commands, checks evidence |
-| `docs-writer` | light | light | README/AGENTS.md from templates and verified facts |
+`deep` — roles whose mistakes propagate to everything downstream (requirements, task analysis, contracts and plan, data model, stack, security review); `standard` — work against an approved plan, contract or checklist (implementation, tests, code and artifact review, breakdown, DoD); `light` — template work (docs). The `implementation-planner` also runs the combined analysis + plan stage.
+
+| Agent | Tier | Floor |
+|-------|------|-------|
+| `spec-writer` | deep | standard |
+| `task-analyst` | deep | standard |
+| `implementation-planner` | deep | standard |
+| `database-architect` | deep | standard |
+| `tech-stack-analyst` | deep | standard |
+| `security-reviewer` | deep | standard |
+| `implementer` | standard | standard |
+| `contract-test-writer` | standard | standard |
+| `e2e-test-writer` | standard | standard |
+| `code-reviewer` | standard | standard |
+| `artifact-reviewer` | standard | standard |
+| `task-planner` | standard | light |
+| `product-manager` | standard | light |
+| `brainstorm-facilitator` | standard | light |
+| `codebase-analyst` | standard | light |
+| `quality-gate` | standard | light |
+| `docs-writer` | light | light |
 
 **Floor** is the lowest tier the role may run on under any profile; it protects quality-critical roles from the `economy` profile.
 
@@ -63,7 +65,7 @@ Start from the profile tier and raise it by one level (max `deep`) when:
 
 Lower it by one level (not below the floor) for size **S** tasks with `tdd: not-applicable` — `implementer` and `code-reviewer` only.
 
-**Combined analysis + plan** (small, low-risk tasks — `delivery-process` §5): one `implementation-planner` call at its tier replaces the `task-analyst` + `implementation-planner` pair. Size L or security/data-sensitive tasks keep both stages and both `deep` calls; never combine to save cost on those.
+**Combined analysis + plan** (small, low-risk tasks — the process map §4 (`delivery-process/references/process-map.md`)): one `implementation-planner` call at its tier replaces the `task-analyst` + `implementation-planner` pair. Size L or security/data-sensitive tasks keep both stages and both `deep` calls; never combine to save cost on those.
 
 Escalation never lowers a tier the human set explicitly. Record every non-default choice (escalation, override) in the run report's Stage log (`Model` column) or, outside a pipeline, in `implementation-notes.md` → Decisions.
 
@@ -78,12 +80,7 @@ model_map: deep=opus, standard=sonnet, light=haiku
 
 Built-in adapter for `claude-code` (used when `model_map` is absent): `deep=opus`, `standard=sonnet`, `light=haiku`. The aliases always point to the newest model of each family, so the mapping does not need updating when models are released. Pass the resolved value as the `model` parameter of the agent invocation; it takes precedence over the agent's `model: inherit`.
 
-**Another tool or model family.** The policy (tiers, profiles, escalation) stays the same; only the adapter changes. Set `model_tool` to the tool's name and `model_map` to whatever model identifiers that tool accepts — e.g. `deep=<strongest model>, standard=<mid model>, light=<small model>` of the new family. Rules for choosing the mapping:
-
-- map by **capability**, not by price or name similarity: `deep` must be the strongest reasoning model the tool offers, `light` the cheapest that still follows structured instructions reliably;
-- tiers may collapse (`deep=standard=X`) if the family has fewer models — never map a higher tier to a weaker model than a lower tier;
-- if the tool cannot choose a model per delegated agent, use `model_profile: inherit` and tell the human that routing is off;
-- after switching, run one task in `step` mode and compare review/DoD outcomes before using `auto` mode.
+**Another tool or model family.** Only the adapter changes: set `model_tool` and a `model_map` with the identifiers that tool accepts. Map by **capability** (`deep` = the strongest reasoning model, `light` = the cheapest that still follows structured instructions reliably); tiers may collapse (`deep=standard=X`), but a higher tier never gets a weaker model than a lower one. If the tool cannot pick a model per delegated agent, use `model_profile: inherit` and tell the human routing is off. After switching, run one task in `step` mode before using `auto`.
 
 If `model_map` refers to a tier with no value, fall back to the next higher tier that has one; if none, `inherit`.
 

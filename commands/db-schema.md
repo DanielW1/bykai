@@ -1,6 +1,7 @@
 ---
 description: Create the physical database schema and migrations from the approved plan (docs/database/schema.md)
 argument-hint: "[migration tool, if different from the stack] [--profile balanced|economy|quality|inherit]"
+disable-model-invocation: true
 ---
 
 Generate the database schema and migrations. Notes: $ARGUMENTS

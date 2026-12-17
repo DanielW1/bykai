@@ -1,6 +1,6 @@
 ---
 name: brainstorming
-description: Runs a structured brainstorming session on a product idea, a feature or a problem solution — divergence (generating options), convergence (evaluating, choosing) and recording decisions in docs/brainstorm/. Use when the user wants to think an idea through, gather options, compare directions, or is starting a project from scratch and has no PRD yet.
+description: Structured brainstorming on a product idea, feature or problem — generate and evaluate options, record the decision in docs/brainstorm/. Use to think an idea through or when starting a project without a PRD.
 ---
 
 # Brainstorming

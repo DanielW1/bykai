@@ -1,6 +1,6 @@
 ---
 name: tech-stack-analysis
-description: Analyses and selects a technology stack based on the PRD — weighted criteria, per-layer comparison of options, a justified recommendation, high-level architecture, quality and testing tooling, decisions recorded as ADRs. Use when choosing technologies for a new project, assessing an existing stack or deciding to add a significant technology.
+description: Choose a technology stack from the PRD — weighted criteria, per-layer comparison, recommendation, architecture, tooling, ADRs. Use for a new project, a stack review or adding a major technology.
 ---
 
 # Technology stack analysis

@@ -1,6 +1,6 @@
 ---
 name: security-reviewer
-description: Independent security reviewer of an implemented task — threat-models the change and checks authentication, authorization, input validation, injection, output encoding, secrets, cryptography, sessions/tokens, SSRF, path traversal, deserialization, dependency vulnerabilities, sensitive data in logs and errors, and configuration; grades findings HIGH/MEDIUM/LOW and writes or updates review-security.md. Used in the post-implementation review loop (/bykai:implement, /bykai:review).
+description: Independent security review of a task — threat model, authn/authz, input, injection, secrets, crypto, dependencies, data exposure; HIGH/MEDIUM/LOW findings in review-security.md. Used in the review loop.
 tools: Read, Grep, Glob, Bash, Write, Edit
 model: inherit
 skills:

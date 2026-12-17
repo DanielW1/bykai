@@ -1,6 +1,6 @@
 ---
 name: prd-authoring
-description: Prepares a product requirements document (PRD) — problem, goals with metrics, personas, MVP scope, user stories, non-functional requirements, risks, milestones. Use when docs/prd.md needs to be created or updated from a brainstorm, notes or a conversation with the user.
+description: Product requirements document — problem, goals with metrics, personas, MVP scope, user stories, NFRs, risks, milestones. Use to create or update docs/prd.md.
 ---
 
 # Writing a PRD

@@ -1,6 +1,6 @@
 ---
 name: engineering-principles
-description: Implementation and architecture principles for bykai projects — module structure, layer boundaries, error handling, security, configuration, logging, dependencies, code style and architecture decisions (ADR). Use when designing a solution, planning an implementation, writing code and reviewing code.
+description: Default architecture and implementation principles — modules, layers, errors, security, configuration, logging, dependencies, ADRs. Use when designing, planning, writing or reviewing code.
 ---
 
 # Implementation and architecture principles

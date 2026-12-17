@@ -1,6 +1,6 @@
 ---
 name: product-manager
-description: Creates or updates the product requirements document docs/prd.md (problem, goals with metrics, personas, MVP scope, US user stories, NFRs, risks, milestones) from the brainstorm and the collected answers, and reviews a PRD for completeness and measurability. Used by /bykai:prd.
+description: Creates, updates or reviews docs/prd.md from the brainstorm and the collected answers. Used by /bykai:prd.
 tools: Read, Grep, Glob, Write, Edit
 model: inherit
 skills:
