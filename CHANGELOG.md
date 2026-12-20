@@ -2,6 +2,11 @@
 
 All notable changes to the bykai plugin. Versions follow SemVer; before 1.0 a backward-incompatible change to the document schemas bumps the minor version.
 
+## 0.9.1
+
+### Changed
+- Model routing: implementation, contract tests and code review are no longer escalated to `deep` for large tasks, money or data migration — only for security-sensitive tasks (authentication, permissions, personal data, secrets, cryptography). The third review round and retries after a failure still escalate one tier.
+
 ## 0.9.0
 
 ### Changed — leaner context (no rule removed, only where it is read)

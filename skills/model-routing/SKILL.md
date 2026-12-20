@@ -58,10 +58,12 @@ Configured by `model_profile` in the project's bykai configuration:
 
 Start from the profile tier and raise it by one level (max `deep`) when:
 
-1. the task is size **L** or its plan/analysis flags money, permissions, authentication, personal data or data migration — for `implementer`, `contract-test-writer` and `code-reviewer`;
+1. the task is **security-sensitive** — its plan/analysis flags authentication, authorization/permissions, personal data, secrets or cryptography — for `implementer`, `contract-test-writer` and `code-reviewer`. Size (M or L), money or data migration alone do **not** escalate: these roles stay on `standard`;
 2. a review fix round starts with HIGH/MEDIUM findings still open after round 2 — the `implementer` in round 3;
 3. the same agent failed the same step once (tests still red after GREEN, invalid artifact after a fix round) — the retry;
 4. `artifact-reviewer` reported a HIGH issue in an artifact — the author's fix round.
+
+Do not raise a tier for any other reason (size, complexity, length of the plan).
 
 Lower it by one level (not below the floor) for size **S** tasks with `tdd: not-applicable` — `implementer` and `code-reviewer` only.
 
