@@ -41,6 +41,14 @@ analysis: separate       # separate (analysis.md) | inline (## Analysis below �
 - **Errors:** <error type → when>
 - **Implements:** AC-001.1, BR-001
 
+### Test setup
+<How a test enters the system — written by the planner, who has read the code, so the test agent never has to. NO algorithm, only the surroundings.>
+- **System under test:** <how to construct it and pass dependencies — factory, container, `createTestApp()`, constructor>
+- **Dependencies:** <ports → existing fakes/adapters to use (path); fakes or builders to add in the skeleton step (path)>
+- **Data:** <builders/fixtures/factories (path); database setup — migrations, transaction per test, test containers; seed>
+- **Context:** <authentication/tenant/clock/config in tests — helper and path; "Not applicable">
+- **Reference test:** <an existing test of an analogous feature to follow (path), or "None — first test of its kind">
+
 ## Test strategy
 | AC / BR / NFR | Level (unit/integration/e2e) | Contract | Test description | Test file |
 |---------------|------------------------------|----------|------------------|-----------|
@@ -51,9 +59,9 @@ analysis: separate       # separate (analysis.md) | inline (## Analysis below �
 - None
 
 ## Test isolation
-<Paths the test-writing agent may NOT read (implementation), and exceptions (contract files, test helpers).>
+<`deny` = every production file in "Files to change" (the implementation being written or changed); `allow` = the pure contract files among them (types, interfaces, API schemas — no logic) and the test support added in the skeleton. The rest of the code base stays readable: it is the surroundings the tests build on, not the implementation under test.>
 ```json
-{ "deny": ["src/**"], "allow": ["src/**/contracts/**", "src/**/*.types.ts"] }
+{ "deny": ["src/<module>/<file-being-changed>.ts", "src/<module>/<new-dir>/**"], "allow": ["src/<module>/<new-dir>/<name>.contract.ts"] }
 ```
 
 ## Implementation steps

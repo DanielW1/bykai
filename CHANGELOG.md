@@ -2,6 +2,13 @@
 
 All notable changes to the bykai plugin. Versions follow SemVer; before 1.0 a backward-incompatible change to the document schemas bumps the minor version.
 
+## 0.10.0
+
+### Changed (breaking for existing plans)
+- Test isolation guards the **implementation under test**, not the whole code base. `deny` = every production file the task creates or changes ("Files to change"), `allow` = the pure contract files among them and the test support; the rest of the code base is readable to the test agents as surroundings (how to build the system under test, existing fakes, entities, migrations).
+- `plan` schema: new mandatory subsection `### Test setup` in "Contracts" (unless `tdd: not-applicable`) — system under test, dependencies and fakes, data, context, reference test — written by the planner so the test agent never needs the implementation. New validator warning `isolation_covers_changed_files`: a changed production file that is neither denied nor allowed.
+- The skeleton step also adds the test support named in Test setup (fakes of new ports, builder fields, test wiring). `contract-test-writer` and `e2e-test-writer` read Test setup first and report a gap instead of inferring behaviour from code.
+
 ## 0.9.1
 
 ### Changed

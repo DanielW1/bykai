@@ -30,6 +30,14 @@ A contract is everything the test agent needs to know to write tests **without r
 
 A contract **does not contain** the algorithm, internal structures or private functions. The test of whether a contract is sufficient: "can complete tests be written from the contract and the ACs alone?".
 
+**Test setup** (mandatory subsection `### Test setup`, unless `tdd: not-applicable`) — you have read the code, so you tell the test agent how a test enters the system, without the algorithm:
+- **system under test** — how to construct it and pass dependencies (factory, container, app factory for HTTP),
+- **dependencies** — which ports get which existing fakes/adapters (paths), and which fakes or builders the skeleton step adds,
+- **data** — builders/fixtures, database setup (migrations, transaction per test, test containers),
+- **context** — authentication, tenant, clock, configuration in tests,
+- **reference test** — an existing test of an analogous feature to follow.
+Missing test support (a fake for a new port, builder fields, test wiring of a new module) goes into step 1 (skeleton) and "Files to change".
+
 ### Test strategy
 A table AC/BR/NFR → level (unit/integration/e2e) → contract → description → test file. Every AC from `task.md` must appear in it. The TDD decision (`tdd` + `tdd_rationale`) and e2e according to `testing-strategy` §3–4.
 
@@ -39,13 +47,14 @@ A table AC/BR/NFR → level (unit/integration/e2e) → contract → description 
 
 ### Test isolation
 A JSON block `{"deny": [...], "allow": [...]}` with path globs relative to the repository root:
-- `deny` — the implementation: usually the source directories of the modules the task touches (or all of `src/**`),
-- `allow` — exceptions: contract/skeleton files, types, API schemas, test helpers.
+- `deny` — **every production file in "Files to change"** (new and modified — a modified file's current content reveals the change); a new directory may be denied as a whole,
+- `allow` — the pure contract files among them (types, interfaces, API schemas — no logic) and the test support.
+Everything else stays readable — the surroundings the tests build on (`${CLAUDE_PLUGIN_ROOT}/skills/testing-strategy/references/test-isolation.md`). The validator warns about a changed production file that is neither denied nor allowed. A broad `deny` such as `src/**` fits only a new code base.
 The orchestrator copies this block to `.bykai/test-isolation.json` while tests are being written.
 
 ### Implementation steps
 Numbered, small, each with verification. A typical TDD layout:
-1. Contract skeletons (compile; stubs return a neutral value or throw, matching "Passing on skeleton"; the existing full suite stays green).
+1. Contract skeletons and the test support from Test setup (compile; stubs return a neutral value or throw, matching "Passing on skeleton"; the existing full suite stays green).
 2. RED — tests from the contracts (test agent).
 3. GREEN — successive implementation steps, each naming the tests that should start passing.
 4. REFACTOR.
@@ -60,6 +69,6 @@ A `- [ ]` checklist **specific to the task**: key implementation requirements (e
 
 ## After saving
 1. Validate the plan with the script from `delivery-process`.
-2. Self-review: does every AC have a test? are the contracts enough to write the tests? is "Passing on skeleton" consistent with the stubs, and do negative expectations have a control? do timing NFRs have a budget and a STOP rule? are the steps small? does the plan stay within the task's scope? (There is no separate plan review — this self-check and the validator are the gate.)
+2. Self-review: does every AC have a test? are the contracts and Test setup enough to write the tests without the implementation? does `deny` cover every changed production file? is "Passing on skeleton" consistent with the stubs, and do negative expectations have a control? do timing NFRs have a budget and a STOP rule? are the steps small? does the plan stay within the task's scope? (There is no separate plan review — this self-check and the validator are the gate.)
 3. Refer to code by file and symbol (`src/auth/login.ts` → `login()`), never by line number (`delivery-process` §4).
 4. `task.md` → `status: planned`; plan `status: draft`. Ask the human for approval (`approved`), unless `autonomy: high` and size S.

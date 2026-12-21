@@ -21,7 +21,7 @@ The main thread (you) is the **orchestrator**: you do not write tests or logic y
 - `task.md` → `status: in-progress`.
 
 ## 1. Contract skeletons
-Create the files from the plan's "Contracts" section: types, interfaces, signatures, API schemas, with **stub bodies** (`testing-strategy` §3): a neutral value of the declared type (`[]`, `null`, `0`, empty object) or a throw (`NotImplemented` or equivalent), exactly as the plan's "Passing on skeleton" list assumes.
+Create the files from the plan's "Contracts" section, plus the test support listed in **Test setup** as "added in the skeleton step" (fakes of new ports, builder fields, test wiring of the new module): types, interfaces, signatures, API schemas, with **stub bodies** (`testing-strategy` §3): a neutral value of the declared type (`[]`, `null`, `0`, empty object) or a throw (`NotImplemented` or equivalent), exactly as the plan's "Passing on skeleton" list assumes.
 - **Who:** when the skeleton is mechanical (copying signatures and types from the contracts) do it yourself — no agent needed. When it needs design decisions (wiring into existing modules, generics, framework registration), delegate it to `implementer` with the plan's step 1 only.
 - **Rule:** the skeleton only adds new symbols / stubs new paths; it must not change existing behaviour. **The skeleton commit must not break the existing full suite.** If a stub replaces or wraps existing code, keep the old behaviour behind it.
 - **Verify:** compile/typecheck + targeted tests of the touched modules (not the full suite).
@@ -31,14 +31,14 @@ With `tdd: not-applicable` → go to step 3 (implementation), then 5 (review) an
 
 ## 2. RED — tests from contracts (agent `contract-test-writer`)
 1. `TOOL isolation-on <plan.md>` (writes `.bykai/test-isolation.json` with the task ID, makes sure `.bykai/` is gitignored).
-2. Invoke `contract-test-writer` with a brief containing **only**: the **red context pack** path, the paths of the contract/skeleton files, the standards from the plan's "Project standards" section (especially test standards), the location of helpers/fixtures, the targeted test command. Do **not** pass the implementation, the approach or the implementation steps.
+2. Invoke `contract-test-writer` with a brief containing **only**: the **red context pack** path, the paths of the contract files, the standards from the plan's "Project standards" section (especially test standards), the targeted test command. The pack carries the plan's Test setup (system under test, fakes, data, context, reference test). Do **not** pass the implementation, the approach or the implementation steps.
 3. When it finishes: `TOOL isolation-off`.
 4. **Verify RED** (targeted run of the new tests):
    - nothing fails because of syntax/import/configuration errors,
    - the new tests that **pass** on the skeleton are **exactly** the plan's "Passing on skeleton" list — an unexpected pass means a vacuous test (or a stub doing real work) → back to `contract-test-writer`; an expected pass that fails is fine only if the plan is corrected,
    - every AC in the strategy has a test (grep for `AC-`),
    - negative assertions have a positive control in the same test (spot-check).
-5. If the agent reported gaps in the contracts → complete the plan (Contracts section, an entry in the plan), regenerate the packs and repeat step 2 for the missing tests.
+5. If the agent reported gaps in the contracts or Test setup → complete the plan (Contracts section, an entry in the plan), regenerate the packs and repeat step 2 for the missing tests.
 6. Commit: `test(<scope>): add contract tests for TASK-NNN [RED]`.
 
 ## 3. GREEN — implementation (agent `implementer`)

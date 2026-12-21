@@ -466,7 +466,7 @@
       {
         "section": "Project standards",
         "must_match": "docs/|No project standards",
-        "message": "List the applicable standards (docs/architecture.md, docs/standards/*.md) or write 'No project standards \u2014 bykai defaults apply'"
+        "message": "List the applicable standards (docs/architecture.md, docs/standards/*.md) or write 'No project standards — bykai defaults apply'"
       },
       {
         "section": "Test strategy",
@@ -502,11 +502,22 @@
             "not-applicable"
           ]
         }
+      },
+      {
+        "section": "Contracts",
+        "must_match": "(?im)^#{3,4}\\s*Test setup",
+        "message": "The contracts must contain a '### Test setup' subsection (system under test, dependencies, data, context, reference test) so the test agent never needs the implementation",
+        "unless": {
+          "tdd": [
+            "not-applicable"
+          ]
+        }
       }
     ],
     "checks": [
       "e2e_has_e2e_tests",
-      "inline_analysis_present"
+      "inline_analysis_present",
+      "isolation_covers_changed_files"
     ]
   },
   "review": {

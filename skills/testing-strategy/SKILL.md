@@ -16,7 +16,7 @@ The principles below are technology-agnostic. Frameworks, test locations, fixtur
 
 ## 2. Isolating the test-writing agent
 
-The test agents (`contract-test-writer`, `e2e-test-writer`) know **only the contracts**: the SPEC, the plan's Contracts / Test strategy / Test isolation sections, the contract files, test helpers and standards — never the implementation, the approach or its git history. Enforced by the order (tests before code), the `.bykai/test-isolation.json` lock with the plugin hook, the brief, and the four-eyes rule: the `implementer` never edits tests, it reports a suspected wrong test and `contract-test-writer` fixes it. An insufficient contract is reported, never guessed. Full rules: [references/test-isolation.md](references/test-isolation.md).
+The test agents (`contract-test-writer`, `e2e-test-writer`) never see the **implementation under test** — the production files the task creates or changes, the plan's approach and steps, their git history. They do see the surroundings: the SPEC, the plan's Contracts (with **Test setup** — how to build the system under test, fakes, data, context, a reference test), Test strategy and Test isolation, contract files, the rest of the code base read-only, test support and standards. Enforced by the order (tests before code), the `.bykai/test-isolation.json` lock with the plugin hook, the brief, and the four-eyes rule: the `implementer` never edits tests, it reports a suspected wrong test and `contract-test-writer` fixes it. An insufficient contract is reported, never guessed. Full rules: [references/test-isolation.md](references/test-isolation.md).
 
 ## 3. When to use TDD
 

@@ -82,6 +82,25 @@ class TaskAndPlanRules(unittest.TestCase):
         relaxed = text.replace("tdd: required", "tdd: not-applicable")
         self.assertFalse(any("Passing on skeleton" in e for e in validate(relaxed).errors))
 
+    def test_plan_needs_test_setup(self):
+        text = self.plan.replace("### Test setup", "### Notes")
+        self.assertTrue(any("Test setup" in e for e in validate(text).errors))
+        relaxed = text.replace("tdd: required", "tdd: not-applicable")
+        self.assertFalse(any("Test setup" in e for e in validate(relaxed).errors))
+
+    def test_isolation_must_cover_changed_production_files(self):
+        self.assertFalse(any("Test isolation" in w for w in validate(self.plan).warnings))
+        text = self.plan.replace(', "src/auth/api/login.route.ts"]', ']')
+        warnings = [w for w in validate(text).warnings if "Test isolation" in w]
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("src/auth/api/login.route.ts", warnings[0])
+        self.assertNotIn("tests/support", warnings[0])  # test support is never required in the lists
+
+    def test_broad_deny_covers_changed_files(self):
+        text = self.plan.replace('"deny": ["src/auth/application/login.ts"', '"deny": ["src/**", "src/auth/application/login.ts"')
+        text = text.replace(', "src/auth/api/login.route.ts"]', ']')
+        self.assertFalse(any("Test isolation" in w for w in validate(text).warnings))
+
     def test_inline_analysis_needs_section_with_go(self):
         inline = self.plan.replace("analysis: separate", "analysis: inline")
         self.assertTrue(any("## Analysis" in e for e in validate(inline).errors))

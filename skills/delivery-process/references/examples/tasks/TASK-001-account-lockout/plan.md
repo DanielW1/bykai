@@ -51,6 +51,13 @@ As in task.md; analysis in analysis.md.
 - **Signature:** `POST /auth/login` → 200 `{token}` | 401 `{code: "INVALID_CREDENTIALS"}` | 423 `{code: "ACCOUNT_LOCKED", lockedUntil}`
 - **Implements:** E2E-1
 
+### Test setup
+- **System under test:** `login` from K-1, built with `makeLogin({ accounts, clock, hasher })` — the factory is created in the skeleton step next to `login.ts`; the HTTP layer through `createTestApp()` from `tests/support/app.ts` (existing).
+- **Dependencies:** `AccountRepository` → `InMemoryAccountRepository` (`tests/support/fakes/account-repository.ts`, existing); `Clock` → `FakeClock` (`tests/support/fakes/clock.ts`, added in the skeleton step, `advance(ms)`); password hashing → the real `Argon2Hasher` (`src/shared/crypto/argon2-hasher.ts`, existing, not changed).
+- **Data:** `anAccount()` builder (`tests/support/builders/account.ts`, existing) — gets `failedAttempts` and `lockedUntil` in the skeleton step; integration tests use the test database from `tests/support/db.ts` (migrations once per run, transaction rolled back per test).
+- **Context:** no authentication needed (login is public); time only through `FakeClock`.
+- **Reference test:** `tests/unit/auth/register.test.ts` (same use-case style and fakes).
+
 ## Test strategy
 | AC / BR / NFR | Level | Contract | Test description | Test file |
 |---------------|-------|----------|------------------|-----------|
@@ -66,11 +73,12 @@ As in task.md; analysis in analysis.md.
 
 ## Test isolation
 ```json
-{ "deny": ["src/auth/**"], "allow": ["src/auth/application/ports.ts", "src/auth/application/login.ts", "src/auth/api/openapi.yaml"] }
+{ "deny": ["src/auth/application/login.ts", "src/auth/domain/**", "src/auth/infrastructure/account-repository.pg.ts", "src/auth/api/login.route.ts"],
+  "allow": ["src/auth/application/ports.ts", "src/auth/api/openapi.yaml"] }
 ```
 
 ## Implementation steps
-1. Skeletons K-1..K-3.
+1. Skeletons K-1..K-3 and the test support from "Test setup" (`FakeClock`, builder fields, `makeLogin`).
 2. RED — tests from contracts.
 3. GREEN — lockout policy in the domain, use case, repository adapter, endpoint.
 4. REFACTOR.
@@ -80,7 +88,14 @@ As in task.md; analysis in analysis.md.
 ## Files to change
 | File | Change | Step |
 |------|--------|------|
+| src/auth/application/ports.ts | `Clock` port, `Account` lockout fields (contract K-2) | 1 |
+| src/auth/api/openapi.yaml | 401/423 responses (contract K-3) | 1 |
+| src/auth/application/login.ts | `login`, `makeLogin` — skeleton, then use case | 1, 3 |
 | src/auth/domain/lockout-policy.ts | new | 3 |
+| src/auth/infrastructure/account-repository.pg.ts | lockout columns | 3 |
+| src/auth/api/login.route.ts | 423 mapping | 3 |
+| tests/support/fakes/clock.ts | new `FakeClock` | 1 |
+| tests/support/builders/account.ts | lockout fields | 1 |
 
 ## Migrations and data
 Columns `failed_attempts int not null default 0`, `locked_until timestamptz null` in `accounts`.

@@ -55,7 +55,7 @@ class Isolation(ToolTest):
         self.assertEqual(code, 0, out)
         cfg = json.loads((self.root / ".bykai" / "test-isolation.json").read_text())
         self.assertEqual(cfg["task"], "TASK-001")
-        self.assertIn("src/auth/**", cfg["deny"])
+        self.assertIn("src/auth/domain/**", cfg["deny"])
         self.assertIn(".bykai/", (self.root / ".gitignore").read_text())
         self.assertEqual(run("isolation-off", cwd=self.root)[0], 0)
         self.assertFalse((self.root / ".bykai" / "test-isolation.json").exists())

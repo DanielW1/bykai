@@ -13,6 +13,7 @@ Standard library only.
 from __future__ import annotations
 
 import argparse
+import fnmatch
 import json
 import re
 import sys
@@ -190,6 +191,38 @@ def check_inline_analysis_present(fm, sections, res: Result) -> None:
                           "'**Recommendation:** go' or 'go-with-conditions' (split/blocked → separate analysis)")
 
 
+_TEST_PATH = re.compile(r"(^|/)(tests?|__tests__|spec|specs|e2e|fixtures)/|[._-](test|spec)\.[^/]+$", re.IGNORECASE)
+_NON_CODE = re.compile(r"\.(md|rst|txt)$|^docs/", re.IGNORECASE)
+
+
+def check_isolation_covers_changed_files(fm, sections, res: Result) -> None:
+    """Every production file the task changes must be a conscious isolation decision: denied or allowed."""
+    if fm.get("tdd") == "not-applicable":
+        return
+    m = re.search(r"\{.*\}", section(sections, "Test isolation"), re.DOTALL)
+    try:
+        cfg = json.loads(m.group(0)) if m else None
+    except ValueError:
+        cfg = None
+    if not isinstance(cfg, dict):
+        res.warnings.append("Test isolation: no valid JSON block {\"deny\": [...], \"allow\": [...]}")
+        return
+    globs = [g for key in ("deny", "allow") for g in cfg.get(key, []) if isinstance(g, str)]
+    missing = []
+    for line in section(sections, "Files to change").splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if not line.strip().startswith("|") or not cells or re.fullmatch(r":?-{3,}:?", cells[0] or "-"):
+            continue
+        path = cells[0].strip("`").strip()
+        if not path or path.lower() == "file" or "<" in path or _TEST_PATH.search(path) or _NON_CODE.search(path):
+            continue
+        if not any(fnmatch.fnmatch(path, g) for g in globs):
+            missing.append(path)
+    if missing:
+        res.warnings.append("Test isolation: files to change neither denied nor allowed (deny the implementation, "
+                            "allow only pure contract files): " + ", ".join(missing))
+
+
 def check_passed_has_no_unchecked(fm, sections, res: Result) -> None:
     if fm.get("result") != "passed":
         return
@@ -263,6 +296,7 @@ CHECKS = {
     "e2e_has_e2e_tests": check_e2e_has_e2e_tests,
     "passed_has_no_unchecked": check_passed_has_no_unchecked,
     "inline_analysis_present": check_inline_analysis_present,
+    "isolation_covers_changed_files": check_isolation_covers_changed_files,
     "scope_not_empty": check_scope_not_empty,
     "review_findings_valid": check_review_findings_valid,
     "approved_without_blocking_findings": check_approved_without_blocking_findings,
