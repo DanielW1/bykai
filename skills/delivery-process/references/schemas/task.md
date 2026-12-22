@@ -6,7 +6,7 @@ spec: SPEC-001
 requirements: [FR-001, FR-002]
 status: todo             # todo | analyzed | planned | in-progress | review | done | blocked
 kind: feature            # feature | bugfix | refactor | chore | docs | spike | infra
-size: M                  # S (<0.5 day) | M (0.5–2 days) | L (>2 days — split it!)
+size: M                  # S (<0.5 day) | M (0.5–2 days) | L (>2 days — the plan splits it into increments)
 depends_on: []           # [TASK-000]
 tdd: required            # required | recommended | not-applicable (provisional; final in the plan)
 e2e: not-required        # required | not-required

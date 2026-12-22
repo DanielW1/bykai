@@ -22,6 +22,8 @@ The main thread (you) is the **orchestrator**: you do not write tests or logic y
 - **Context packs:** `TOOL context-pack TASK-NNN --for full` and `--for red` (`.bykai/context/`). Agents get the pack path in the brief and read it instead of the whole SPEC/db-plan/plan; they open a source document only for what the pack lacks. Regenerate the packs when the plan's Contracts change.
 - `task.md` → `status: in-progress`.
 
+**Increments.** If the plan has `## Increments` (size L), run steps 1–4 **once per increment, in order** — skeleton, RED (the test agent gets only that increment's ACs and contracts), GREEN, REFACTOR, end-of-increment checks (targeted + dependent tests, lint, typecheck) and commits; the next increment starts from green. Steps 5–7 (review loop, the single full run, DoD, delivery) run once, after the last increment. Record each finished increment in `implementation-notes.md` → Summary.
+
 ## 1. Contract skeletons
 Create the files from the plan's "Contracts" section, plus the test support listed in **Test setup** as "added in the skeleton step" (fakes of new ports, builder fields, test wiring of the new module): types, interfaces, signatures, API schemas, with **stub bodies** (`testing-strategy` §3): a neutral value of the declared type (`[]`, `null`, `0`, empty object) or a throw (`NotImplemented` or equivalent), exactly as the plan's "Passing on skeleton" list assumes.
 - **Who:** when the skeleton is mechanical (copying signatures and types from the contracts) do it yourself — no agent needed. When it needs design decisions (wiring into existing modules, generics, framework registration), delegate it to `implementer` with the plan's step 1 only.

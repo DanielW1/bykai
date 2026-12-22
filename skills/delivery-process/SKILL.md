@@ -14,7 +14,7 @@ The harness's "constitution": rules that always apply to every agent. The other 
 3. **Tests from contracts, not from code.** Tests are written by a separate agent that knows only the specification and the contracts (signatures, types, API schemas, error semantics). It does not see the implementation. Details: skill `testing-strategy`.
 4. **TDD where it makes sense.** Business logic, domain rules, public APIs, data transformations, bug fixes → TDD. Documentation, configuration, minor cosmetic changes, scaffolding, spikes → no TDD (with a rationale in the plan).
 5. **Quality gates.** We do not move on until the previous artifact has the right status (process map §3). Implementation ends only after a positive DoD report.
-6. **Small steps.** One task = one branch = one PR. A size L task is split before planning starts.
+6. **One task = one business outcome** (all its layers, SQL and server included) = one branch = one PR. Tasks are never cut by layer; a large task is split into **increments in its implementation plan**, not into more tasks.
 7. **Ask instead of guessing.** Ambiguities go into the "Open questions" section and are escalated to the human. We do not invent business requirements.
 8. **Documents are concise and verifiable.** Every requirement must be verifiable (measurable, testable). We avoid words like "fast", "intuitive", "etc." without a criterion.
 

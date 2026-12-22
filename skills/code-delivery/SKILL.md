@@ -38,7 +38,7 @@ Rules: atomic commits (one logical change, compiles), no secrets, no locally gen
 
 Title: `<type>(<scope>): <description> [TASK-NNN]`. Description per the template [references/pr-template.md](references/pr-template.md): goal, references (TASK/SPEC/AC), summary of changes, how it was tested, DoD result, risks, screenshots for UI. If the repository has its own PR template, use it and add the missing elements at the end.
 
-A PR is small (roughly < 400 changed lines excluding tests and generated files). Larger → split the task.
+A PR carries one task, i.e. one business outcome. Keep it reviewable: a large task (size L) is built in the plan's increments, one or more commits per increment, so the history reads increment by increment. Do not split a task into layer PRs to make it smaller.
 
 ## Code review
 

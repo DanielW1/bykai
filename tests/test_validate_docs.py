@@ -101,6 +101,27 @@ class TaskAndPlanRules(unittest.TestCase):
         text = text.replace(', "src/auth/api/login.route.ts"]', ']')
         self.assertFalse(any("Test isolation" in w for w in validate(text).warnings))
 
+    INC = ("## Increments\n\n### INC-1: lockout end to end\n- **ACs:** AC-002.1\n\n"
+           "### INC-2: expiry\n- **ACs:** AC-002.3\n\n## Files to change")
+
+    def test_increments_need_inc_blocks_with_acs(self):
+        ok = self.plan.replace("## Files to change", self.INC, 1)
+        self.assertEqual(validate(ok).errors, [])
+        no_ac = ok.replace("- **ACs:** AC-002.3", "- **ACs:** later")
+        self.assertTrue(any("INC-2" in e for e in validate(no_ac).errors))
+        no_blocks = self.plan.replace("## Files to change", "## Increments\nSome text.\n\n## Files to change", 1)
+        self.assertTrue(any("### INC-n" in e for e in validate(no_blocks).errors))
+
+    def test_size_l_task_plan_needs_increments(self):
+        task_l = self.task.replace("size: M", "size: L")
+        def cross(plan_text):
+            t = vd.validate_text(task_l, Path("t/task.md"), SCHEMAS)
+            pl = vd.validate_text(plan_text, Path("t/plan.md"), SCHEMAS)
+            vd.cross_check([(r, *r.parsed) for r in (t, pl)])
+            return pl
+        self.assertTrue(any("size L" in e for e in cross(self.plan).errors))
+        self.assertEqual(cross(self.plan.replace("## Files to change", self.INC, 1)).errors, [])
+
     def test_inline_analysis_needs_section_with_go(self):
         inline = self.plan.replace("analysis: separate", "analysis: inline")
         self.assertTrue(any("## Analysis" in e for e in validate(inline).errors))

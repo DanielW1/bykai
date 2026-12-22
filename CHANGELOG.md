@@ -2,6 +2,13 @@
 
 All notable changes to the bykai plugin. Versions follow SemVer; before 1.0 a backward-incompatible change to the document schemas bumps the minor version.
 
+## 0.12.0
+
+### Changed — task breakdown by business outcome
+- A task is one functionality or business effect, delivered through every layer it needs: the SQL part (schema, migrations, queries) and the server part are one task. Tasks are never cut by layer or technical step; no separate "migrate schema" tasks (only project foundations and the contract step of a multi-release breaking change may stand alone).
+- Tasks are split only along independent business outcomes. A large cohesive outcome stays one task (size L allowed) and its **plan** splits it into increments: new optional plan section `## Increments` with `### INC-n` blocks (each a vertical part with its ACs, contracts and files), mandatory for size L (validator cross-check). Implementation runs skeleton → RED → GREEN → REFACTOR per increment; review, the single full run and the DoD stay once per task.
+- `task-analysis` recommends `split` only for a task mixing independent outcomes; PRs carry one task, built increment by increment.
+
 ## 0.11.0
 
 ### Added — orchestrator automation (`bykai_tool.py`)

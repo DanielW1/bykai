@@ -73,6 +73,15 @@ base_commit: <sha>       # optional: HEAD when the plan was written (prefetched/
 5. **E2E** — <if applicable>
 6. **Documentation** — <README/AGENTS.md/ADR, if applicable>
 
+## Increments
+<Mandatory for a size L task, optional otherwise — delete the section if not used. Vertical parts of the outcome, in order; every task AC in exactly one increment.>
+
+### INC-1: <observable result, e.g. "lockout after 5 failures, end to end">
+- **ACs:** AC-001.1, AC-002.1
+- **Contracts:** K-1, K-2
+- **Files:** <migration, server, API files of this increment>
+- **Done when:** <tests of these ACs green, suite green, committed>
+
 ## Files to change
 | File | Change | Step |
 |------|--------|------|

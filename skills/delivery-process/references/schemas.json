@@ -517,7 +517,8 @@
     "checks": [
       "e2e_has_e2e_tests",
       "inline_analysis_present",
-      "isolation_covers_changed_files"
+      "isolation_covers_changed_files",
+      "increments_format"
     ]
   },
   "review": {

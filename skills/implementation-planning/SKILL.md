@@ -61,6 +61,14 @@ Numbered, small, each with verification. A typical TDD layout:
 5. E2E (if `e2e: required`).
 6. Documentation.
 
+### Increments (size L — mandatory; optional otherwise)
+A large task is split **here, not into more tasks**. `## Increments` lists `### INC-n: <observable result>` in order; each increment:
+- is a **vertical part of the outcome** — through every layer it needs (migration/SQL, server, API), never "all SQL first",
+- names its ACs/BRs (every task AC in exactly one increment), the contracts it introduces or extends (K-n) and its files,
+- runs its own skeleton → RED → GREEN → REFACTOR cycle and leaves the suite green when committed,
+- typically: INC-1 the main path end to end (incl. the schema it needs), then rules, error paths, variants.
+The review loop, the single full run and the DoD stay once per task, after the last increment.
+
 ### Files to change, Migrations and data, Risks and rollback
 Concrete paths. Migrations: backward compatibility, rollback plan. "Not applicable" if none.
 

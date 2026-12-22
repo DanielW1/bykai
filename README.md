@@ -83,7 +83,7 @@ Every run writes a report to `docs/runs/RUN-*.md` (stages, tasks, auto-decisions
 | `testing-strategy` | when to use TDD, tests from the specification and contracts, test agent isolation, when to use e2e |
 | `code-delivery` | branches, commits, PRs, code review, Definition of Done |
 | `brainstorming`, `prd-authoring`, `tech-stack-analysis`, `project-docs`, `codebase-analysis`, `database-design` | discovery phase |
-| `spec-authoring`, `task-breakdown` | specification and decomposition |
+| `spec-authoring`, `task-breakdown` | specification and decomposition into tasks by business outcome (SQL and server in one task; large tasks split into increments in the plan) |
 | `implementation-review` | post-implementation code + security review loop, severity HIGH/MEDIUM/LOW, max 3 fix rounds |
 | `task-analysis`, `implementation-planning`, `tdd-implementation` | task delivery |
 | `model-routing` | tool-agnostic model selection: role → tier (`deep`/`standard`/`light`), profiles, escalation, tier → model adapter per tool |

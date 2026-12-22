@@ -169,7 +169,7 @@ def check_approved_without_open_questions(fm, sections, res: Result) -> None:
 
 def check_size_l_warning(fm, sections, res: Result) -> None:
     if fm.get("size") == "L":
-        res.warnings.append("Size L — split the task before planning")
+        res.warnings.append("Size L — keep it one business outcome; its plan must split it into increments (## Increments)")
 
 
 def check_e2e_has_e2e_tests(fm, sections, res: Result) -> None:
@@ -221,6 +221,22 @@ def check_isolation_covers_changed_files(fm, sections, res: Result) -> None:
     if missing:
         res.warnings.append("Test isolation: files to change neither denied nor allowed (deny the implementation, "
                             "allow only pure contract files): " + ", ".join(missing))
+
+
+
+def check_increments_format(fm, sections, res: Result) -> None:
+    """## Increments (optional; mandatory for size L via the cross-check): ### INC-n blocks, each with its ACs."""
+    text = sections.get(normalize_heading("Increments"))
+    if text is None:
+        return
+    blocks = re.split(r"(?m)^###\s+(?=INC-\d+)", text)[1:]
+    if not blocks:
+        res.errors.append("'## Increments' must list increments as '### INC-n: <observable result>'")
+        return
+    for block in blocks:
+        name = block.split("\n", 1)[0].strip()
+        if not re.search(r"AC-\d{3}\.\d+|BR-\d{3}|NFR-\d{3}", block):
+            res.errors.append(f"Increment '{name}' names no AC/BR/NFR")
 
 
 def check_passed_has_no_unchecked(fm, sections, res: Result) -> None:
@@ -297,6 +313,7 @@ CHECKS = {
     "passed_has_no_unchecked": check_passed_has_no_unchecked,
     "inline_analysis_present": check_inline_analysis_present,
     "isolation_covers_changed_files": check_isolation_covers_changed_files,
+    "increments_format": check_increments_format,
     "scope_not_empty": check_scope_not_empty,
     "review_findings_valid": check_review_findings_valid,
     "approved_without_blocking_findings": check_approved_without_blocking_findings,
@@ -308,7 +325,13 @@ CHECKS = {
 # --------------------------------------------------------------------------- cross-document checks
 
 def cross_check(docs: list[tuple[Result, dict, dict]]) -> None:
-    """Checks that need several documents (directory mode): data model coverage of specs."""
+    """Checks that need several documents (directory mode): data model coverage of specs,
+    increments in the plan of a size L task."""
+    sizes = {res.path.parent: fm.get("size") for res, fm, _ in docs if res.doc_type == "task"}
+    for res, fm, sections in docs:
+        if res.doc_type == "plan" and sizes.get(res.path.parent) == "L" \
+                and normalize_heading("Increments") not in sections:
+            res.errors.append("The task is size L — the plan must split it into increments (## Increments with ### INC-n)")
     covered = set()
     plans = []
     for res, fm, _ in docs:

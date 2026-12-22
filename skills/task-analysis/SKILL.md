@@ -19,7 +19,7 @@ Goal: remove uncertainty **before** planning. The analysis does not design the s
 8. **Recommendation**:
    - `go` — ready for the plan,
    - `go-with-conditions` — can be planned under the stated assumptions,
-   - `split` — too large/incoherent; propose a split (new TASKs with ACs),
+   - `split` — the task mixes **independent business outcomes**; propose new TASKs, each one outcome with all its layers. A task that is only large stays whole (`go`, note "size L — increments in the plan"); never propose a split by layer,
    - `blocked` — blocking questions; set `status: blocked` in task.md.
 9. **Save**: `docs/tasks/TASK-NNN-<slug>/analysis.md` according to the [analysis](${CLAUDE_PLUGIN_ROOT}/skills/delivery-process/references/schemas/analysis.md) schema; validate; `task.md` → `status: analyzed` (or `blocked`).
 
