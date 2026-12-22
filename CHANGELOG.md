@@ -2,6 +2,18 @@
 
 All notable changes to the bykai plugin. Versions follow SemVer; before 1.0 a backward-incompatible change to the document schemas bumps the minor version.
 
+## 0.11.0
+
+### Added — orchestrator automation (`bykai_tool.py`)
+- `deliver TASK-NNN --summary … [--run RUN-…] [--status done|review]` — closes a task after a passed DoD in one step: task status, implementation notes `final` (template placeholders removed, empty sections "None"), status in `docs/tasks/README.md`, the run report's Tasks row and Stage log row; validates the documents, refuses without `dod-report.md` `result: passed` or with CRLF in changed files, and prints the files to commit.
+- `resolve-finding <notes> --text-match … --by <commit>` — moves an entry from "Unresolved findings" to "Decisions" with the fix commit.
+- `full-run [--side NAME|all] [--notes …]` — runs the full-run chain from the configuration (`test_commands.full_<side>`, default `test_command` + lint + typecheck), logs to `.bykai/runs/`, applies the machine-load rule (timeouts only in files the task did not change → `test_commands.rerun`, both results recorded) and records the run.
+- `lf-check [--staged] [--fix]` — byte-level CRLF check of changed or staged files, respecting `.gitattributes`; run before every commit and by `deliver`.
+- `plan-drift TASK-NNN [--since REF]` — compares a prepared plan's "Files to change", Contracts symbols and Test setup paths with the changes since its `base_commit` (new optional plan field); the pipeline runs it before approving a prefetched plan.
+
+### Changed
+- A delivered task ends `done` (`review` only while a PR awaits merge).
+
 ## 0.10.0
 
 ### Changed (breaking for existing plans)

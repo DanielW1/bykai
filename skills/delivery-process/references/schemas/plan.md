@@ -7,6 +7,7 @@ tdd: required            # required | recommended | not-applicable
 tdd_rationale: <why TDD is / is not justified>
 e2e: not-required        # required | not-required
 analysis: separate       # separate (analysis.md) | inline (## Analysis below — small, low-risk tasks only)
+base_commit: <sha>       # optional: HEAD when the plan was written (prefetched/provisional plans; used by plan-drift)
 ---
 
 # Implementation plan TASK-001

@@ -14,9 +14,16 @@ Usage (run from the project root):
     bykai_tool.py test-run record --result passed|failed --command CMD [--summary TEXT] [--notes FILE] [--note TEXT]
     bykai_tool.py test-run check [--doc-glob GLOB ...]
     bykai_tool.py context-pack TASK-NNN [--for red|full] [--docs DIR] [--out FILE]
+    bykai_tool.py deliver TASK-NNN --summary TEXT [--run RUN-ID|FILE] [--status done|review] [--docs DIR]
+    bykai_tool.py resolve-finding <implementation-notes.md> --text-match TEXT --by COMMIT [--note TEXT]
+    bykai_tool.py full-run [--side NAME[,NAME]|all] [--notes FILE] [--base REF]
+    bykai_tool.py lf-check [--staged] [--fix] [PATH ...]
+    bykai_tool.py plan-drift TASK-NNN [--since REF] [--docs DIR]
 
-Exit codes: 0 — success (for `test-run check`: the last full run can be reused),
-1 — operation not possible (for `test-run check`: a new full run is needed), 2 — usage error.
+Exit codes: 0 — success (`test-run check`: the last full run can be reused; `full-run`: passed;
+`lf-check`: no CRLF left; `plan-drift`: no drift), 1 — operation not possible or a negative result
+(`test-run check`: a new full run is needed; `full-run`: failed; `lf-check`: CRLF found; `plan-drift`:
+drift found), 2 — usage error.
 Standard library only.
 """
 from __future__ import annotations
@@ -31,10 +38,12 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from validate_docs import extract_sections, normalize_heading, split_frontmatter  # noqa: E402
+from validate_docs import (DEFAULT_SCHEMAS, extract_sections, normalize_heading,  # noqa: E402
+                           split_frontmatter, validate_text)
 
 ISOLATION = Path(".bykai") / "test-isolation.json"
 LAST_RUN = Path(".bykai") / "last-full-run.json"
+RUN_LOGS = Path(".bykai") / "runs"
 DEFAULT_DOC_GLOBS = ["docs/**", "*.md", "**/*.md", "*.rst", "**/*.rst", "LICENSE*", ".bykai/**"]
 
 
@@ -228,24 +237,29 @@ def is_doc(path: str, globs: list[str]) -> bool:
     return any(fnmatch.fnmatch(path, g) for g in globs)
 
 
-def cmd_test_run_record(args) -> int:
-    root = Path(args.root)
+def record_full_run(root: Path, result: str, command: str, summary: str = "", notes: str | None = None,
+                    note: str = "", doc_globs: list[str] | None = None) -> tuple[str, bool]:
     sha = git(root, "rev-parse", "HEAD").strip()
-    dirty = [p for p in changed_paths(root, None) if not is_doc(p, args.doc_glob or DEFAULT_DOC_GLOBS)]
-    record = {"sha": sha, "result": args.result, "command": args.command, "summary": args.summary or "",
+    dirty = [p for p in changed_paths(root, None) if not is_doc(p, doc_globs or DEFAULT_DOC_GLOBS)]
+    record = {"sha": sha, "result": result, "command": command, "summary": summary,
               "code_dirty": bool(dirty), "at": dt.datetime.now().isoformat(timespec="seconds")}
     write_doc(root / LAST_RUN, json.dumps(record, indent=2).split("\n") + [""])
-    if args.notes:
-        path = Path(args.notes)
+    if notes:
+        path = Path(notes)
         lines, eol = read_doc(path)
-        note = args.note or ""
         if dirty:
             note = (note + "; " if note else "") + "uncommitted code changes — not reusable"
         lines = append_table_row(lines, "Test runs", {
             "date": record["at"].replace("T", " ")[:16], "commit": sha[:12], "scope": "full",
-            "command": args.command, "result": args.result + (f" ({args.summary})" if args.summary else ""),
+            "command": command, "result": result + (f" ({summary})" if summary else ""),
             "notes": note}, ["Date", "Commit", "Scope", "Command", "Result", "Notes"])
         write_doc(path, lines, eol)
+    return sha, bool(dirty)
+
+
+def cmd_test_run_record(args) -> int:
+    sha, dirty = record_full_run(Path(args.root), args.result, args.command, args.summary or "",
+                                 args.notes, args.note or "", args.doc_glob)
     print(f"full run recorded: {args.result} at {sha[:12]}" + (" (uncommitted code changes)" if dirty else ""))
     return 0
 
@@ -392,6 +406,484 @@ def cmd_context_pack(args) -> int:
     return 0
 
 
+# --------------------------------------------------------------------------- section helpers
+
+PLACEHOLDER = re.compile(r"^\s*<[^>]*>\s*$")
+NONE_LINE = re.compile(r"^\s*(?:-\s*)?none\.?\s*$", re.I)
+
+
+def section_body(lines: list[str], name: str) -> tuple[int, int]:
+    """(first body line, end) of an H2 section."""
+    start = h2_index(lines, name)
+    return start + 1, section_end(lines, start)
+
+
+def set_section(lines: list[str], name: str, body: list[str]) -> list[str]:
+    first, end = section_body(lines, name)
+    return lines[:first] + [""] + body + [""] + lines[end:]
+
+
+def content_lines(lines: list[str], name: str) -> list[str]:
+    """Meaningful lines of a section: no blanks, template placeholders or a lone 'None'."""
+    first, end = section_body(lines, name)
+    return [ln for ln in lines[first:end] if ln.strip() and not PLACEHOLDER.match(ln) and not NONE_LINE.match(ln)]
+
+
+def set_frontmatter(lines: list[str], key: str, value: str) -> None:
+    _, end = frontmatter_bounds(lines)
+    for i in range(1, end):
+        m = re.match(rf"^({re.escape(key)}\s*:\s*)([^#]*?)(\s*#.*)?$", lines[i])
+        if m:
+            lines[i] = f"{m.group(1)}{value}" + (f"   {m.group(3).strip()}" if m.group(3) else "")
+            return
+    lines.insert(end, f"{key}: {value}")
+
+
+def frontmatter_of(path: Path) -> dict:
+    return split_frontmatter(path.read_text(encoding="utf-8"))[0] or {}
+
+
+def tidy_sections(lines: list[str]) -> list[str]:
+    """Removes template placeholders; an emptied section gets 'None'. Tables keep their header."""
+    heads = [j for j, ln in enumerate(lines) if re.match(r"^##\s", ln)]
+    if not heads:
+        return lines
+    out = lines[:heads[0]]
+    for k, h in enumerate(heads):
+        end = heads[k + 1] if k + 1 < len(heads) else len(lines)
+        body = [ln for ln in lines[h + 1:end] if not PLACEHOLDER.match(ln)]
+        rows = [ln for ln in body if ln.lstrip().startswith("|")]
+        meaningful = [ln for ln in body if ln.strip() and not ln.lstrip().startswith("|")]
+        has_rows = len(rows) > 2
+        if not meaningful and not has_rows:
+            body = ["", "None", ""]
+        elif rows and not has_rows:  # empty table next to real text: drop the empty table
+            body = [ln for ln in body if not ln.lstrip().startswith("|")]
+        if has_rows:
+            body = [ln for ln in body if not NONE_LINE.match(ln)]
+        while len(body) > 1 and not body[-1].strip() and not body[-2].strip():
+            body.pop()
+        out += [lines[h]] + body
+    return out
+
+
+def validate_or_raise(path: Path, text: str, schemas: dict) -> None:
+    res = validate_text(text, path, schemas, require_type=False)
+    if res is not None and res.errors:
+        raise ToolError(f"{path}: invalid after the edit — " + "; ".join(res.errors))
+
+
+def upsert_row(lines: list[str], section_name: str, key: str, values: dict[str, str],
+               default_header: list[str]) -> list[str]:
+    """Updates the cells of the row whose first cell is `key`, or appends a new row."""
+    start = h2_index(lines, section_name)
+    end = section_end(lines, start)
+    for i in range(start + 1, end):
+        if lines[i].lstrip().startswith("|"):
+            header = split_row(lines[i])
+            for j in range(i + 2, end):
+                if not lines[j].lstrip().startswith("|"):
+                    break
+                row = split_row(lines[j])
+                if row and row[0].strip("`[]") == key or (row and row[0].startswith(f"[{key}]")):
+                    cells = row + [""] * (len(header) - len(row))
+                    for c, h in enumerate(header):
+                        if h.lower() in values and values[h.lower()] != "":
+                            cells[c] = cell(values[h.lower()])
+                    lines[j] = "| " + " | ".join(cells[:len(header)]) + " |"
+                    return lines
+            break
+    return append_table_row(lines, section_name, values, default_header)
+
+
+# --------------------------------------------------------------------------- deliver
+
+def resolve_run_report(root: Path, docs: Path, run: str) -> Path:
+    p = Path(run)
+    if p.suffix == ".md":
+        return p if p.is_absolute() else root / p
+    return find_one(f"runs/{run}*.md", docs)
+
+
+def review_cell(task_dir: Path, kind: str) -> str:
+    path = task_dir / f"review-{kind}.md"
+    if not path.exists():
+        return "n/a"
+    fm = frontmatter_of(path)
+    return f"{fm.get('verdict', '?')} (r{fm.get('round', '?')})"
+
+
+def cmd_deliver(args) -> int:
+    root = Path(args.root)
+    docs = root / args.docs
+    task_md = find_one(f"tasks/{args.task}-*/task.md", docs)
+    task_dir = task_md.parent
+    dod = task_dir / "dod-report.md"
+    if not dod.exists() or frontmatter_of(dod).get("result") != "passed":
+        raise ToolError(f"{dod.relative_to(root)}: missing or result is not 'passed' — the task cannot be delivered")
+    crlf = [p for p in candidate_paths(root, staged=False) if has_crlf(root / p)]
+    if crlf:
+        raise ToolError("CRLF line endings in changed files: " + ", ".join(crlf) + " — run `lf-check --fix` first")
+    schemas = json.loads(DEFAULT_SCHEMAS.read_text(encoding="utf-8"))
+    task_fm = frontmatter_of(task_md)
+    edits: dict[Path, tuple[list[str], str]] = {}
+
+    lines, eol = read_doc(task_md)
+    set_frontmatter(lines, "status", args.status)
+    edits[task_md] = (lines, eol)
+
+    notes = task_dir / "implementation-notes.md"
+    if not notes.exists():
+        raise ToolError(f"{notes.relative_to(root)} does not exist")
+    lines, eol = read_doc(notes)
+    set_frontmatter(lines, "status", "final")
+    if not content_lines(lines, "Summary"):
+        lines = set_section(lines, "Summary", [args.summary])
+    unresolved = content_lines(lines, "Unresolved findings")
+    open_left = [ln for ln in unresolved if not re.search(r"\baccepted\b|\bresolved\b", ln, re.I)]
+    lines = tidy_sections(lines)
+    edits[notes] = (lines, eol)
+
+    index = docs / "tasks" / "README.md"
+    if index.exists():
+        lines, eol = read_doc(index)
+        found = False
+        for i, ln in enumerate(lines):
+            if ln.lstrip().startswith("|"):
+                row = split_row(ln)
+                if row and re.search(rf"\b{re.escape(args.task)}\b", row[0]):
+                    header_i = i
+                    while header_i > 0 and lines[header_i - 1].lstrip().startswith("|"):
+                        header_i -= 1
+                    header = [h.lower() for h in split_row(lines[header_i])]
+                    if "status" in header:
+                        cells = row + [""] * (len(header) - len(row))
+                        cells[header.index("status")] = args.status
+                        lines[i] = "| " + " | ".join(cells[:len(header)]) + " |"
+                        found = True
+        if not found:
+            print(f"warning: {index.relative_to(root)} has no row with a Status column for {args.task}")
+        else:
+            edits[index] = (lines, eol)
+
+    if args.run:
+        report = resolve_run_report(root, docs, args.run)
+        lines, eol = read_doc(report)
+        lines = upsert_row(lines, "Tasks", args.task, {
+            "task": args.task, "title": str(task_fm.get("title", "")), "status": args.status,
+            "review (code / security)": f"{review_cell(task_dir, 'code')} / {review_cell(task_dir, 'security')}",
+            "dod": "passed", "notes": args.summary},
+            ["Task", "Title", "Status", "Review (code / security)", "DoD", "Notes"])
+        start = h2_index(lines, "Stage log")
+        end = section_end(lines, start)
+        nums = [int(r[0]) for r in (split_row(ln) for ln in lines[start:end] if ln.lstrip().startswith("|"))
+                if r and r[0].isdigit()]
+        lines = append_table_row(lines, "Stage log", {
+            "#": str(max(nums, default=0) + 1), "time": dt.datetime.now().strftime("%H:%M"),
+            "stage": "delivery", "target": args.task, "result": args.status, "notes": args.summary},
+            ["#", "Time", "Stage", "Target", "Model (tier)", "Result", "Notes"])
+        edits[report] = (lines, eol)
+
+    for path, (lines, _) in edits.items():
+        validate_or_raise(path, "\n".join(lines), schemas)
+    for path, (lines, eol) in edits.items():
+        write_doc(path, lines, eol)
+
+    to_commit = sorted({str(p.relative_to(root)).replace("\\", "/") for p in edits}
+                       | {p for p in changed_paths(root, None)
+                          if p.startswith(str(task_dir.relative_to(root)).replace("\\", "/") + "/")})
+    print(f"{args.task} delivered: task {args.status}, implementation notes final"
+          + (f", run report {Path(args.run).name if args.run.endswith('.md') else args.run}" if args.run else ""))
+    if open_left:
+        print("warning: 'Unresolved findings' lists entries not marked accepted/resolved — report them to the human:")
+        for ln in open_left:
+            print(f"  {ln.strip()}")
+    print("files to commit:")
+    for p in to_commit:
+        print(f"  {p}")
+    return 0
+
+
+# --------------------------------------------------------------------------- resolve-finding
+
+def section_entries(lines: list[str], name: str) -> list[tuple[int, int]]:
+    """Entries of a section as (start, end) line ranges: table rows or list items with continuations."""
+    first, end = section_body(lines, name)
+    entries, i = [], first
+    while i < end:
+        ln = lines[i]
+        if ln.lstrip().startswith("|"):
+            if i + 1 < end and re.match(r"^\s*\|[\s:|-]+\|\s*$", lines[i + 1]):
+                i += 2
+                continue
+            if not re.match(r"^\s*\|[\s:|-]+\|\s*$", ln):
+                entries.append((i, i + 1))
+            i += 1
+        elif re.match(r"^\s*(?:[-*+]|\d+\.)\s+\S", ln) and not NONE_LINE.match(ln):
+            j = i + 1
+            while j < end and lines[j].strip() and not re.match(r"^\s*(?:[-*+]|\d+\.)\s+\S", lines[j]) \
+                    and lines[j].startswith((" ", "\t")):
+                j += 1
+            entries.append((i, j))
+            i = j
+        elif ln.strip() and not PLACEHOLDER.match(ln) and not NONE_LINE.match(ln):
+            entries.append((i, i + 1))
+            i += 1
+        else:
+            i += 1
+    return entries
+
+
+def entry_text(lines: list[str], rng: tuple[int, int]) -> str:
+    block = lines[rng[0]:rng[1]]
+    if block[0].lstrip().startswith("|"):
+        return " — ".join(c for c in split_row(block[0]) if c)
+    text = " ".join(ln.strip() for ln in block)
+    return re.sub(r"^(?:[-*+]|\d+\.)\s+", "", text)
+
+
+def cmd_resolve_finding(args) -> int:
+    root = Path(args.root)
+    path = Path(args.notes)
+    lines, eol = read_doc(path)
+    needle = args.text_match.lower()
+    matches = [r for r in section_entries(lines, "Unresolved findings")
+               if needle in "\n".join(lines[r[0]:r[1]]).lower()]
+    if not matches:
+        raise ToolError(f"no entry in 'Unresolved findings' matches '{args.text_match}'")
+    if len(matches) > 1:
+        shown = "; ".join(entry_text(lines, r)[:80] for r in matches)
+        raise ToolError(f"'{args.text_match}' matches {len(matches)} entries — be more specific: {shown}")
+    try:
+        sha = git(root, "rev-parse", "--short=12", "--verify", f"{args.by}^{{commit}}").strip()
+    except ToolError:
+        raise ToolError(f"'{args.by}' is not a commit in {root}")
+    rng = matches[0]
+    text = entry_text(lines, rng)
+    del lines[rng[0]:rng[1]]
+    if not section_entries(lines, "Unresolved findings"):
+        lines = set_section(lines, "Unresolved findings", ["None"])
+    decision = f"- Resolved finding: {text} — fixed in `{sha}`" + (f" ({args.note})" if args.note else "") + "."
+    keep = content_lines(lines, "Decisions")
+    lines = set_section(lines, "Decisions", keep + [decision])
+    write_doc(path, lines, eol)
+    print(f"{path}: moved to Decisions (fixed in {sha}): {text[:100]}")
+    return 0
+
+
+# --------------------------------------------------------------------------- configuration and full-run
+
+def read_config(root: Path) -> dict[str, str]:
+    """The `## bykai configuration` section of AGENTS.md as key → value (`key: value` list, `-` optional)."""
+    path = root / "AGENTS.md"
+    if not path.exists():
+        return {}
+    body = split_frontmatter(path.read_text(encoding="utf-8"))[1]
+    text = extract_sections(body).get(normalize_heading("bykai configuration"), "")
+    cfg = {}
+    for line in text.splitlines():
+        m = re.match(r"^\s*(?:[-*]\s+)?`?([A-Za-z_][\w.]*)`?\s*:\s*(.+?)\s*$", line)
+        if m and not m.group(2).startswith("<"):
+            value = re.sub(r"\s+#.*$", "", m.group(2)).strip().strip("`")
+            cfg[m.group(1)] = value
+    return cfg
+
+
+def full_run_sides(cfg: dict[str, str]) -> dict[str, list[str]]:
+    sides = {k[len("test_commands.full_"):]: v for k, v in cfg.items() if k.startswith("test_commands.full_")}
+    if not sides:
+        chain = [cfg[k] for k in ("test_command", "lint_command", "typecheck_command") if cfg.get(k)]
+        if chain:
+            sides = {"app": " && ".join(chain)}
+    return {name: [c.strip() for c in re.split(r"\s+&&\s+", value) if c.strip()] for name, value in sides.items()}
+
+
+FAIL_FILE = [re.compile(r"^\s*(?:FAIL|✗|×)\s+(\S+\.\w+)", re.M),
+             re.compile(r"^FAILED\s+(\S+?\.\w+)::", re.M),
+             re.compile(r"^\s*not ok \d+ - (\S+\.\w+)", re.M)]
+TIMEOUT = re.compile(r"timed?[ -]?out|timeout", re.I)
+
+
+def failing_files(output: str) -> list[str]:
+    found = []
+    for rx in FAIL_FILE:
+        for f in rx.findall(output):
+            f = f.split("::")[0].split(">")[0].strip()
+            if f not in found:
+                found.append(f)
+    return found
+
+
+def default_base(root: Path) -> str | None:
+    for ref in ("origin/main", "main", "origin/master", "master"):
+        try:
+            return git(root, "merge-base", "HEAD", ref).strip()
+        except ToolError:
+            continue
+    return None
+
+
+def run_step(root: Path, command: str, log: Path) -> tuple[int, str]:
+    proc = subprocess.run(command, cwd=root, shell=True, capture_output=True, text=True, errors="replace")
+    output = proc.stdout + proc.stderr
+    log.parent.mkdir(parents=True, exist_ok=True)
+    log.write_text(f"$ {command}\n{output}", encoding="utf-8")
+    return proc.returncode, output
+
+
+def cmd_full_run(args) -> int:
+    root = Path(args.root)
+    cfg = read_config(root)
+    sides = full_run_sides(cfg)
+    if not sides:
+        raise ToolError("no full-run commands: set test_commands.full_<side> (or test_command) in "
+                        "the '## bykai configuration' section of AGENTS.md")
+    wanted = list(sides) if args.side in ("all", "both") else [s.strip() for s in args.side.split(",")]
+    unknown = [s for s in wanted if s not in sides]
+    if unknown:
+        raise ToolError(f"unknown side(s) {', '.join(unknown)}; configured: {', '.join(sides)}")
+    base = args.base or default_base(root)
+    changed = set(git(root, "diff", "--name-only", base, "HEAD").split()) if base else set()
+    rerun_cmd = cfg.get("test_commands.rerun")
+    stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
+    results, notes, all_ok = [], [], True
+    for side in wanted:
+        for n, command in enumerate(sides[side], 1):
+            log = root / RUN_LOGS / f"full-{stamp}-{side}-{n}.log"
+            code, output = run_step(root, command, log)
+            status = "passed" if code == 0 else "failed"
+            if code != 0:
+                files = failing_files(output)
+                timeout_only = bool(files) and bool(TIMEOUT.search(output)) and not (set(files) & changed)
+                if timeout_only and rerun_cmd:
+                    rlog = root / RUN_LOGS / f"full-{stamp}-{side}-{n}-rerun.log"
+                    rcode, _ = run_step(root, rerun_cmd.replace("{files}", " ".join(files)), rlog)
+                    notes.append(f"timeout rerun ({side}): {', '.join(files)} — "
+                                 f"{'passed' if rcode == 0 else 'failed again'} with `{rerun_cmd}`")
+                    status = "passed after timeout rerun" if rcode == 0 else "failed (timeout rerun failed)"
+                elif timeout_only:
+                    notes.append(f"timeouts only in unchanged files ({side}): {', '.join(files)} — "
+                                 "set test_commands.rerun to rerun them sequentially")
+                elif files:
+                    notes.append(f"failing ({side}): {', '.join(files[:10])}")
+            ok = status.startswith("passed")
+            all_ok &= ok
+            results.append(f"{side}#{n} {status}")
+            print(f"[{status}] {side}: {command}  (log: {log.relative_to(root)})")
+    result = "passed" if all_ok else "failed"
+    command = " ; ".join(c for s in wanted for c in sides[s])
+    sha, dirty = record_full_run(root, result, command, ", ".join(results), args.notes, "; ".join(notes))
+    for note in notes:
+        print(f"note: {note}")
+    print(f"full run {result} at {sha[:12]}" + (" (uncommitted code changes — not reusable)" if dirty else "")
+          + (" — recorded in " + args.notes if args.notes else ""))
+    return 0 if all_ok else 1
+
+
+# --------------------------------------------------------------------------- lf-check
+
+def candidate_paths(root: Path, staged: bool) -> list[str]:
+    if staged:
+        out = git(root, "diff", "--cached", "--name-only", "--diff-filter=ACMR")
+        return [p for p in out.splitlines() if p]
+    return [p for p in changed_paths(root, None) if (root / p).is_file()]
+
+
+def crlf_expected(root: Path, path: str) -> bool:
+    try:
+        out = git(root, "check-attr", "eol", "text", "--", path)
+    except ToolError:
+        return False
+    return "eol: crlf" in out or "text: unset" in out
+
+
+def has_crlf(path: Path) -> bool:
+    try:
+        data = path.read_bytes()
+    except OSError:
+        return False
+    return b"\0" not in data[:8192] and b"\r\n" in data
+
+
+def cmd_lf_check(args) -> int:
+    root = Path(args.root)
+    paths = args.paths or candidate_paths(root, args.staged)
+    bad = [p for p in paths if has_crlf(root / p) and not crlf_expected(root, p)]
+    if not bad:
+        print(f"lf-check: {len(paths)} file(s), no CRLF")
+        return 0
+    if not args.fix:
+        print("lf-check: CRLF line endings in: " + ", ".join(bad) + " (run with --fix)")
+        return 1
+    for p in bad:
+        f = root / p
+        f.write_bytes(f.read_bytes().replace(b"\r\n", b"\n"))
+    if args.staged:
+        git(root, "add", "--", *bad)
+    print("lf-check: converted to LF: " + ", ".join(bad) + (" (re-staged)" if args.staged else ""))
+    return 0
+
+
+# --------------------------------------------------------------------------- plan-drift
+
+SYMBOL_RE = re.compile(r"\b(?:interface|type|class|enum|function|def|struct|trait|record)\s+([A-Za-z_]\w*)"
+                       r"|^\s*(?:export\s+)?(?:async\s+)?([A-Za-z_]\w*)\s*\(", re.M)
+PATH_RE = re.compile(r"`([\w./-]+/[\w.-]+\.\w+|[\w-]+\.(?:ts|tsx|js|py|go|rs|java|kt|cs|rb|php|sql|yaml|yml|json))`")
+
+
+def cmd_plan_drift(args) -> int:
+    root = Path(args.root)
+    docs = root / args.docs
+    plan = find_one(f"tasks/{args.task}-*/plan.md", docs)
+    rel_plan = str(plan.relative_to(root)).replace("\\", "/")
+    fm, body = split_frontmatter(plan.read_text(encoding="utf-8"))
+    since = args.since or (fm or {}).get("base_commit")
+    if not since:
+        added = git(root, "log", "--diff-filter=A", "--format=%H", "--", rel_plan).split()
+        since = added[-1] if added else None
+    if not since:
+        raise ToolError("no baseline: the plan is not committed and has no 'base_commit' — pass --since")
+    since_sha = git(root, "rev-parse", "--verify", f"{since}^{{commit}}").strip()
+    changed = [p for p in git(root, "diff", "--name-only", since_sha, "HEAD").splitlines() if p]
+    sections = extract_sections(body)
+    findings = []
+
+    for line in sections.get(normalize_heading("Files to change"), "").splitlines():
+        cells = split_row(line) if line.lstrip().startswith("|") else []
+        if len(cells) < 2 or re.match(r"^:?-{3,}", cells[0]) or cells[0].lower() == "file":
+            continue
+        path, change = cells[0].strip("`"), cells[1].lower()
+        exists = (root / path).exists()
+        if path in changed:
+            findings.append(f"{path}: changed since {since_sha[:12]} — re-check the planned change ({cells[1]})")
+        elif change.startswith("new") and exists:
+            findings.append(f"{path}: planned as new but already exists")
+        elif not change.startswith("new") and not exists:
+            findings.append(f"{path}: planned as a change but does not exist")
+
+    contracts = sections.get(normalize_heading("Contracts"), "")
+    diff = git(root, "diff", "-U0", since_sha, "HEAD") if changed else ""
+    diff_lines = [ln for ln in diff.splitlines() if ln[:1] in "+-" and not ln.startswith(("+++", "---"))]
+    symbols = sorted({a or b for a, b in SYMBOL_RE.findall(contracts)} - {"if", "for", "while", "return"})
+    for sym in symbols:
+        if any(re.search(rf"\b{re.escape(sym)}\b", ln) for ln in diff_lines):
+            findings.append(f"contract symbol `{sym}` appears in changes since {since_sha[:12]}")
+    for path in sorted(set(PATH_RE.findall(contracts))):
+        if path in changed:
+            findings.append(f"{path} (Contracts / Test setup): changed since {since_sha[:12]}")
+        elif "/" in path and not (root / path).exists() and not re.search(
+                rf"{re.escape(path)}[^\n]*\b(new|added in the skeleton)", contracts, re.I):
+            findings.append(f"{path} (Contracts / Test setup): does not exist")
+
+    if not findings:
+        print(f"plan-drift {args.task}: none since {since_sha[:12]} ({len(changed)} file(s) changed in between)")
+        return 0
+    print(f"plan-drift {args.task}: {len(findings)} item(s) since {since_sha[:12]} — refresh the plan before approval:")
+    for f in findings:
+        print(f"  - {f}")
+    return 1
+
+
 # --------------------------------------------------------------------------- CLI
 
 def build_parser() -> argparse.ArgumentParser:
@@ -424,6 +916,23 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("context-pack"); s.add_argument("task")
     s.add_argument("--for", dest="purpose", choices=["red", "full"], default="full")
     s.add_argument("--docs", default="docs"); s.add_argument("--out"); s.set_defaults(fn=cmd_context_pack)
+
+    s = sub.add_parser("deliver", help="close a task after a passed DoD")
+    s.add_argument("task"); s.add_argument("--summary", required=True); s.add_argument("--run")
+    s.add_argument("--status", choices=["done", "review"], default="done"); s.add_argument("--docs", default="docs")
+    s.set_defaults(fn=cmd_deliver)
+    s = sub.add_parser("resolve-finding", help="move an unresolved finding to Decisions with its fix commit")
+    s.add_argument("notes"); s.add_argument("--text-match", required=True); s.add_argument("--by", required=True)
+    s.add_argument("--note"); s.set_defaults(fn=cmd_resolve_finding)
+    s = sub.add_parser("full-run", help="run the configured full-run commands and record the result")
+    s.add_argument("--side", default="all"); s.add_argument("--notes"); s.add_argument("--base")
+    s.set_defaults(fn=cmd_full_run)
+    s = sub.add_parser("lf-check", help="find (and fix) CRLF line endings in changed files")
+    s.add_argument("paths", nargs="*"); s.add_argument("--staged", action="store_true")
+    s.add_argument("--fix", action="store_true"); s.set_defaults(fn=cmd_lf_check)
+    s = sub.add_parser("plan-drift", help="compare a prepared plan with the changes since it was written")
+    s.add_argument("task"); s.add_argument("--since"); s.add_argument("--docs", default="docs")
+    s.set_defaults(fn=cmd_plan_drift)
     return p
 
 

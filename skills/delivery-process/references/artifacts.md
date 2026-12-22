@@ -86,6 +86,8 @@ model_overrides: <none>     # e.g. implementer=deep, docs-writer=standard
 test_command: <from AGENTS.md> # full suite, e.g. npm test / pytest
 test_commands.targeted: <derived> # selected files; {files} = paths, e.g. npx vitest run {files} / pytest {files}
 test_commands.perf: <none>  # timing tests, run sequentially, e.g. npx vitest run --project perf --no-file-parallelism
+test_commands.full_<side>: <none> # full-run chain of one side, steps joined with &&, e.g. full_app: npm test && npm run lint && npx tsc --noEmit
+test_commands.rerun: <none> # machine-load rerun of timed-out unchanged files, {files} = paths, e.g. npx vitest run --maxWorkers=1 {files}
 e2e_command: <from AGENTS.md>  # e.g. npx playwright test
 lint_command: <from AGENTS.md>
 typecheck_command: <from AGENTS.md>
@@ -101,5 +103,5 @@ Headings, frontmatter, identifiers, code and commit messages are always in Engli
 - `autonomy: low` — the agent asks for approval after every artifact and before every commit.
 - `autonomy: normal` — human approval at the gates (PRD, SPEC, plan).
 - `autonomy: high` — the agent may approve the plan of a size S task by itself and open a PR; SPEC and PRD are always approved by a human.
-- `test_command` / `test_commands.targeted` / `test_commands.perf` — the test run policy (`${CLAUDE_PLUGIN_ROOT}/skills/testing-strategy/references/test-run-policy.md`, `${CLAUDE_PLUGIN_ROOT}/skills/testing-strategy/references/timing-tests.md`): targeted runs while working, the full suite once per task after the review loop; timing tests in their own sequential run.
+- `test_command` / `test_commands.targeted` / `test_commands.perf` — the test run policy (`${CLAUDE_PLUGIN_ROOT}/skills/testing-strategy/references/test-run-policy.md`, `${CLAUDE_PLUGIN_ROOT}/skills/testing-strategy/references/timing-tests.md`): targeted runs while working, the full suite once per task after the review loop; timing tests in their own sequential run. `test_commands.full_<side>` (e.g. `full_app`, `full_sql`) defines what `bykai_tool.py full-run --side <side>|all` runs; without them it runs `test_command`, `lint_command` and `typecheck_command`.
 - `run_mode` — default `--mode` of `/bykai:deliver`, `/bykai:deliver-spec`, `/bykai:deliver-requirements`. `auto` as a default is allowed but discouraged; an explicit `--mode auto` on the command line is the usual way to run without the human.

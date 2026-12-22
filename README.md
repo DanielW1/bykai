@@ -128,6 +128,8 @@ bykai reads its settings from a `## bykai configuration` section in the **projec
 - test_command: npm test
 - test_commands.targeted: npx vitest run {files}
 - test_commands.perf: npx vitest run --project perf --no-file-parallelism
+- test_commands.full_app: npm test && npm run lint && npx tsc --noEmit
+- test_commands.rerun: npx vitest run --maxWorkers=1 {files}
 - e2e_command: npx playwright test
 - lint_command: npm run lint
 - typecheck_command: npx tsc --noEmit
@@ -148,6 +150,8 @@ bykai reads its settings from a `## bykai configuration` section in the **projec
 | `test_command`, `e2e_command`, `lint_command`, `typecheck_command` | from AGENTS.md | commands used by the agents and the DoD (`test_command` = the full suite) |
 | `test_commands.targeted` | derived from `test_command` | runs selected test files (`{files}` = paths); used while working instead of the full suite |
 | `test_commands.perf` | none | timing tests for NFRs, run sequentially in their own run |
+| `test_commands.full_<side>` | `test_command` + lint + typecheck | the full-run chain of one side (`full_app`, `full_sql`, …) for `bykai_tool.py full-run` |
+| `test_commands.rerun` | none | rerun of timed-out unchanged test files with fewer workers (`{files}` = paths) |
 | `coverage_threshold` | `80` | % line coverage required for changed domain code |
 | `communication_language` | `pl` | language for talking to the human |
 | `document_language` | `en` | language of document prose (headings, IDs and code are always English) |
@@ -204,6 +208,11 @@ python3 skills/delivery-process/scripts/validate_docs.py docs/ [--strict]
 | `run-log <run-report.md> --stage … --target … --result …` | numbered Stage log row |
 | `test-run record --result … --command … [--notes …]` / `test-run check` | full-run evidence with the commit SHA; exit 0 = reusable (only docs changed) |
 | `context-pack TASK-NNN [--for red\|full]` | per-task pack: ACs/BRs/NFRs, relevant db-plan part, plan contracts |
+| `deliver TASK-NNN --summary … [--run RUN-…] [--status done\|review]` | closes a task after a passed DoD: task status, final notes (placeholders removed), task index, run report rows; validates and prints the files to commit |
+| `resolve-finding <notes> --text-match … --by <commit>` | moves an unresolved finding to Decisions with the fix commit |
+| `full-run [--side NAME\|all] [--notes …]` | runs `test_commands.full_<side>`, logs to `.bykai/runs/`, reruns timeouts in unchanged files (`test_commands.rerun`), records the run |
+| `lf-check [--staged] [--fix] [PATH …]` | finds and fixes CRLF in changed or staged files (respects `.gitattributes`) |
+| `plan-drift TASK-NNN [--since REF]` | compares a prepared plan's files, contract symbols and Test setup paths with the changes since `base_commit`; exit 1 = drift |
 
 ## Plugin development
 
