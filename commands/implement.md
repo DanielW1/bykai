@@ -6,17 +6,9 @@ disable-model-invocation: true
 
 Implement task **$ARGUMENTS**.
 
-Load the `bykai:tdd-implementation` skill and execute it step by step as the orchestrator, delegating to the `contract-test-writer`, `implementer`, `e2e-test-writer`, `code-reviewer`, `security-reviewer` and `quality-gate` agents. Key rules:
+Load skill `bykai:tdd-implementation` and run it as the orchestrator from the first unfinished step (resuming: its special cases). It covers everything up to the DoD and delivery, including re-running the DoD after the human accepted findings. Stop if `plan.md` is not `approved`, unless the human explicitly agreed to implement it in this conversation. Push and PR only at the human's request or with `autonomy: high`.
 
-- Stop if `plan.md` does not have `status: approved` (unless the human explicitly agreed to implementation in this conversation).
-- For the duration of test writing, create `.bykai/test-isolation.json` from the plan's "Test isolation" section (add `"task": "$ARGUMENTS"`) and delete it when that phase ends — also when the phase ends with an error.
-- Pass the test agent only: the SPEC/AC, the plan's Contracts/Test strategy/Test isolation sections, the contract files, and the test conventions.
-- The implementer does not change tests; you resolve disputes according to the skill.
-- After implementation run the review loop (skill `bykai:implementation-review`): code review ∥ security review, HIGH and MEDIUM fixed, LOW recorded in `implementation-notes.md`, at most 3 rounds; then the DoD.
-- The task ends only with a DoD report with `result: passed` (max 3 fix iterations, then escalate).
-- Commits according to `bykai:code-delivery`; push and PR only at the human's request or with `autonomy: high`.
-
-At the end, present a summary: steps completed, tests and AC coverage, review results (rounds, ratings, fixed findings), LOW findings recorded, DoD result, deviations from the plan, out-of-scope proposals and — clearly highlighted — every unresolved HIGH/MEDIUM finding.
+End with the summary from the skill's step 7, every unresolved HIGH/MEDIUM finding clearly highlighted.
 
 Delegate to agents with the model resolved by skill `bykai:model-routing` (tier → model for the configured tool). A `--profile balanced|economy|quality|inherit` argument overrides `model_profile` for this invocation; strip it from the arguments before interpreting the rest.
 

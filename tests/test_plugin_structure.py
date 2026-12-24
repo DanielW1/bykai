@@ -128,3 +128,19 @@ class ContextBudget(unittest.TestCase):
         for name, limit in (("delivery-process", 8000), ("testing-strategy", 9000)):
             with self.subTest(skill=name):
                 self.assertLess(len((ROOT / "skills" / name / "SKILL.md").read_text(encoding="utf-8")), limit)
+
+    def test_orchestrator_skills_stay_small(self):
+        """The canonical task flow and the pipeline are read by the main thread for every task."""
+        for name, limit in (("tdd-implementation", 9000), ("delivery-pipeline", 10500)):
+            with self.subTest(skill=name):
+                self.assertLess(len((ROOT / "skills" / name / "SKILL.md").read_text(encoding="utf-8")), limit)
+
+    def test_agent_context_budget(self):
+        """Agent body + preloaded skills, loaded on every call, stay under ~8.5k tokens (34000 chars)."""
+        sizes = {p.parent.name: len(p.read_text(encoding="utf-8")) for p in (ROOT / "skills").glob("*/SKILL.md")}
+        for agent in (ROOT / "agents").glob("*.md"):
+            text = agent.read_text(encoding="utf-8")
+            m = re.search(r"skills:\n((?:\s+- .+\n)+)", text)
+            preload = re.findall(r"- (\S+)", m.group(1)) if m else []
+            with self.subTest(agent=agent.stem):
+                self.assertLess(len(text) + sum(sizes.get(s, 0) for s in preload), 34000)

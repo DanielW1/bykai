@@ -42,14 +42,10 @@ A PR carries one task, i.e. one business outcome. Keep it reviewable: a large ta
 
 ## Code review
 
-Every implemented task goes through **code review and security review** before the DoD — the loop, the report format and the severity definitions are in skill `implementation-review` (agents `code-reviewer`, `security-reviewer`). Summary:
-- review order: (1) conformance with the SPEC and AC, (2) contracts and tests (do the tests check AC behaviour, were they not "adjusted"), (3) architecture, project standards and security, (4) readability,
-- severity: **HIGH** and **MEDIUM** must be fixed, **LOW** is recorded in `implementation-notes.md`,
-- at most **3 fix rounds**; findings still open afterwards are escalated and reported to the human in the final summary,
-- the same scale applies to human reviews of the PR.
+Every implemented task goes through **code review and security review** before the DoD — the loop, the report format and the HIGH/MEDIUM/LOW scale are in skill `implementation-review`. The same scale applies to human reviews of the PR.
 
 ## Definition of Done
 
 Task DoD = **general DoD** ([references/dod.md](references/dod.md)) **+ task DoD** (the "Definition of Done" section in `plan.md`: key implementation requirements specific to the task).
 
-Verification is performed by the `quality-gate` agent (command `/bykai:dod`), which writes `dod-report.md`. A task may move to `review`/`done` only with `result: passed`. Every item marked `[x]` in the report has evidence: a command result, a test path or `file:line`.
+Verification is performed by the `quality-gate` agent (step 6 of skill `tdd-implementation`, run by `/bykai:implement` and `/bykai:deliver`), which writes `dod-report.md`. A task may move to `review`/`done` only with `result: passed`. Every item marked `[x]` in the report has evidence: a command result, a test path or `file:line`.

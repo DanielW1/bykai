@@ -10,7 +10,9 @@ Usage (run from the project root):
     bykai_tool.py approve <doc.md> --by WHO            status: approved + approved_by: WHO
     bykai_tool.py add-low <implementation-notes.md> --id CR-03 --source code-review
                           --location "a.ts:fn" --issue TEXT [--followup TEXT]
-    bykai_tool.py run-log <run-report.md> --stage S --target T --result R [--model M] [--notes N] [--time HH:MM]
+    bykai_tool.py run-log <run-report.md> --stage S --target T --result R [--model M] [--tokens N] [--duration D]
+                          [--notes N] [--time HH:MM]
+    bykai_tool.py stats <run-report.md>                tokens and duration per stage and per target
     bykai_tool.py test-run record --result passed|failed --command CMD [--summary TEXT] [--notes FILE] [--note TEXT]
     bykai_tool.py test-run check [--doc-glob GLOB ...]
     bykai_tool.py context-pack TASK-NNN [--for red|full] [--docs DIR] [--out FILE]
@@ -198,6 +200,79 @@ def cmd_add_low(args) -> int:
     return 0
 
 
+STAGE_HEADER = ["#", "Time", "Stage", "Target", "Model (tier)", "Tokens", "Duration", "Result", "Notes"]
+
+
+def parse_tokens(value: str) -> int:
+    """'72205', '72,205', '72.2k', '1.1M' → int."""
+    v = str(value).strip().lower().replace(",", "").replace("_", "")
+    m = re.fullmatch(r"(\d+(?:\.\d+)?)\s*([km]?)", v)
+    if not m:
+        raise ToolError(f"invalid token count: {value}")
+    return int(round(float(m.group(1)) * {"": 1, "k": 1_000, "m": 1_000_000}[m.group(2)]))
+
+
+def parse_duration(value: str) -> int:
+    """Seconds from '35570' (ms), '35570ms', '35s', '2m 10s', '1h 2m', '2:10' or '1:02:10'."""
+    v = str(value).strip().lower()
+    if re.fullmatch(r"\d+", v):
+        return round(int(v) / 1000)
+    if re.fullmatch(r"\d+(?::\d{1,2}){1,2}", v):
+        secs = 0
+        for part in v.split(":"):
+            secs = secs * 60 + int(part)
+        return secs
+    parts = re.findall(r"(\d+(?:\.\d+)?)\s*(ms|h|m|s)", v)
+    if not parts or re.sub(r"[\d.\s]|ms|h|m|s", "", v):
+        raise ToolError(f"invalid duration: {value}")
+    factor = {"ms": 0.001, "s": 1, "m": 60, "h": 3600}
+    return round(sum(float(n) * factor[u] for n, u in parts))
+
+
+def fmt_duration(seconds: int) -> str:
+    h, rest = divmod(int(seconds), 3600)
+    m, s = divmod(rest, 60)
+    return (f"{h}h " if h else "") + (f"{m}m " if h or m else "") + f"{s}s"
+
+
+def cmd_stats(args) -> int:
+    lines, _ = read_doc(Path(args.report))
+    start = h2_index(lines, "Stage log")
+    end = section_end(lines, start)
+    rows = [ln for ln in lines[start + 1:end] if ln.lstrip().startswith("|")]
+    if len(rows) < 2:
+        print("no stages logged")
+        return 0
+    header = [h.lower() for h in split_row(rows[0])]
+    if "tokens" not in header and "duration" not in header:
+        raise ToolError("the Stage log has no Tokens/Duration columns — log with run-log --tokens/--duration")
+    by_stage: dict[str, list[int]] = {}
+    by_target: dict[str, list[int]] = {}
+    total = [0, 0, 0]
+    for ln in rows[2:]:
+        r = dict(zip(header, split_row(ln)))
+        try:
+            tok = parse_tokens(r["tokens"]) if r.get("tokens") else 0
+        except ToolError:
+            tok = 0
+        try:
+            dur = parse_duration(r["duration"]) if r.get("duration") else 0
+        except ToolError:
+            dur = 0
+        for key, bucket in ((r.get("stage", "?"), by_stage), (r.get("target", "?"), by_target)):
+            acc = bucket.setdefault(key, [0, 0, 0])
+            acc[0] += 1; acc[1] += tok; acc[2] += dur
+        total[0] += 1; total[1] += tok; total[2] += dur
+    for title, bucket in (("Stage", by_stage), ("Target", by_target)):
+        print(f"| {title} | Calls | Tokens | Duration |")
+        print("|---|---|---|---|")
+        for key, (n, tok, dur) in sorted(bucket.items(), key=lambda kv: -kv[1][1]):
+            print(f"| {key} | {n} | {tok} | {fmt_duration(dur)} |")
+        print()
+    print(f"Total: {total[0]} stage(s), {total[1]} tokens, {fmt_duration(total[2])}")
+    return 0
+
+
 def cmd_run_log(args) -> int:
     path = Path(args.report)
     lines, eol = read_doc(path)
@@ -208,9 +283,10 @@ def cmd_run_log(args) -> int:
     values = {"#": str(max(numbers, default=0) + 1),
               "time": args.time or dt.datetime.now().strftime("%H:%M"),
               "stage": args.stage, "target": args.target, "model (tier)": args.model or "",
-              "model": args.model or "", "result": args.result, "notes": args.notes or ""}
-    lines = append_table_row(lines, "Stage log", values,
-                             ["#", "Time", "Stage", "Target", "Model (tier)", "Result", "Notes"])
+              "model": args.model or "", "result": args.result, "notes": args.notes or "",
+              "tokens": str(parse_tokens(args.tokens)) if args.tokens else "",
+              "duration": fmt_duration(parse_duration(args.duration)) if args.duration else ""}
+    lines = append_table_row(lines, "Stage log", values, STAGE_HEADER)
     write_doc(path, lines, eol)
     print(f"{path}: stage {values['#']} logged")
     return 0
@@ -581,7 +657,7 @@ def cmd_deliver(args) -> int:
         lines = append_table_row(lines, "Stage log", {
             "#": str(max(nums, default=0) + 1), "time": dt.datetime.now().strftime("%H:%M"),
             "stage": "delivery", "target": args.task, "result": args.status, "notes": args.summary},
-            ["#", "Time", "Stage", "Target", "Model (tier)", "Result", "Notes"])
+            STAGE_HEADER)
         edits[report] = (lines, eol)
 
     for path, (lines, _) in edits.items():
@@ -902,9 +978,11 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("run-log"); s.add_argument("report")
     for opt in ("--stage", "--target", "--result"):
         s.add_argument(opt, required=True)
-    for opt in ("--model", "--notes", "--time"):
+    for opt in ("--model", "--notes", "--time", "--tokens", "--duration"):
         s.add_argument(opt)
     s.set_defaults(fn=cmd_run_log)
+    s = sub.add_parser("stats", help="tokens and duration per stage and per target from a run report")
+    s.add_argument("report"); s.set_defaults(fn=cmd_stats)
 
     tr = sub.add_parser("test-run").add_subparsers(dest="action", required=True)
     s = tr.add_parser("record"); s.add_argument("--result", choices=["passed", "failed"], required=True)

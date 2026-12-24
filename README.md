@@ -54,7 +54,6 @@ The hook finds the interpreter by itself (`python3`, then `python`, then the Win
 | `/bykai:plan-task TASK-NNN` | implementation plan with contracts and DoD | `plan.md` |
 | `/bykai:implement TASK-NNN` | implementation: RED → GREEN → REFACTOR → e2e → review → DoD | code, tests, review reports, `implementation-notes.md`, `dod-report.md` |
 | `/bykai:review TASK-NNN` | code review + security review loop (HIGH/MEDIUM fixed, LOW noted, max 3 rounds) | `review-code.md`, `review-security.md`, `implementation-notes.md` |
-| `/bykai:dod TASK-NNN` | Definition of Done verification | `dod-report.md` |
 | `/bykai:review-doc <artifact>` | independent review of a PRD/SPEC/db-plan on request (task analyses and plans are not reviewed in the normal flow) | — |
 
 ### Pipelines — the whole process in one command
@@ -205,7 +204,8 @@ python3 skills/delivery-process/scripts/validate_docs.py docs/ [--strict]
 | `isolation-on <plan.md>` / `isolation-off` | test isolation lock `.bykai/test-isolation.json` from the plan's "Test isolation" JSON |
 | `approve <doc> --by WHO` | `status: approved` + `approved_by` |
 | `add-low <implementation-notes.md> --id … --source … --location … --issue …` | LOW finding row |
-| `run-log <run-report.md> --stage … --target … --result …` | numbered Stage log row |
+| `run-log <run-report.md> --stage … --target … --result … [--tokens N --duration D]` | numbered Stage log row, with the agent's tokens and duration |
+| `stats <run-report.md>` | calls, tokens and duration per stage and per task |
 | `test-run record --result … --command … [--notes …]` / `test-run check` | full-run evidence with the commit SHA; exit 0 = reusable (only docs changed) |
 | `context-pack TASK-NNN [--for red\|full]` | per-task pack: ACs/BRs/NFRs, relevant db-plan part, plan contracts |
 | `deliver TASK-NNN --summary … [--run RUN-…] [--status done\|review]` | closes a task after a passed DoD: task status, final notes (placeholders removed), task index, run report rows; validates and prints the files to commit |

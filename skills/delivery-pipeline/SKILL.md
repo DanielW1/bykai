@@ -11,13 +11,13 @@ The pipeline chains the existing stages; it does not replace them. Every stage i
 
 | Command | Scope | Stages |
 |---------|-------|--------|
-| `/bykai:deliver TASK-NNN` | one task | analysis → plan (one combined stage for small, low-risk tasks) → implementation (RED/GREEN/REFACTOR/e2e) → code + security review → DoD → delivery |
+| `/bykai:deliver TASK-NNN` | one task | analysis → plan (one combined stage for small, low-risk tasks) → the flow of skill `tdd-implementation` (implementation, review, full run, DoD, delivery) |
 | `/bykai:deliver-spec SPEC-NNN` | one specification | data model update (if `**Data impact:**` is `new`/`changed`) → schema migration task planning → task breakdown → **task loop** |
 | `/bykai:deliver-requirements <document(s)>` | requirements document(s) | specification(s) (+ spec review) → data model → task breakdown → **task loop** for each SPEC |
 
 **Task loop:** take the next task whose `depends_on` are all `done`, in the order of `docs/tasks/README.md`, and run the single-task pipeline on it. Tasks whose dependencies ended `blocked` are skipped (reported). The loop ends when no runnable task is left.
 
-**Analysis and plan: separate or combined.** Per task the orchestrator applies the rule of the process map §4 (`delivery-process/references/process-map.md`): small (S/M), known area, no permissions/authentication/personal data/money/data migration, no stored-data change, no open questions → **one combined stage** (`implementation-planner` with `analysis: inline`); otherwise (size L, security- or data-sensitive, new area) analysis and plan stay **separate**. The decision is logged in the Stage log. If the planner reports during a combined stage that the task is riskier than it looked, fall back to a separate analysis.
+**Analysis and plan: separate or combined.** Per task the orchestrator applies the rule of the process map §4 (`delivery-process/references/process-map.md`): **one combined stage** (`implementation-planner` with `analysis: inline`) for small, low-risk tasks in a known area, otherwise two separate stages. The decision is logged in the Stage log. If the planner reports during a combined stage that the task is riskier than it looked, fall back to a separate analysis.
 
 **Pipelining (spec and requirements scopes).** While task N is being implemented, the analysis and plan of the **next** task may run in parallel (background agents), because they only write documents in that task's own folder:
 - prefetch only the next runnable task — its dependencies are `done`, or the only open dependency is task N (then its plan is **provisional**);
@@ -57,11 +57,12 @@ The human chose `auto` explicitly by running the command with `--mode auto` (or 
 Each run writes `docs/runs/RUN-<YYYYMMDD-HHMM>-<slug>.md` (schema [run-report](${CLAUDE_PLUGIN_ROOT}/skills/delivery-process/references/schemas/run-report.md)), updated after every stage: stage log, task table, auto-decisions, assumptions, unresolved findings, blocked/skipped tasks, next steps. Validate it with the `delivery-process` validator.
 
 State lives in the artifacts (statuses of SPEC, db-plan, task, plan, review, DoD), so a run is **resumable**: re-running the same command (optionally with `--resume RUN-…` to keep appending to the same report) skips completed stages:
-- task `analyzed` → start at the plan; plan `approved` → start at implementation; review reports present → continue the review loop at the next round; `dod-report.md` `passed` → task is done.
+- task `analyzed` → start at the plan; plan `approved` → start at implementation, from the first unfinished step (`tdd-implementation` special cases, resuming); `dod-report.md` `passed` and task `done` → the task is finished.
 
 ## Orchestration rules
 
-- Every delegation uses the model resolved by skill `bykai:model-routing` (tier, profile, escalation, adapter); `--profile` sets the profile for the whole run and is stored in the run report's `profile` field (kept on `--resume` unless given again); the Stage log records the tier and model of each stage.
+- Every delegation uses the model resolved by skill `bykai:model-routing` (tier, profile, escalation, adapter); `--profile` sets the profile for the whole run and is stored in the run report's `profile` field (kept on `--resume` unless given again).
+- **Measure every stage:** after each delegation log a Stage log row with the model (tier), the agent's **tokens and duration** as the tool reports them (Claude Code: `subagent_tokens`, `duration_ms` in the agent result; several agents in one stage → one row each) — `bykai_tool.py run-log … --tokens N --duration MS`. `bykai_tool.py stats <report>` sums them per stage and task; include the totals in the final summary.
 - The main thread only orchestrates: it delegates every stage to the agents, keeps summaries (not file dumps) in context and writes the run report. Large runs rely on the report and the artifacts, not on conversation memory.
 - One **implementation** at a time (tasks share the working tree; only analysis/plan of the next task may run in parallel, see Pipelining). Before each task: clean working tree (prefetched documents of the next task excepted). No full test run before a task (`${CLAUDE_PLUGIN_ROOT}/skills/testing-strategy/references/test-run-policy.md`) — the previous task ended with its single recorded green full run.
 - Use `bykai_tool.py` (skill `delivery-process`) for the mechanical edits: `run-log` for Stage log rows, `approve` for (auto-)approvals with `approved_by`, `context-pack` once per task, `full-run` / `test-run record|check` for the full-run evidence, `plan-drift` for prefetched plans, `deliver TASK-NNN --run RUN-…` to close each task, `lf-check --staged --fix` before commits.

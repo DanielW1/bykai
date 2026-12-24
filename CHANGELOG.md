@@ -2,6 +2,20 @@
 
 All notable changes to the bykai plugin. Versions follow SemVer; before 1.0 a backward-incompatible change to the document schemas bumps the minor version.
 
+## 0.13.0
+
+### Added — measurement
+- Run report Stage log gains `Tokens` and `Duration` columns; `bykai_tool.py run-log --tokens N --duration D` records the agent's usage after every delegation, `bykai_tool.py stats <report>` sums calls, tokens and duration per stage and per task. Baseline for further optimisation.
+
+### Changed — one source per rule, leaner context
+- `tdd-implementation` is the canonical flow of a task (about 40% shorter); special cases (disputed test, failures outside the task, failed DoD, resuming) moved to `references/special-cases.md`. `deliver`, `implement`, `review`, the process map and the pipeline refer to it instead of restating it.
+- Agents no longer restate skill rules (test-run policy, RED rules); reviewers read the context pack and **never run the full suite** (the code reviewer used to run it every round).
+- Restated criteria of the combined analysis + plan replaced by pointers to the process map.
+- New budget tests: agent body + preloaded skills under 34000 chars; `tdd-implementation` and `delivery-pipeline` size limits.
+
+### Removed
+- `/bykai:dod` — the DoD is the last step of `/bykai:implement` and `/bykai:deliver`; `/bykai:implement` resumes at the DoD (e.g. after the human accepted findings).
+
 ## 0.12.0
 
 ### Changed — task breakdown by business outcome

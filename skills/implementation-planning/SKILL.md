@@ -6,7 +6,7 @@ description: Implementation plan for a TASK — approach, contracts for the test
 # Task implementation plan
 
 ## Preconditions
-- `task.md` has status `analyzed` with a `go` / `go-with-conditions` recommendation (otherwise run `/bykai:analyze-task` first) — **or** the task qualifies for a combined analysis + plan (the process map §4 (`delivery-process/references/process-map.md`): size S/M, known area, no permissions/authentication/personal data/money/data migration, no data impact). Then the planner writes the analysis as the plan's `## Analysis` section (`analysis: inline`), following `task-analysis` in condensed form, and no `analysis.md` is created.
+- `task.md` has status `analyzed` with a `go` / `go-with-conditions` recommendation (otherwise run `/bykai:analyze-task` first) — **or** the task qualifies for a combined analysis + plan (the rule in the process map §4, `delivery-process/references/process-map.md`). Then the planner writes the analysis as the plan's `## Analysis` section (`analysis: inline`), following `task-analysis` in condensed form, and no `analysis.md` is created.
 - Read: `task.md`, `analysis.md`, the relevant parts of the SPEC, AGENTS.md, the `engineering-principles` and `testing-strategy` skills.
 
 ## Plan sections ([plan](${CLAUDE_PLUGIN_ROOT}/skills/delivery-process/references/schemas/plan.md) schema)

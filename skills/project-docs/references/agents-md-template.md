@@ -43,7 +43,7 @@ No standard for an area → defaults (`bykai:engineering-principles`, `bykai:tes
 
 - Specifications: `docs/specs/`, tasks: `docs/tasks/`, plans: `docs/tasks/TASK-*/plan.md`
 - Before implementation: the task must have an approved plan (`/bykai:plan-task`)
-- Implementation: `/bykai:implement TASK-NNN` (TDD per the plan), verification: `/bykai:dod TASK-NNN`
+- Implementation: `/bykai:implement TASK-NNN` (TDD per the plan, review and DoD verification included)
 - Branches, commits, PRs: skill `bykai:code-delivery`
 
 ## Don'ts

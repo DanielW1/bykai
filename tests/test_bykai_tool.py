@@ -101,7 +101,25 @@ class Edits(ToolTest):
         code, out = run("run-log", str(report), "--stage", "plan", "--target", "TASK-001", "--result",
                         "approved (auto)", "--model", "opus (deep)", "--time", "09:30", cwd=self.root)
         self.assertEqual(code, 0, out)
-        self.assertIn("| 2 | 09:30 | plan | TASK-001 | opus (deep) | approved (auto) |  |", report.read_text())
+        self.assertIn("| 2 | 09:30 | plan | TASK-001 | opus (deep) |  |  | approved (auto) |  |", report.read_text())
+
+    def test_run_log_tokens_duration_and_stats(self):
+        report = self.root / "docs" / "runs" / "RUN-20260101-0900-x.md"
+        report.parent.mkdir()
+        report.write_text((REFS / "schemas" / "run-report.md").read_text())
+        for stage, tok, dur in (("implementation", "72205", "35570"), ("review", "40.5k", "2m 5s"),
+                                ("implementation", "10,000", "1:00")):
+            code, out = run("run-log", str(report), "--stage", stage, "--target", "TASK-001", "--result", "ok",
+                            "--tokens", tok, "--duration", dur, "--time", "10:00", cwd=self.root)
+            self.assertEqual(code, 0, out)
+        self.assertIn("| implementation | TASK-001 |  | 72205 | 36s | ok |", report.read_text())
+        code, out = run("stats", str(report), cwd=self.root)
+        self.assertEqual(code, 0, out)
+        self.assertIn("| implementation | 2 | 82205 | 1m 36s |", out)
+        self.assertIn("| TASK-001 | 3 | 122705 | 3m 41s |", out)
+        self.assertIn("Total: 4 stage(s), 170905 tokens", out)  # template row: 48200 tokens, 3m 12s
+        self.assertEqual(run("run-log", str(report), "--stage", "x", "--target", "y", "--result", "z",
+                             "--tokens", "lots", cwd=self.root)[0], 1)
 
 
 class TestRuns(ToolTest):

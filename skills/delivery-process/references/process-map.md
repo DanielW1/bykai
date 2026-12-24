@@ -31,7 +31,6 @@ PHASE 3 — TASK EXECUTION (loop per TASK)
   /bykai:implement    → code + tests + review-code.md + review-security.md
                         + implementation-notes.md + dod-report.md   (in docs/tasks/TASK-NNN-<slug>/)
   /bykai:review       → code + security review loop on its own (max 3 fix rounds)
-  /bykai:dod          → DoD re-verification (as often as needed)
 
 PIPELINES (run the phases above in sequence; skill delivery-pipeline)
   /bykai:deliver TASK-NNN               → phase 3 for one task
@@ -95,19 +94,10 @@ The `approved` status is set by a **human** (or by an agent on the human's expli
 
 **Exception — pipeline `auto` mode.** A human who starts a pipeline with an explicit `--mode auto` gives standing approval for that run: an artifact may be set to `approved` with `approved_by: auto (RUN-…)` once `artifact-reviewer` reports no HIGH/MEDIUM issues (SPEC, db-plan) or, for a task plan, once it passes the validator and the planner's self-check. This applies only to artifacts created or touched by that run, never weakens the other gates (green tests, review loop, DoD) and is recorded in the run report. Rules: `${CLAUDE_PLUGIN_ROOT}/skills/delivery-pipeline/SKILL.md`.
 
-## 4. Flow of a single task (summary)
+## 4. Flow of a single task
 
-1. **Analysis** (`task-analyst`): understanding requirements, code context, impact, risks, questions.
-2. **Plan** (`implementation-planner`): approach, **contracts**, test strategy (AC → test, closed list "Passing on skeleton"), TDD/e2e decision, steps, task DoD, test isolation rules.
+1. **Analysis** (`task-analyst`, skill `task-analysis`) → `analysis.md`.
+2. **Plan** (`implementation-planner`, skill `implementation-planning`) → `plan.md`: contracts with Test setup, test strategy, isolation, steps, task DoD.
 
    **Combined analysis + plan** — one stage, one agent (`implementation-planner`, analysis as the plan's `## Analysis` section, `analysis: inline`) when **all** hold: size S or M; a known area (an analogous feature/pattern already exists in the code); no permissions, authentication, personal data, money or data migration; the task changes no stored data (no new or changed entity, attribute or migration); no open questions in the SPEC touching the task. Otherwise (size L, security- or data-sensitive, new area) the two stages stay separate. The orchestrator decides and records the decision (run report or the plan).
-3. **Context pack** — once per task the orchestrator generates `.bykai/context/TASK-NNN-{full,red}.md` (`bykai_tool.py context-pack`): the task's ACs/BRs/NFRs, the relevant db-plan part and the plan's contracts. Agents of all later stages read the pack instead of whole documents (the `red` variant has no approach — it is the test agent's input).
-4. **Implementation** (skill `tdd-implementation`; test runs per `${CLAUDE_PLUGIN_ROOT}/skills/testing-strategy/references/test-run-policy.md` — targeted while working; the full suite once per task, after the review loop, recorded with the commit SHA):
-   1. contracts → skeletons (signatures/types, stubs returning a neutral value or throwing; never breaks the existing suite),
-   2. `contract-test-writer` writes tests from ACs + contracts (isolated from the implementation) → **RED**,
-   3. `implementer` writes minimal code → **GREEN**, then refactors; does not modify tests,
-   4. for critical features `e2e-test-writer` writes e2e tests from the specification's scenarios,
-   5. **review loop** (skill `implementation-review`): `code-reviewer` ∥ `security-reviewer` → findings HIGH/MEDIUM/LOW; HIGH and MEDIUM fixed, LOW recorded in `implementation-notes.md`; at most 3 rounds, then unresolved findings are escalated,
-   6. `quality-gate` verifies the DoD (including review status) and writes `dod-report.md`,
-   7. the final summary to the human lists every unresolved finding.
-5. **Delivery** (skill `code-delivery`): commits, PR with the DoD checklist, status `review`/`done`.
+3. **Implementation to delivery** — skill `tdd-implementation`, the canonical flow: context packs, skeleton, RED (isolated test agent), GREEN, refactor, e2e, review loop (skill `implementation-review`), the single full run, DoD (`quality-gate`), delivery (`bykai_tool.py deliver`, skill `code-delivery`).

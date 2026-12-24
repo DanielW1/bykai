@@ -5,93 +5,64 @@ description: Orchestrates a task's implementation — skeletons, isolated contra
 
 # TDD implementation — orchestration
 
-The main thread (you) is the **orchestrator**: you do not write tests or logic yourself, you drive the loop, delegating to agents and enforcing the gates. Exceptions: the **mechanical skeleton** (step 1) and `tdd: not-applicable` tasks of size S, which you may implement yourself, still finishing with the review loop and DoD verification.
+This is the **canonical flow of a task** from an approved plan to delivery; commands and the pipeline refer to it and do not restate it. The main thread (you) is the **orchestrator**: you delegate to agents and enforce the gates; you write no tests or logic yourself, except the mechanical skeleton (step 1) and `tdd: not-applicable` tasks of size S (still followed by review and DoD).
 
-**Helper script** — use it instead of hand-made awk/sed/python edits (it keeps line endings, never introduces CRLF):
-`TOOL = python3 ${CLAUDE_PLUGIN_ROOT}/skills/delivery-process/scripts/bykai_tool.py` (on Windows `python` or `py -3`). Subcommands used below: `isolation-on/off`, `context-pack`, `lf-check`, `full-run`, `test-run record/check`, `add-low`, `resolve-finding`, `approve`, `run-log`, `deliver`.
+`TOOL = python3 ${CLAUDE_PLUGIN_ROOT}/skills/delivery-process/scripts/bykai_tool.py` (Windows: `python` or `py -3`) — use it for every mechanical edit; it keeps line endings.
 
-**Before every commit** (skeleton, RED, GREEN, refactor, fixes): `TOOL lf-check --staged --fix` — agents writing through other tools can produce CRLF files; the check reads the bytes of the staged files and respects `.gitattributes`.
+**Throughout the task:**
+- **Tests:** agents run targeted tests while working; the full suite runs once, in step 5a (`${CLAUDE_PLUGIN_ROOT}/skills/testing-strategy/references/test-run-policy.md`).
+- **Commits:** before each one `TOOL lf-check --staged --fix`; stage files by explicit path (another task's documents may be prepared in the working tree); Conventional Commits with `Refs: TASK-NNN`.
+- **Logging:** inside a pipeline run, after every delegation `TOOL run-log <report> --stage … --target TASK-NNN --result … --model … --tokens … --duration …` with the usage the tool reports for the agent (Claude Code: `subagent_tokens`, `duration_ms`).
+- **Notes:** every deviation from the plan goes to `implementation-notes.md` → "Deviations from plan"; problems outside the scope become proposed tasks; a test is never disabled or loosened to get green.
+- **Special cases** (a disputed test, a failed DoD, failures outside the task, resuming): [references/special-cases.md](references/special-cases.md).
 
-**Test runs** follow `${CLAUDE_PLUGIN_ROOT}/skills/testing-strategy/references/test-run-policy.md`: agents run **targeted** tests while working; the **full suite** runs **once**, after the review loop (step 5a) — not before the task, not at the end of GREEN, not per fix round — and it is recorded with its commit.
-
-## 0. Preconditions (check them; stop if not met)
-- `plan.md` has `status: approved` (or explicit approval from the human in this conversation).
-- Dependencies in `depends_on` have status `done`.
-- Clean working tree (untracked documents of other tasks prepared in parallel — see `delivery-pipeline` — are allowed); branch according to `code-delivery` (create it if needed).
-- **No baseline run.** The full suite is not run before the task starts. Pre-existing failures surface in the single full run and are handled there (step 5a).
-- **Context packs:** `TOOL context-pack TASK-NNN --for full` and `--for red` (`.bykai/context/`). Agents get the pack path in the brief and read it instead of the whole SPEC/db-plan/plan; they open a source document only for what the pack lacks. Regenerate the packs when the plan's Contracts change.
+## 0. Start
+- Preconditions — stop if not met: `plan.md` `status: approved` (or the human's explicit approval here); `depends_on` tasks `done`; clean working tree; branch per `code-delivery`. No baseline test run.
+- `TOOL context-pack TASK-NNN --for full` and `--for red`. Agents read the pack instead of the whole SPEC/db-plan/plan and open a source only for what it lacks; regenerate the packs when the plan's Contracts change.
 - `task.md` → `status: in-progress`.
-
-**Increments.** If the plan has `## Increments` (size L), run steps 1–4 **once per increment, in order** — skeleton, RED (the test agent gets only that increment's ACs and contracts), GREEN, REFACTOR, end-of-increment checks (targeted + dependent tests, lint, typecheck) and commits; the next increment starts from green. Steps 5–7 (review loop, the single full run, DoD, delivery) run once, after the last increment. Record each finished increment in `implementation-notes.md` → Summary.
+- **Increments** (plan has `## Increments`, size L): run steps 1–4 once per increment, in order — the test agent gets only that increment's ACs and contracts, each increment ends green and committed. Steps 5–7 run once, after the last increment. Note each finished increment in the notes' Summary.
+- With `tdd: not-applicable`: step 3, then 5–7.
 
 ## 1. Contract skeletons
-Create the files from the plan's "Contracts" section, plus the test support listed in **Test setup** as "added in the skeleton step" (fakes of new ports, builder fields, test wiring of the new module): types, interfaces, signatures, API schemas, with **stub bodies** (`testing-strategy` §3): a neutral value of the declared type (`[]`, `null`, `0`, empty object) or a throw (`NotImplemented` or equivalent), exactly as the plan's "Passing on skeleton" list assumes.
-- **Who:** when the skeleton is mechanical (copying signatures and types from the contracts) do it yourself — no agent needed. When it needs design decisions (wiring into existing modules, generics, framework registration), delegate it to `implementer` with the plan's step 1 only.
-- **Rule:** the skeleton only adds new symbols / stubs new paths; it must not change existing behaviour. **The skeleton commit must not break the existing full suite.** If a stub replaces or wraps existing code, keep the old behaviour behind it.
-- **Verify:** compile/typecheck + targeted tests of the touched modules (not the full suite).
-- Commit: `chore(<scope>): add contract skeletons` (or combine with the test commit).
+Create the plan's Contracts and the test support Test setup marks as added in this step, with stub bodies (`testing-strategy` §3): a neutral value of the declared type or a throw, exactly as "Passing on skeleton" assumes.
+- Mechanical (signatures and types from the contracts) → yourself; needs design decisions (wiring, generics, framework registration) → `implementer` with the plan's step 1 only.
+- The skeleton only adds symbols or stubs new paths; existing behaviour and the existing suite stay intact.
+- Verify: typecheck + targeted tests of the touched modules. Commit `chore(<scope>): add contract skeletons` (or together with step 2).
 
-With `tdd: not-applicable` → go to step 3 (implementation), then 5 (review) and 6 (DoD).
+## 2. RED — tests from contracts (`contract-test-writer`)
+1. `TOOL isolation-on <plan.md>`.
+2. Brief: the red context pack (with Test setup), the contract files, the plan's standards (test standards first), the targeted test command — never the approach, the steps or the implementation.
+3. `TOOL isolation-off` when it finishes, also after an error.
+4. Verify with a targeted run: no syntax/import/configuration failures; the tests passing on the skeleton are **exactly** the "Passing on skeleton" list (an unexpected pass = a vacuous test or a stub doing real work → back to the agent); every AC of the strategy has a test (grep `AC-`); negative assertions have a positive control (spot-check).
+5. Reported gaps in Contracts or Test setup → complete the plan, regenerate the packs, repeat for the missing tests.
+6. Commit `test(<scope>): add contract tests for TASK-NNN [RED]`.
 
-## 2. RED — tests from contracts (agent `contract-test-writer`)
-1. `TOOL isolation-on <plan.md>` (writes `.bykai/test-isolation.json` with the task ID, makes sure `.bykai/` is gitignored).
-2. Invoke `contract-test-writer` with a brief containing **only**: the **red context pack** path, the paths of the contract files, the standards from the plan's "Project standards" section (especially test standards), the targeted test command. The pack carries the plan's Test setup (system under test, fakes, data, context, reference test). Do **not** pass the implementation, the approach or the implementation steps.
-3. When it finishes: `TOOL isolation-off`.
-4. **Verify RED** (targeted run of the new tests):
-   - nothing fails because of syntax/import/configuration errors,
-   - the new tests that **pass** on the skeleton are **exactly** the plan's "Passing on skeleton" list — an unexpected pass means a vacuous test (or a stub doing real work) → back to `contract-test-writer`; an expected pass that fails is fine only if the plan is corrected,
-   - every AC in the strategy has a test (grep for `AC-`),
-   - negative assertions have a positive control in the same test (spot-check).
-5. If the agent reported gaps in the contracts or Test setup → complete the plan (Contracts section, an entry in the plan), regenerate the packs and repeat step 2 for the missing tests.
-6. Commit: `test(<scope>): add contract tests for TASK-NNN [RED]`.
+## 3. GREEN (`implementer`)
+Brief: the full context pack, the whole plan, the analysis (or the plan's Analysis), the plan's standards, the tests to turn green, the targeted test command. The implementer follows the plan's steps with targeted tests after each, never edits RED tests and reports a test it considers wrong (→ special cases). Commit(s) `feat(<scope>): …`.
 
-## 3. GREEN — implementation (agent `implementer`)
-1. Invoke `implementer` with: the full context pack, the plan path (all of it), the analysis (or the plan's inline Analysis), the list of standards from the plan, the list of tests to turn green, the targeted and full test commands.
-2. Rules for the implementer (in its definition): minimal code to pass the tests, plan steps in order, **targeted tests after each step**, **no modifying the tests** from the RED phase, compliance with `engineering-principles`.
-3. If the implementer reports that a test is wrong: assess the report against the SPEC and the contract.
-   - test inconsistent with the SPEC/contract → `contract-test-writer` fixes the test (again with isolation),
-   - test consistent, contract insufficient/wrong → update the plan (Contracts), then the tests, then the code,
-   - SPEC unclear/wrong → `task.md: blocked`, a question for the human. Stop.
-4. Commit(s): `feat(<scope>): ... ` with `Refs: TASK-NNN`.
+## 4. REFACTOR, end of GREEN, e2e
+1. Refactor (implementer), targeted tests green; commit `refactor(…)` if anything changed.
+2. End of GREEN: targeted tests + tests of the modules depending on the change + lint and typecheck of the whole project. Red → back to step 3. Create `implementation-notes.md` (`status: in-progress`) if missing.
+3. `e2e: required` → `e2e-test-writer` with the `E2E-n` scenarios, the task's ACs, the public entry points from the contracts and the e2e standards; run them; a failure is diagnosed as implementation, test or environment. Commit `test(<scope>): add e2e tests for E2E-n`.
+4. Timing NFRs → `test_commands.perf` sequentially, with the plan's budget and STOP rule (`${CLAUDE_PLUGIN_ROOT}/skills/testing-strategy/references/timing-tests.md`).
 
-## 4. REFACTOR, end of GREEN and E2E
-1. Refactor (implementer) without changing behaviour; targeted tests green. Commit `refactor(...)` if there were changes.
-2. **End of GREEN (no full run):** on the committed code run the targeted tests plus the tests of the modules that depend on the changed code, and lint + typecheck of the whole project. Red → back to GREEN. Create `implementation-notes.md` (schema `implementation-notes`, `status: in-progress`) if it does not exist.
-3. If `e2e: required`: invoke `e2e-test-writer` with the `E2E-n` scenarios, the task's ACs, the public entry points (from the contracts) and the e2e standards. Run the e2e tests. Failure → diagnosis: implementation bug (implementer) vs. test bug (e2e-test-writer) vs. environment.
-4. Timing tests (`${CLAUDE_PLUGIN_ROOT}/skills/testing-strategy/references/timing-tests.md`): run `test_commands.perf` sequentially if the task has timing NFRs; apply the plan's budget and STOP rule.
-5. Commit: `test(<scope>): add e2e tests for E2E-n`.
-
-## 5. Code review and security review (skill `implementation-review`)
-Precondition: the end-of-GREEN checks (step 4.2) are green.
-1. **Round r = 1..3:** invoke `code-reviewer` and `security-reviewer` **in parallel** (brief: task ID, round, base commit, full context pack, `plan.md`, standards from the plan, existing report in rounds 2–3). They write `review-code.md` and `review-security.md`.
-2. Both verdicts `approved` → step 5a.
-3. Otherwise:
-   - every new **LOW** finding → `TOOL add-low <implementation-notes.md> --id … --source … --location … --issue …` and status `noted` in the report,
-   - open **HIGH/MEDIUM** findings → `implementer` (code) or `contract-test-writer` (tests; test isolation active as in step 2); targeted tests while fixing; the implementer still must not weaken tests,
-   - commit `fix(<scope>): address review findings (round r)` with `Refs: TASK-NNN` (targeted tests, lint and typecheck green — no full run),
-   - next round (reviewers verify fixes and review the new diff).
-4. **After round 3** with HIGH/MEDIUM still open: the reports carry `verdict: escalated`; copy the findings to "Unresolved findings" in `implementation-notes.md` and continue to step 5a. Do not start a 4th round.
+## 5. Review loop (skill `implementation-review`)
+Rounds r = 1..3, `code-reviewer` ∥ `security-reviewer` (brief: task ID, round, base commit, full context pack, plan, standards, the existing report in rounds 2–3):
+- both `approved` → step 5a;
+- otherwise: new LOW → `TOOL add-low <notes> --id … --source … --location … --issue …`; open HIGH/MEDIUM → `implementer` (code) or `contract-test-writer` (tests, with isolation as in step 2), targeted tests, lint, typecheck; commit `fix(<scope>): address review findings (round r)`; next round;
+- after round 3 with HIGH/MEDIUM open: `verdict: escalated`, the findings go to the notes' "Unresolved findings", continue to step 5a. No 4th round.
 
 ## 5a. The single full run
-After the review loop (approved or escalated), on the committed code: `TOOL full-run --notes <implementation-notes.md> [--side NAME|all]` — runs the configured full-run commands (`test_commands.full_<side>`, default: `test_command` + lint + typecheck), writes logs to `.bykai/runs/`, applies the machine-load rule itself (timeouts only in files the task did not change → rerun with `test_commands.rerun`, both results recorded) and records the run (`test-run record`). Run it in the background and read only its summary. Without full-run commands in the configuration run the commands yourself and `TOOL test-run record`.
-- Green → step 6 (`quality-gate` reuses this run).
-- Timeouts only in unchanged files → the machine-load rerun (`${CLAUDE_PLUGIN_ROOT}/skills/testing-strategy/references/test-run-policy.md`) — done by `full-run` when `test_commands.rerun` is set.
-- Other failures only in files the task did not change → check whether they are **pre-existing** (test run policy: run those files on the task's base commit); pre-existing → record them in `implementation-notes.md` ("Follow-up proposals"), do not fix them in this task, report them — they keep the DoD from passing unless the human accepts them.
-- Failures caused by the task → `implementer` fixes them (targeted tests), commit, a **short re-review of that fix** by both reviewers (no new round count), then this step again.
+On committed code: `TOOL full-run --notes <notes> [--side NAME|all]`, in the background, reading only its summary. It runs `test_commands.full_<side>` (default `test_command` + lint + typecheck), logs to `.bykai/runs/`, reruns timeouts in unchanged files with `test_commands.rerun` and records the run. Without configured commands run them yourself and `TOOL test-run record`.
+- Green → step 6.
+- Failures caused by the task → `implementer` fixes (targeted), commit, a short re-review of that diff by both reviewers (no new round), step 5a again.
+- Failures only in files the task did not change → special cases.
 
-## 6. DoD verification (agent `quality-gate`)
-1. Invoke `quality-gate` with the task ID and the full context pack. It reuses the last recorded full run when `TOOL test-run check` says only documentation changed since; otherwise it runs the full suite itself. It builds the AC→test matrix, checks the review reports and implementation notes, reviews the diff against the plan and the rules, assesses the general DoD + task DoD and writes `dod-report.md`.
-2. `result: failed` because of tests/implementation/documentation → go back to the relevant step with the "Required actions" list (at most 3 DoD iterations; code changes after the review loop get a short re-review of that diff by both reviewers, without starting a new round count, and step 5a again). `result: failed` only because of **unresolved review findings** → do not loop; go to step 7 and report them to the human, who may accept them (status `accepted` + reason in the notes, then `/bykai:dod` again) or ask for more work. An unresolved finding fixed later → `TOOL resolve-finding <implementation-notes.md> --text-match "<unique text>" --by <fix commit>` (moves it to Decisions with the commit).
-3. `result: passed` → step 7.
+## 6. DoD (`quality-gate`)
+Brief: task ID, the full context pack. It reuses the recorded full run when `TOOL test-run check` allows, builds the AC→test matrix, checks reviews and notes, reviews the diff against plan and rules and writes `dod-report.md`. `passed` → step 7; `failed` → special cases.
 
 ## 7. Delivery
-1. Documentation: README/AGENTS.md/ADR/standards if the plan requires it; complete the traceability matrix in the SPEC. **Version bumps once, here:** long-lived documents changed by the task (db-plan, contract documents, standards) get one `version` bump and one "Change history" entry for the whole task (`delivery-process` §4).
-2. **Close the task with one command** (only with DoD `passed` — the tool refuses otherwise): `TOOL deliver TASK-NNN --summary "<one sentence>" [--run RUN-…] [--status review]`. It sets `task.md` → `done` (`review` while a PR awaits merge), `implementation-notes.md` → `final` with template placeholders removed and empty sections set to "None", the status in `docs/tasks/README.md`, the run report's Tasks row and a Stage log row; validates the documents, refuses CRLF in changed files and prints the files to commit. Warnings about unresolved findings go into the summary for the human. Commit exactly the printed files: `docs(<scope>): deliver TASK-NNN`.
-3. Push and PR according to `code-delivery` (only if the human asks for it or `autonomy: high`). PR description from the template, with the review and DoD results.
-4. **Summary for the human** (in the configured `communication_language`): what was done, tests (count, ACs covered, full runs with their commits), review results (rounds, ratings, fixed findings), LOW findings recorded, DoD result, deviations from the plan and — prominently — **every unresolved HIGH/MEDIUM finding** with location and recommendation.
-
-## Loop rules
-- Record every deviation from the plan in `implementation-notes.md` ("Deviations from plan") with the reason.
-- Do not expand the scope. Problems found outside the task → propose a new TASK.
-- Never disable or "loosen" a test to get a green result.
-- Stage files explicitly by path when committing (another task's documents may be prepared in parallel in the working tree).
+1. Documentation the plan requires (README, AGENTS.md, ADR, standards), the SPEC's traceability matrix; long-lived documents changed by the task get **one** version bump and one "Change history" entry (`delivery-process` §4).
+2. `TOOL deliver TASK-NNN --summary "<one sentence>" [--run RUN-…] [--status review]` — task `done` (`review` while a PR awaits merge), notes `final` and tidied, task index, run report rows; validates, refuses without DoD `passed` or with CRLF, prints the files to commit. Commit exactly those: `docs(<scope>): deliver TASK-NNN`.
+3. Push and PR per `code-delivery` only when the human asks or `autonomy: high`.
+4. Summary for the human in `communication_language`: what was done, tests (count, ACs covered, full runs with commits), review results (rounds, ratings, fixed findings), LOW findings, DoD result, deviations from the plan and — prominently — **every unresolved HIGH/MEDIUM finding** with location and recommendation.
