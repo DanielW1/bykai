@@ -268,6 +268,28 @@ class DataModelRules(unittest.TestCase):
         self.assertEqual(none_spec.warnings, [])
 
 
+class InvestigationRules(unittest.TestCase):
+    template = (TEMPLATES / "investigation.md").read_text(encoding="utf-8")
+
+    def filled(self):
+        text = self.template.replace("<Facts with file + symbol references (`src/import/run.ts` → `runImport()`), "
+                                     "command output, measurements. Hypotheses marked as such.>",
+                                     "`src/import/run.ts` → `runImport()` loads rows one by one.")
+        return text.replace("title: <The question in one line, e.g. \"Why does the nightly import take 10 minutes?\">",
+                            "title: Why is the nightly import slow")
+
+    def test_filled_investigation_is_valid(self):
+        res = validate(self.filled())
+        self.assertEqual(res.errors, [])
+        self.assertEqual(res.doc_type, "investigation")
+
+    def test_findings_need_code_references_and_valid_recommendation(self):
+        no_refs = self.filled().replace("`src/import/run.ts` → `runImport()` loads", "The import loads")
+        self.assertTrue(any("Findings" in e for e in validate(no_refs).errors))
+        bad = self.filled().replace("recommendation: no-action", "recommendation: go")
+        self.assertTrue(any("recommendation" in e for e in validate(bad).errors))
+
+
 class Parsing(unittest.TestCase):
     def test_frontmatter_subset(self):
         fm, _ = vd.split_frontmatter("---\na: 1   # comment\nb: [x, y]\nc: []\nd: \"q # r\"\ne:\n  - p\n  - q\n---\n")

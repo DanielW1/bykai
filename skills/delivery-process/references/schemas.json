@@ -669,5 +669,46 @@
     "checks": [
       "finished_run_has_next_steps"
     ]
+  },
+  "investigation": {
+    "required_fields": [
+      "type",
+      "title",
+      "date",
+      "status",
+      "recommendation"
+    ],
+    "enums": {
+      "status": [
+        "draft",
+        "final"
+      ],
+      "recommendation": [
+        "no-action",
+        "task",
+        "spec",
+        "brainstorm",
+        "blocked"
+      ]
+    },
+    "patterns": {
+      "date": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "sections": [
+      "Question",
+      "Findings",
+      "Impact",
+      "Options",
+      "Risks",
+      "Open questions",
+      "Recommendation"
+    ],
+    "section_rules": [
+      {
+        "section": "Findings",
+        "must_match": "`[^`]+`",
+        "message": "Findings must reference the code or commands (file + symbol in backticks)"
+      }
+    ]
   }
 }

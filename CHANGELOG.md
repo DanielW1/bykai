@@ -2,6 +2,11 @@
 
 All notable changes to the bykai plugin. Versions follow SemVer; before 1.0 a backward-incompatible change to the document schemas bumps the minor version.
 
+## 0.14.0
+
+### Added
+- `/bykai:investigate "<issue>"` — investigates an issue described in words (agent `task-analyst` in investigation mode: code context, impact, options, risks, open questions) and saves `.ai/analyses/YYYY-MM-DD-<slug>.md` with a recommendation (`no-action`, `task`, `spec`, `brainstorm`, `blocked`). Changes no code or project documentation. New document schema `investigation`.
+
 ## 0.13.0
 
 ### Added — measurement
