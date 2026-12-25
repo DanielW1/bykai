@@ -50,7 +50,7 @@ The hook finds the interpreter by itself (`python3`, then `python`, then the Win
 | `/bykai:db-schema` | database schema and migrations | migrations, `docs/database/schema.md` |
 | `/bykai:spec <sources>` | business requirements → functional specification | `docs/specs/SPEC-NNN-*.md` |
 | `/bykai:tasks SPEC-NNN` | breaking a specification down into tasks | `docs/tasks/TASK-NNN-*/task.md` |
-| `/bykai:investigate "<issue>"` | investigation of an issue described in words: code context, impact, options, risks, recommendation; no code changes | `.ai/analyses/YYYY-MM-DD-<slug>.md` |
+| `/bykai:investigate "<issue>"` | investigation of an issue described in words: code context, impact, options, risks, recommendation; no code changes | `docs/analyses/YYYY-MM-DD-<slug>.md` |
 | `/bykai:analyze-task TASK-NNN` | in-depth task analysis | `analysis.md` |
 | `/bykai:plan-task TASK-NNN` | implementation plan with contracts and DoD | `plan.md` |
 | `/bykai:implement TASK-NNN` | implementation: RED → GREEN → REFACTOR → e2e → review → DoD | code, tests, review reports, `implementation-notes.md`, `dod-report.md` |

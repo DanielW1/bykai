@@ -33,7 +33,7 @@ PHASE 3 — TASK EXECUTION (loop per TASK)
   /bykai:review       → code + security review loop on its own (max 3 fix rounds)
 
 ANY TIME
-  /bykai:investigate "<issue>" → .ai/analyses/YYYY-MM-DD-<slug>.md (findings + recommendation; no code changes)
+  /bykai:investigate "<issue>" → docs/analyses/YYYY-MM-DD-<slug>.md (findings + recommendation; no code changes)
 
 PIPELINES (run the phases above in sequence; skill delivery-pipeline)
   /bykai:deliver TASK-NNN               → phase 3 for one task
@@ -65,7 +65,7 @@ Every process artifact has YAML frontmatter with a `type` field and a mandatory 
 | `review` | `docs/tasks/TASK-*/review-code.md`, `review-security.md` | [schemas/review.md](schemas/review.md) |
 | `implementation-notes` | `docs/tasks/TASK-*/implementation-notes.md` | [schemas/implementation-notes.md](schemas/implementation-notes.md) |
 | `dod-report` | `docs/tasks/TASK-*/dod-report.md` | [schemas/dod-report.md](schemas/dod-report.md) |
-| `investigation` | `.ai/analyses/YYYY-MM-DD-<slug>.md` | [schemas/investigation.md](schemas/investigation.md) |
+| `investigation` | `docs/analyses/YYYY-MM-DD-<slug>.md` | [schemas/investigation.md](schemas/investigation.md) |
 
 A filled-in example (SPEC → TASK → plan with contracts and test isolation): `examples/`.
 

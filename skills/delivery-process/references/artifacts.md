@@ -19,6 +19,7 @@ docs/
   codebase/analysis.md         # analysis of an existing project
   requirements/                # input business documents (any format)
   specs/SPEC-NNN-<slug>.md
+  analyses/YYYY-MM-DD-<slug>.md  # investigations of issues described in words (/bykai:investigate)
   runs/RUN-YYYYMMDD-HHMM-<slug>.md  # pipeline run reports (/bykai:deliver*)
   tasks/
     README.md                  # task index, order, dependencies
@@ -30,8 +31,6 @@ docs/
       review-security.md       # security review report
       implementation-notes.md  # deviations, decisions, LOW findings, unresolved findings
       dod-report.md
-.ai/
-  analyses/YYYY-MM-DD-<slug>.md  # investigations of issues described in words (/bykai:investigate), committed
 .bykai/                        # harness working state (gitignore)
   test-isolation.json          # active test isolation lock
   last-full-run.json           # last recorded full test run (commit SHA, result) — bykai_tool.py test-run
